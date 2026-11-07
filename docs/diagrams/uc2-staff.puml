@@ -1,0 +1,48 @@
+@startuml uc2-staff
+left to right direction
+skinparam defaultFontName "DejaVu Sans"
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam shadowing false
+skinparam usecase {
+  BackgroundColor #F5FAFF
+  BorderColor #3B6EA5
+}
+skinparam ArrowColor #555555
+title Use Case 2. Фармацевт і адміністратор
+
+actor "Фармацевт" as Pharm
+actor "Адміністратор" as Admin
+
+rectangle "Інтернет-аптека" {
+  package "Аптека" {
+    usecase "Переглянути замовлення\nсвоєї аптеки" as UC_PhOrders
+    usecase "Підтвердити / зібрати\nзамовлення" as UC_Assemble
+    usecase "Видати замовлення" as UC_Issue
+    usecase "Перевірити рецепт" as UC_VerifyRx
+    usecase "Оновити залишки аптеки" as UC_Stock
+  }
+  package "Адміністрування" {
+    usecase "Керувати товарами,\nкатегоріями, виробниками" as UC_Products
+    usecase "Керувати аптеками\nі фармацевтами" as UC_Pharmacies
+    usecase "Керувати акціями" as UC_Promo
+    usecase "Налаштувати категорії клієнтів\nі правила бонусів" as UC_Cat
+    usecase "Керувати замовленнями\n(усі аптеки)" as UC_AdmOrders
+    usecase "Переглянути звіти" as UC_Reports
+  }
+}
+
+Pharm -- UC_PhOrders
+Pharm -- UC_Assemble
+Pharm -- UC_Issue
+Pharm -- UC_Stock
+UC_Issue ..> UC_VerifyRx : <<include>>
+
+Admin -- UC_Products
+Admin -- UC_Pharmacies
+Admin -- UC_Promo
+Admin -- UC_Cat
+Admin -- UC_AdmOrders
+Admin -- UC_Reports
+Admin -- UC_VerifyRx
+@enduml
