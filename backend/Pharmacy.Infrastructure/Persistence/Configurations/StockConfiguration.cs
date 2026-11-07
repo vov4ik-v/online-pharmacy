@@ -14,7 +14,6 @@ public class StockConfiguration : IEntityTypeConfiguration<Stock>
             t.HasCheckConstraint("ck_stocks_reserved", "reserved >= 0 AND reserved <= quantity");
         });
 
-        // Складений ключ: один запис на пару «аптека, товар»
         builder.HasKey(s => new { s.PharmacyId, s.ProductId });
 
         builder.HasOne(s => s.Pharmacy)

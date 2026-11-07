@@ -3,10 +3,6 @@ using Pharmacy.Domain.Pharmacies;
 
 namespace Pharmacy.Domain.Catalog;
 
-/// <summary>
-/// Товар аптеки. Абстрактний базовий клас для ліків, вітамінів і медичних виробів.
-/// У Composite виступає листом дерева каталогу.
-/// </summary>
 public abstract class Product : Entity, ICatalogComponent
 {
     public string Name { get; set; } = string.Empty;
@@ -14,10 +10,8 @@ public abstract class Product : Entity, ICatalogComponent
     public decimal Price { get; set; }
     public string? ImageUrl { get; set; }
 
-    /// <summary>Чи відпускається товар лише за рецептом.</summary>
     public bool RequiresPrescription { get; protected set; }
 
-    /// <summary>Товар соціальної програми: на нього діє знижка для соціальної категорії клієнтів.</summary>
     public bool IsSocial { get; set; }
 
     public int CategoryId { get; set; }

@@ -2,7 +2,6 @@ using Pharmacy.Domain.Common;
 
 namespace Pharmacy.Domain.Pharmacies;
 
-/// <summary>Аптека мережі: фізична точка для самовивозу та джерело залишків.</summary>
 public class PharmacyStore : Entity
 {
     public string Name { get; set; } = string.Empty;

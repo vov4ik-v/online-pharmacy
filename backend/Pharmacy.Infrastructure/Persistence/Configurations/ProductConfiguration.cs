@@ -4,10 +4,6 @@ using Pharmacy.Domain.Catalog;
 
 namespace Pharmacy.Infrastructure.Persistence.Configurations;
 
-/// <summary>
-/// Ієрархія товарів зберігається в одній таблиці (Table-Per-Hierarchy):
-/// колонка product_type визначає, який саме це клас: Medicine, Vitamin чи MedicalDevice.
-/// </summary>
 public class ProductConfiguration : IEntityTypeConfiguration<Product>
 {
     public void Configure(EntityTypeBuilder<Product> builder)
@@ -55,7 +51,6 @@ public class VitaminConfiguration : IEntityTypeConfiguration<Vitamin>
     public void Configure(EntityTypeBuilder<Vitamin> builder)
     {
         builder.Property(v => v.Composition).HasMaxLength(500);
-        // Спільна колонка з Medicine.DosageForm
         builder.Property(v => v.DosageForm).HasMaxLength(100).HasColumnName("dosage_form");
     }
 }

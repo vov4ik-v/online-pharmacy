@@ -7,7 +7,6 @@ namespace Pharmacy.Infrastructure.Persistence;
 
 public static class DatabaseInitializer
 {
-    /// <summary>Застосовує міграції та заповнює порожню БД тестовими даними.</summary>
     public static async Task InitializeDatabaseAsync(this IServiceProvider services)
     {
         using var scope = services.CreateScope();

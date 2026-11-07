@@ -2,10 +2,6 @@ using Pharmacy.Domain.Catalog;
 
 namespace Pharmacy.Domain.Pharmacies;
 
-/// <summary>
-/// Залишок товару в конкретній аптеці.
-/// Reserved: кількість, заброньована під самовивіз і ще не видана.
-/// </summary>
 public class Stock
 {
     public int PharmacyId { get; set; }

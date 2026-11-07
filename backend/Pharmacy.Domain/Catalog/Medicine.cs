@@ -1,6 +1,5 @@
 namespace Pharmacy.Domain.Catalog;
 
-/// <summary>Лікарський засіб: має діючу речовину, форму випуску, дозування; може бути рецептурним.</summary>
 public class Medicine : Product
 {
     public string ActiveIngredient { get; set; } = string.Empty;

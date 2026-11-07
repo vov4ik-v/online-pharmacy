@@ -17,7 +17,6 @@ public class PharmacyDbContext(DbContextOptions<PharmacyDbContext> options) : Db
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        // Усі IEntityTypeConfiguration з цієї збірки (папка Configurations)
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(PharmacyDbContext).Assembly);
     }
 }

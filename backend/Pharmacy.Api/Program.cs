@@ -19,7 +19,6 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-    // У режимі розробки БД створюється й заповнюється автоматично
     await app.Services.InitializeDatabaseAsync();
 }
 
