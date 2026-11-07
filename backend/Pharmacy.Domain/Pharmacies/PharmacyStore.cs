@@ -13,5 +13,7 @@ public class PharmacyStore : Entity
     public double Latitude { get; set; }
     public double Longitude { get; set; }
 
+    public GeoPoint Location => new(Latitude, Longitude);
+
     public List<Stock> Stocks { get; set; } = [];
 }

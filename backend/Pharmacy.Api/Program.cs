@@ -1,12 +1,19 @@
+using System.Text.Json.Serialization;
+using Pharmacy.Application;
 using Pharmacy.Infrastructure;
 using Pharmacy.Infrastructure.Persistence;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 const string FrontendCors = "frontend";
 
+builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
-builder.Services.AddControllers();
+builder.Services
+    .AddControllers()
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 builder.Services.AddCors(options =>
     options.AddPolicy(FrontendCors, policy => policy
@@ -16,9 +23,13 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.MapScalarApiReference(options => options.WithTitle("Інтернет-аптека API"));
     await app.Services.InitializeDatabaseAsync();
 }
 

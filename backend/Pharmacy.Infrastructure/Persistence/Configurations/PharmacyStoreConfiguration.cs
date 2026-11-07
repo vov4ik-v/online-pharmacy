@@ -14,5 +14,6 @@ public class PharmacyStoreConfiguration : IEntityTypeConfiguration<PharmacyStore
         builder.Property(p => p.Address).HasMaxLength(250).IsRequired();
         builder.Property(p => p.Phone).HasMaxLength(30);
         builder.Property(p => p.OpeningHours).HasMaxLength(100);
+        builder.Ignore(p => p.Location);
     }
 }

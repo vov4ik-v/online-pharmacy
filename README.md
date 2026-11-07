@@ -16,7 +16,6 @@ backend/
   Pharmacy.Application/     бізнес-логіка, сервіси
   Pharmacy.Domain/          доменні сутності
   Pharmacy.Infrastructure/  доступ до БД, зовнішні сервіси
-  Pharmacy.Tests/           unit-тести
 frontend/                   клієнтська частина та адмін-панель
 docs/diagrams/              UML-діаграми (PlantUML)
 ```
@@ -40,6 +39,18 @@ npm install
 npm run dev
 ```
 
+## API
+Документація API (Development): http://localhost:5066/scalar/v1
+
+| Метод | Адреса | Опис |
+|---|---|---|
+| GET | `/api/products` | каталог: `search`, `categoryId`, `manufacturerId`, `minPrice`, `maxPrice`, `prescription`, `inStock`, `sort` (`Name`, `PriceAsc`, `PriceDesc`), `page`, `pageSize` |
+| GET | `/api/products/{id}` | картка товару |
+| GET | `/api/products/{id}/availability?lat=&lng=` | аптеки, де товар є в наявності, від найближчої |
+| GET | `/api/categories` | дерево категорій з кількістю товарів |
+| GET | `/api/manufacturers` | виробники |
+| GET | `/api/pharmacies?lat=&lng=` | аптеки, від найближчої |
+
 ## База даних
 - Міграції EF Core: `backend/Pharmacy.Infrastructure/Persistence/Migrations`
 - Тестові дані: `backend/Pharmacy.Infrastructure/Persistence/Seed/CatalogSeeder.cs`
@@ -52,15 +63,10 @@ npm run dev
   ```
 - Скинути БД до початкового стану: `docker compose down -v && docker compose up -d db`
 
-## Тести
-```bash
-cd backend
-dotnet test
-```
-
 ## Діаграми
 - [Use Case: гість і клієнт](docs/diagrams/uc1-client.png)
 - [Use Case: фармацевт і адміністратор](docs/diagrams/uc2-staff.png)
 - [Use Case: сповіщення](docs/diagrams/uc3-notifications.png)
 - [ER-діаграма БД](docs/diagrams/er-database.png)
 - [Діаграма класів каталогу](docs/diagrams/class-catalog.png)
+- [Діаграма класів API каталогу](docs/diagrams/class-catalog-api.png)
