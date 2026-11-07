@@ -1,0 +1,104 @@
+@startuml class-catalog
+skinparam defaultFontName "DejaVu Sans"
+skinparam shadowing false
+skinparam class {
+  BackgroundColor #F5FAFF
+  BorderColor #3B6EA5
+}
+title Діаграма класів: домен каталогу (етап 2)
+legend right
+  Зелений: патерн Composite
+endlegend
+
+abstract class Entity {
+  +Id : int
+}
+
+interface ICatalogComponent #C8E6C9 {
+  +Name : string
+  +CountProducts() : int
+  +GetProducts() : IEnumerable<Product>
+}
+
+class Category #C8E6C9 {
+  +Name : string
+  +Slug : string
+  +ParentId : int?
+  +Children : List<Category>
+  +Products : List<Product>
+  +IsRoot : bool
+  +AddChild(child : Category)
+  +CountProducts() : int
+  +GetProducts() : IEnumerable<Product>
+  +GetSubtreeIds() : IEnumerable<int>
+}
+
+abstract class Product #C8E6C9 {
+  +Name : string
+  +Description : string
+  +Price : decimal
+  +ImageUrl : string?
+  +RequiresPrescription : bool
+  +IsSocial : bool
+  +{abstract} Type : ProductType
+  +CountProducts() : int
+  +GetProducts() : IEnumerable<Product>
+}
+
+class Medicine {
+  +ActiveIngredient : string
+  +DosageForm : string
+  +Strength : string
+  +SetPrescriptionRequired(required : bool)
+}
+class Vitamin {
+  +Composition : string
+  +DosageForm : string
+}
+class MedicalDevice {
+  +Purpose : string
+  +WarrantyMonths : int?
+}
+enum ProductType {
+  Medicine
+  Vitamin
+  MedicalDevice
+}
+class Manufacturer {
+  +Name : string
+  +Country : string
+}
+class PharmacyStore {
+  +Name : string
+  +City : string
+  +Address : string
+  +Phone : string
+  +OpeningHours : string
+  +Latitude : double
+  +Longitude : double
+}
+class Stock {
+  +Quantity : int
+  +Reserved : int
+  +Available : int
+  +IsAvailable(amount : int) : bool
+  +Reserve(amount : int)
+  +ReleaseReservation(amount : int)
+}
+
+Entity <|-- Category
+Entity <|-- Product
+Entity <|-- Manufacturer
+Entity <|-- PharmacyStore
+ICatalogComponent <|.. Category
+ICatalogComponent <|.. Product
+Category "1" o-- "0..*" Category : Children
+Category "1" o-- "0..*" Product : Products
+Product <|-- Medicine
+Product <|-- Vitamin
+Product <|-- MedicalDevice
+Product ..> ProductType
+Manufacturer "1" -- "0..*" Product
+PharmacyStore "1" *-- "0..*" Stock
+Product "1" -- "0..*" Stock
+@enduml

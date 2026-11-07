@@ -1,7 +1,11 @@
+using Pharmacy.Infrastructure;
+using Pharmacy.Infrastructure.Persistence;
+
 var builder = WebApplication.CreateBuilder(args);
 
 const string FrontendCors = "frontend";
 
+builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddCors(options =>
@@ -15,6 +19,8 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    // У режимі розробки БД створюється й заповнюється автоматично
+    await app.Services.InitializeDatabaseAsync();
 }
 
 app.UseCors(FrontendCors);

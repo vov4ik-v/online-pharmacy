@@ -1,0 +1,23 @@
+using Microsoft.EntityFrameworkCore;
+using Pharmacy.Domain.Catalog;
+using Pharmacy.Domain.Pharmacies;
+
+namespace Pharmacy.Infrastructure.Persistence;
+
+public class PharmacyDbContext(DbContextOptions<PharmacyDbContext> options) : DbContext(options)
+{
+    public DbSet<Category> Categories => Set<Category>();
+    public DbSet<Manufacturer> Manufacturers => Set<Manufacturer>();
+    public DbSet<Product> Products => Set<Product>();
+    public DbSet<Medicine> Medicines => Set<Medicine>();
+    public DbSet<Vitamin> Vitamins => Set<Vitamin>();
+    public DbSet<MedicalDevice> MedicalDevices => Set<MedicalDevice>();
+    public DbSet<PharmacyStore> Pharmacies => Set<PharmacyStore>();
+    public DbSet<Stock> Stocks => Set<Stock>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        // Усі IEntityTypeConfiguration з цієї збірки (папка Configurations)
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(PharmacyDbContext).Assembly);
+    }
+}

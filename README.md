@@ -29,6 +29,8 @@ docs/diagrams/              UML-діаграми (PlantUML)
 docker compose up -d db
 
 # 2. API (http://localhost:5066)
+#    у режимі Development при старті застосовуються міграції
+#    і порожня БД заповнюється тестовими даними
 cd backend
 dotnet run --project Pharmacy.Api
 
@@ -38,7 +40,27 @@ npm install
 npm run dev
 ```
 
+## База даних
+- Міграції EF Core: `backend/Pharmacy.Infrastructure/Persistence/Migrations`
+- Тестові дані: `backend/Pharmacy.Infrastructure/Persistence/Seed/CatalogSeeder.cs`
+  (17 категорій, 18 виробників, 49 товарів, 8 аптек Львова із залишками)
+- Нова міграція:
+  ```bash
+  dotnet tool restore
+  cd backend
+  dotnet ef migrations add <Назва> --project Pharmacy.Infrastructure --startup-project Pharmacy.Api --output-dir Persistence/Migrations
+  ```
+- Скинути БД до початкового стану: `docker compose down -v && docker compose up -d db`
+
+## Тести
+```bash
+cd backend
+dotnet test
+```
+
 ## Діаграми
 - [Use Case: гість і клієнт](docs/diagrams/uc1-client.png)
 - [Use Case: фармацевт і адміністратор](docs/diagrams/uc2-staff.png)
 - [Use Case: сповіщення](docs/diagrams/uc3-notifications.png)
+- [ER-діаграма БД](docs/diagrams/er-database.png)
+- [Діаграма класів каталогу](docs/diagrams/class-catalog.png)
