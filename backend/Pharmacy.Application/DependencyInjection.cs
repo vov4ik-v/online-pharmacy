@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Pharmacy.Application.Auth;
 using Pharmacy.Application.Catalog;
 using Pharmacy.Application.Pharmacies;
 
@@ -10,6 +11,7 @@ public static class DependencyInjection
     {
         services.AddScoped<CatalogService>();
         services.AddScoped<IPharmacyService, PharmacyService>();
+        services.AddScoped<IAuthService, AuthService>();
         return services;
     }
 }

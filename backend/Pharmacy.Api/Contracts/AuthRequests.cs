@@ -1,0 +1,38 @@
+using System.ComponentModel.DataAnnotations;
+using Pharmacy.Application.Auth;
+
+namespace Pharmacy.Api.Contracts;
+
+public class RegisterRequest : IValidatableObject
+{
+    [Required, EmailAddress, StringLength(256)]
+    public string Email { get; init; } = string.Empty;
+
+    [Required, StringLength(100, MinimumLength = 8)]
+    public string Password { get; init; } = string.Empty;
+
+    [Required, StringLength(150, MinimumLength = 2)]
+    public string FullName { get; init; } = string.Empty;
+
+    [Phone, StringLength(30)]
+    public string? Phone { get; init; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (!Password.Any(char.IsLetter) || !Password.Any(char.IsDigit))
+            yield return new ValidationResult("Пароль має містити щонайменше одну літеру й одну цифру.", [nameof(Password)]);
+    }
+
+    public RegisterCommand ToCommand() => new(Email, Password, FullName, Phone);
+}
+
+public class LoginRequest
+{
+    [Required, EmailAddress]
+    public string Email { get; init; } = string.Empty;
+
+    [Required]
+    public string Password { get; init; } = string.Empty;
+
+    public LoginCommand ToCommand() => new(Email, Password);
+}
