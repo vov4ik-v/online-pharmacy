@@ -1,4 +1,5 @@
 using Pharmacy.Application.Common;
+using Pharmacy.Application.Common.Exceptions;
 using Pharmacy.Domain.Common;
 using Pharmacy.Domain.Pharmacies;
 
@@ -6,6 +7,13 @@ namespace Pharmacy.Application.Pharmacies;
 
 public class PharmacyService(IPharmacyRepository repository, IGeoDistanceCalculator distanceCalculator) : IPharmacyService
 {
+    public async Task<PharmacyDto> GetPharmacyAsync(int id, CancellationToken ct = default)
+    {
+        var pharmacy = await repository.GetByIdAsync(id, ct)
+            ?? throw new NotFoundException("Аптеку не знайдено.");
+        return ToDto(pharmacy, null);
+    }
+
     public async Task<IReadOnlyList<PharmacyDto>> GetPharmaciesAsync(GeoPoint? near, CancellationToken ct = default)
     {
         var pharmacies = await repository.GetAllAsync(ct);

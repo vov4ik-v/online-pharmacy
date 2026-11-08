@@ -35,7 +35,7 @@ builder.Services
             ClockSkew = TimeSpan.FromMinutes(1)
         };
     });
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorizationBuilder().AddAppPolicies();
 
 builder.Services
     .AddControllers()

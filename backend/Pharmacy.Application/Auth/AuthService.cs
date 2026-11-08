@@ -34,22 +34,12 @@ public class AuthService(IUserRepository users, IPasswordHasher passwordHasher, 
     {
         var user = await users.GetByIdAsync(userId, ct)
             ?? throw new NotFoundException("Користувача не знайдено.");
-        return ToDto(user);
+        return UserMapper.ToDto(user);
     }
 
     private AuthResultDto CreateResult(User user)
     {
         var token = tokens.CreateToken(user);
-        return new AuthResultDto(token.Token, token.ExpiresAt, ToDto(user));
+        return new AuthResultDto(token.Token, token.ExpiresAt, UserMapper.ToDto(user));
     }
-
-    private static UserDto ToDto(User user) => new(
-        user.Id,
-        user.Email,
-        user.FullName,
-        user.Phone,
-        user.Role,
-        user.PharmacyId,
-        user.CustomerProfile?.DeliveryCity,
-        user.CustomerProfile?.DeliveryAddress);
 }

@@ -6,6 +6,9 @@ namespace Pharmacy.Infrastructure.Persistence.Repositories;
 
 public class PharmacyRepository(PharmacyDbContext db) : IPharmacyRepository
 {
+    public Task<PharmacyStore?> GetByIdAsync(int id, CancellationToken ct = default) =>
+        db.Pharmacies.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id, ct);
+
     public async Task<IReadOnlyList<PharmacyStore>> GetAllAsync(CancellationToken ct = default) =>
         await db.Pharmacies.AsNoTracking().OrderBy(p => p.Name).ToListAsync(ct);
 

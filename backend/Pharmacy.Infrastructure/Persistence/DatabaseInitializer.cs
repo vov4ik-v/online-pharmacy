@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Pharmacy.Application.Auth;
+using Pharmacy.Domain.Users;
 using Pharmacy.Infrastructure.Persistence.Seed;
 
 namespace Pharmacy.Infrastructure.Persistence;
@@ -15,13 +17,17 @@ public static class DatabaseInitializer
 
         await db.Database.MigrateAsync();
 
-        if (await db.Products.AnyAsync())
+        if (!await db.Products.AnyAsync())
         {
-            logger.LogInformation("БД вже містить дані, seed пропущено.");
-            return;
+            await CatalogSeeder.SeedAsync(db);
+            logger.LogInformation("Каталог заповнено тестовими даними.");
         }
 
-        await CatalogSeeder.SeedAsync(db);
-        logger.LogInformation("БД заповнено тестовими даними.");
+        if (!await db.Users.AnyAsync(u => u.Role == UserRole.Admin))
+        {
+            var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
+            await UserSeeder.SeedAsync(db, hasher);
+            logger.LogInformation("Створено тестових користувачів: адміністратора, фармацевтів і клієнта.");
+        }
     }
 }

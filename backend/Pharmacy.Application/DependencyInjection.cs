@@ -12,6 +12,7 @@ public static class DependencyInjection
         services.AddScoped<CatalogService>();
         services.AddScoped<IPharmacyService, PharmacyService>();
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IUserQueryService, UserQueryService>();
         return services;
     }
 }
