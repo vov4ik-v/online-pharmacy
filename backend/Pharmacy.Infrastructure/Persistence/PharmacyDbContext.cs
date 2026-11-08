@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Pharmacy.Domain.Catalog;
 using Pharmacy.Domain.Pharmacies;
+using Pharmacy.Domain.Users;
 
 namespace Pharmacy.Infrastructure.Persistence;
 
@@ -14,6 +15,8 @@ public class PharmacyDbContext(DbContextOptions<PharmacyDbContext> options) : Db
     public DbSet<MedicalDevice> MedicalDevices => Set<MedicalDevice>();
     public DbSet<PharmacyStore> Pharmacies => Set<PharmacyStore>();
     public DbSet<Stock> Stocks => Set<Stock>();
+    public DbSet<User> Users => Set<User>();
+    public DbSet<CustomerProfile> CustomerProfiles => Set<CustomerProfile>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
