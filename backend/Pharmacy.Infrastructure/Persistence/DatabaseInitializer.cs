@@ -29,5 +29,12 @@ public static class DatabaseInitializer
             await UserSeeder.SeedAsync(db, hasher);
             logger.LogInformation("Створено тестових користувачів: адміністратора, фармацевтів і клієнта.");
         }
+
+        if (!await db.Users.AnyAsync(u => u.Email == LoyaltySeeder.SocialEmail))
+        {
+            var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
+            await LoyaltySeeder.SeedAsync(db, hasher);
+            logger.LogInformation("Видано картки лояльності й створено клієнтів соціальної та преміум-категорій.");
+        }
     }
 }

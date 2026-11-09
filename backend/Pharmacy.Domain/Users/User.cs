@@ -1,4 +1,5 @@
 using Pharmacy.Domain.Common;
+using Pharmacy.Domain.Loyalty;
 using Pharmacy.Domain.Pharmacies;
 
 namespace Pharmacy.Domain.Users;
@@ -21,11 +22,22 @@ public class User : Entity
 
     public CustomerProfile? CustomerProfile { get; private set; }
 
+    public LoyaltyCard? LoyaltyCard { get; private set; }
+
     public static User CreateCustomer(string email, string passwordHash, string fullName, string? phone)
     {
         var user = Create(email, passwordHash, fullName, phone, UserRole.Customer);
         user.CustomerProfile = new CustomerProfile();
+        user.IssueLoyaltyCard();
         return user;
+    }
+
+    public LoyaltyCard IssueLoyaltyCard(CustomerCategory category = CustomerCategory.Regular)
+    {
+        if (Role != UserRole.Customer) throw new DomainException("Картку лояльності можна видати лише клієнту.");
+        if (LoyaltyCard is not null) throw new DomainException("Клієнт уже має картку лояльності.");
+        LoyaltyCard = LoyaltyCard.Issue(category);
+        return LoyaltyCard;
     }
 
     public static User CreatePharmacist(string email, string passwordHash, string fullName, string? phone, int pharmacyId)

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Pharmacy.Domain.Carts;
 using Pharmacy.Domain.Catalog;
+using Pharmacy.Domain.Loyalty;
 using Pharmacy.Domain.Pharmacies;
 using Pharmacy.Domain.Users;
 
@@ -20,6 +21,8 @@ public class PharmacyDbContext(DbContextOptions<PharmacyDbContext> options) : Db
     public DbSet<CustomerProfile> CustomerProfiles => Set<CustomerProfile>();
     public DbSet<Cart> Carts => Set<Cart>();
     public DbSet<CartItem> CartItems => Set<CartItem>();
+    public DbSet<LoyaltyCard> LoyaltyCards => Set<LoyaltyCard>();
+    public DbSet<BonusTransaction> BonusTransactions => Set<BonusTransaction>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

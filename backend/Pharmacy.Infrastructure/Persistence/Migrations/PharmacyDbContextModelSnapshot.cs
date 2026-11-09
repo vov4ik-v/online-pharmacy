@@ -231,6 +231,111 @@ namespace Pharmacy.Infrastructure.Persistence.Migrations
                     b.UseTphMappingStrategy();
                 });
 
+            modelBuilder.Entity("Pharmacy.Domain.Loyalty.BonusTransaction", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<decimal>("BalanceAfter")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("balance_after");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("description");
+
+                    b.Property<int>("LoyaltyCardId")
+                        .HasColumnType("integer")
+                        .HasColumnName("loyalty_card_id");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("type");
+
+                    b.HasKey("Id")
+                        .HasName("pk_bonus_transactions");
+
+                    b.HasIndex("LoyaltyCardId", "CreatedAt")
+                        .HasDatabaseName("ix_bonus_transactions_loyalty_card_id_created_at");
+
+                    b.ToTable("bonus_transactions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_bonus_transactions_amount_sign", "(type = 'Accrual' AND amount > 0) OR (type = 'Redemption' AND amount < 0)");
+
+                            t.HasCheckConstraint("ck_bonus_transactions_balance", "balance_after >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("Pharmacy.Domain.Loyalty.LoyaltyCard", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("BonusBalance")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("bonus_balance");
+
+                    b.Property<string>("CardNumber")
+                        .IsRequired()
+                        .HasMaxLength(13)
+                        .HasColumnType("character(13)")
+                        .HasColumnName("card_number")
+                        .IsFixedLength();
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("category");
+
+                    b.Property<DateTime>("IssuedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("issued_at");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_loyalty_cards");
+
+                    b.HasIndex("CardNumber")
+                        .IsUnique()
+                        .HasDatabaseName("ix_loyalty_cards_card_number");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_loyalty_cards_user_id");
+
+                    b.ToTable("loyalty_cards", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_loyalty_cards_balance", "bonus_balance >= 0");
+                        });
+                });
+
             modelBuilder.Entity("Pharmacy.Domain.Pharmacies.PharmacyStore", b =>
                 {
                     b.Property<int>("Id")
@@ -524,6 +629,26 @@ namespace Pharmacy.Infrastructure.Persistence.Migrations
                     b.Navigation("Manufacturer");
                 });
 
+            modelBuilder.Entity("Pharmacy.Domain.Loyalty.BonusTransaction", b =>
+                {
+                    b.HasOne("Pharmacy.Domain.Loyalty.LoyaltyCard", null)
+                        .WithMany("Transactions")
+                        .HasForeignKey("LoyaltyCardId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_bonus_transactions_loyalty_cards_loyalty_card_id");
+                });
+
+            modelBuilder.Entity("Pharmacy.Domain.Loyalty.LoyaltyCard", b =>
+                {
+                    b.HasOne("Pharmacy.Domain.Users.User", null)
+                        .WithOne("LoyaltyCard")
+                        .HasForeignKey("Pharmacy.Domain.Loyalty.LoyaltyCard", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_loyalty_cards_users_user_id");
+                });
+
             modelBuilder.Entity("Pharmacy.Domain.Pharmacies.Stock", b =>
                 {
                     b.HasOne("Pharmacy.Domain.Pharmacies.PharmacyStore", "Pharmacy")
@@ -590,6 +715,11 @@ namespace Pharmacy.Infrastructure.Persistence.Migrations
                     b.Navigation("Stocks");
                 });
 
+            modelBuilder.Entity("Pharmacy.Domain.Loyalty.LoyaltyCard", b =>
+                {
+                    b.Navigation("Transactions");
+                });
+
             modelBuilder.Entity("Pharmacy.Domain.Pharmacies.PharmacyStore", b =>
                 {
                     b.Navigation("Stocks");
@@ -598,6 +728,8 @@ namespace Pharmacy.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Pharmacy.Domain.Users.User", b =>
                 {
                     b.Navigation("CustomerProfile");
+
+                    b.Navigation("LoyaltyCard");
                 });
 #pragma warning restore 612, 618
         }
