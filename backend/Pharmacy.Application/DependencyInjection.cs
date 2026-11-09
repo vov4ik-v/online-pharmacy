@@ -6,6 +6,7 @@ using Pharmacy.Application.Loyalty;
 using Pharmacy.Application.Loyalty.Factories;
 using Pharmacy.Application.Orders;
 using Pharmacy.Application.Orders.Delivery;
+using Pharmacy.Application.Pricing;
 using Pharmacy.Application.Pharmacies;
 
 namespace Pharmacy.Application;
@@ -33,6 +34,8 @@ public static class DependencyInjection
         services.AddScoped<IDeliveryStrategy, CourierDeliveryStrategy>();
         services.AddScoped<IDeliveryStrategy, PickupDeliveryStrategy>();
         services.AddScoped<IDeliveryStrategyResolver, DeliveryStrategyResolver>();
+
+        services.AddScoped<IPricingService, PricingService>();
         return services;
     }
 }

@@ -115,6 +115,7 @@ export interface CartItem {
   quantity: number
   lineTotal: number
   discount: number
+  promotionTitle: string | null
   requiresPrescription: boolean
   isSocial: boolean
   available: number
@@ -134,6 +135,8 @@ export interface Cart {
   items: CartItem[]
   totalQuantity: number
   subtotal: number
+  promotionDiscount: number
+  loyaltyDiscount: number
   discount: number
   total: number
   hasPrescriptionItems: boolean

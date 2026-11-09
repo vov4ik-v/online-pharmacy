@@ -7,6 +7,7 @@ using Pharmacy.Application.Catalog;
 using Pharmacy.Application.Common;
 using Pharmacy.Application.Loyalty;
 using Pharmacy.Application.Pharmacies;
+using Pharmacy.Application.Pricing;
 using Pharmacy.Infrastructure.Auth;
 using Pharmacy.Infrastructure.Caching;
 using Pharmacy.Infrastructure.Geo;
@@ -40,6 +41,7 @@ public static class DependencyInjection
 
         services.AddScoped<ICartRepository, CartRepository>();
         services.AddScoped<ILoyaltyRepository, LoyaltyRepository>();
+        services.AddScoped<IPromotionRepository, PromotionRepository>();
 
         return services;
     }

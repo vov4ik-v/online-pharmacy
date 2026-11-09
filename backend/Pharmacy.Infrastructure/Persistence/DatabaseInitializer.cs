@@ -36,5 +36,11 @@ public static class DatabaseInitializer
             await LoyaltySeeder.SeedAsync(db, hasher);
             logger.LogInformation("Видано картки лояльності й створено клієнтів соціальної та преміум-категорій.");
         }
+
+        if (!await db.Promotions.AnyAsync())
+        {
+            await PromotionSeeder.SeedAsync(db);
+            logger.LogInformation("Додано тестові акції.");
+        }
     }
 }

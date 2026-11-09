@@ -475,6 +475,12 @@ h3 {
   color: #1e40af;
 }
 
+.badge--promo {
+  background: #fde2e1;
+  color: #9b1c1c;
+  display: inline-block;
+  margin-top: 0.3rem;
+}
 .badge--out {
   background: #f3f4f6;
   color: var(--color-muted);

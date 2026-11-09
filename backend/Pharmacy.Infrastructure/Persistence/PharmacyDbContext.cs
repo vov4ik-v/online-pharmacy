@@ -5,6 +5,7 @@ using Pharmacy.Domain.Loyalty;
 using Pharmacy.Domain.Orders;
 using Pharmacy.Domain.Pharmacies;
 using Pharmacy.Domain.Prescriptions;
+using Pharmacy.Domain.Promotions;
 using Pharmacy.Domain.Users;
 
 namespace Pharmacy.Infrastructure.Persistence;
@@ -29,6 +30,7 @@ public class PharmacyDbContext(DbContextOptions<PharmacyDbContext> options) : Db
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<Prescription> Prescriptions => Set<Prescription>();
+    public DbSet<Promotion> Promotions => Set<Promotion>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

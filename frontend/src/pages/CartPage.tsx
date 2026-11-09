@@ -89,10 +89,16 @@ export function CartPage() {
             <dd>{cart.totalQuantity} шт.</dd>
             <dt>Сума</dt>
             <dd>{formatPrice(cart.subtotal)}</dd>
-            {cart.discount > 0 && (
+            {cart.promotionDiscount > 0 && (
+              <>
+                <dt>Акції</dt>
+                <dd className="summary__discount">−{formatPrice(cart.promotionDiscount)}</dd>
+              </>
+            )}
+            {cart.loyaltyDiscount > 0 && (
               <>
                 <dt>Знижка ({loyalty.categoryName.toLowerCase()})</dt>
-                <dd className="summary__discount">−{formatPrice(cart.discount)}</dd>
+                <dd className="summary__discount">−{formatPrice(cart.loyaltyDiscount)}</dd>
               </>
             )}
             <dt className="summary__total">До сплати</dt>
@@ -148,6 +154,7 @@ function CartLine({ item, busy, onQuantity, onRemove }: LineProps) {
           {item.manufacturerName} · {formatPrice(item.unitPrice)} / шт.
         </p>
         <ProductBadges requiresPrescription={item.requiresPrescription} isSocial={item.isSocial} inStock />
+        {item.promotionTitle && <span className="badge badge--promo">Акція: {item.promotionTitle}</span>}
         {shortage && (
           <p className="field__error">
             {item.available === 0 ? 'Товар закінчився' : `Доступно лише ${item.available} шт.`}

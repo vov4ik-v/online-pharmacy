@@ -1,5 +1,6 @@
 using Pharmacy.Application.Loyalty.Factories;
 using Pharmacy.Application.Loyalty.Policies;
+using Pharmacy.Application.Pricing;
 using Pharmacy.Domain.Carts;
 using Pharmacy.Domain.Catalog;
 
@@ -9,44 +10,49 @@ public static class CartMapper
 {
     public static int TotalAvailable(Product product) => product.Stocks.Sum(s => Math.Max(s.Available, 0));
 
-    public static CartDto ToDto(Cart? cart, ILoyaltyPolicyFactory loyalty)
+    public static PriceLine ToPriceLine(Product product, int quantity) =>
+        new(product.Id, product.Price, quantity, product.IsSocial, product.CategoryId);
+
+    public static IReadOnlyList<PriceLine> ToPriceLines(Cart? cart) =>
+        (cart?.Items ?? [])
+            .Select(i => ToPriceLine(i.Product ?? throw new InvalidOperationException("Товар позиції кошика не завантажено."), i.Quantity))
+            .ToList();
+
+    public static CartDto ToDto(Cart? cart, PriceBreakdown pricing, ILoyaltyPolicyFactory loyalty)
     {
-        var discountPolicy = loyalty.CreateDiscountPolicy();
         var bonusPolicy = loyalty.CreateBonusPolicy();
         var deliveryPolicy = loyalty.CreateDeliveryFeePolicy();
 
         var items = (cart?.Items ?? [])
             .OrderBy(i => i.AddedAt)
-            .Select(i => ToDto(i, discountPolicy))
+            .Select(i => ToDto(i, pricing))
             .ToList();
-
-        var subtotal = items.Sum(i => i.LineTotal);
-        var discount = items.Sum(i => i.Discount);
-        var total = subtotal - discount;
 
         var loyaltyDto = new CartLoyaltyDto(
             loyalty.Category,
             loyalty.DisplayName,
-            discountPolicy.Description,
+            loyalty.CreateDiscountPolicy().Description,
             bonusPolicy.AccrualRate,
-            bonusPolicy.CalculateAccrual(total),
-            deliveryPolicy.CalculateCourierFee(total),
+            bonusPolicy.CalculateAccrual(pricing.Total),
+            deliveryPolicy.CalculateCourierFee(pricing.Total),
             deliveryPolicy.FreeDeliveryFrom);
 
         return new CartDto(
             items,
             items.Sum(i => i.Quantity),
-            subtotal,
-            discount,
-            total,
+            pricing.Subtotal,
+            pricing.PromotionDiscount,
+            pricing.LoyaltyDiscount,
+            pricing.Discount,
+            pricing.Total,
             items.Any(i => i.RequiresPrescription),
             loyaltyDto);
     }
 
-    private static CartItemDto ToDto(CartItem item, IDiscountPolicy discountPolicy)
+    private static CartItemDto ToDto(CartItem item, PriceBreakdown pricing)
     {
         var product = item.Product ?? throw new InvalidOperationException("Товар позиції кошика не завантажено.");
-        var line = new PriceLine(product.Id, product.Price, item.Quantity, product.IsSocial);
+        var price = pricing.For(product.Id);
 
         return new CartItemDto(
             product.Id,
@@ -55,8 +61,9 @@ public static class CartMapper
             product.Manufacturer?.Name ?? string.Empty,
             product.Price,
             item.Quantity,
-            line.Total,
-            discountPolicy.CalculateDiscount(line),
+            product.Price * item.Quantity,
+            price?.Discount ?? 0m,
+            price?.PromotionTitle,
             product.RequiresPrescription,
             product.IsSocial,
             TotalAvailable(product));

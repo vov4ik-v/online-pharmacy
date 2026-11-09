@@ -1,4 +1,4 @@
-using Pharmacy.Application.Loyalty.Policies;
+using Pharmacy.Application.Pricing;
 using Pharmacy.Domain.Carts;
 using Pharmacy.Domain.Catalog;
 using Pharmacy.Domain.Common;
@@ -33,13 +33,12 @@ public class OrderBuilder(IOrderNumberGenerator numbers)
         return this;
     }
 
-    public OrderBuilder FromCart(Cart cart, IDiscountPolicy discountPolicy)
+    public OrderBuilder FromCart(Cart cart, PriceBreakdown pricing)
     {
         foreach (var item in cart.Items)
         {
             var product = item.Product ?? throw new InvalidOperationException("Товар позиції кошика не завантажено.");
-            var line = new PriceLine(product.Id, product.Price, item.Quantity, product.IsSocial);
-            AddItem(product, item.Quantity, discountPolicy.CalculateDiscount(line));
+            AddItem(product, item.Quantity, pricing.For(product.Id)?.Discount ?? 0m);
         }
         return this;
     }
