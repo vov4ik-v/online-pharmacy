@@ -5,6 +5,7 @@ using Pharmacy.Application.Catalog;
 using Pharmacy.Application.Loyalty;
 using Pharmacy.Application.Loyalty.Factories;
 using Pharmacy.Application.Orders;
+using Pharmacy.Application.Orders.Delivery;
 using Pharmacy.Application.Pharmacies;
 
 namespace Pharmacy.Application;
@@ -28,6 +29,10 @@ public static class DependencyInjection
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IOrderNumberGenerator, OrderNumberGenerator>();
         services.AddSingleton<IOrderBuilderFactory, OrderBuilderFactory>();
+
+        services.AddScoped<IDeliveryStrategy, CourierDeliveryStrategy>();
+        services.AddScoped<IDeliveryStrategy, PickupDeliveryStrategy>();
+        services.AddScoped<IDeliveryStrategyResolver, DeliveryStrategyResolver>();
         return services;
     }
 }
