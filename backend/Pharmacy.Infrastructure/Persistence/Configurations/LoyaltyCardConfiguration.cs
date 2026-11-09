@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Pharmacy.Domain.Loyalty;
+using Pharmacy.Domain.Orders;
 using Pharmacy.Domain.Users;
 
 namespace Pharmacy.Infrastructure.Persistence.Configurations;
@@ -50,5 +51,10 @@ public class BonusTransactionConfiguration : IEntityTypeConfiguration<BonusTrans
         builder.Property(t => t.Description).HasMaxLength(200).IsRequired();
 
         builder.HasIndex(t => new { t.LoyaltyCardId, t.CreatedAt });
+
+        builder.HasOne<Order>()
+            .WithMany()
+            .HasForeignKey(t => t.OrderId)
+            .OnDelete(DeleteBehavior.SetNull);
     }
 }

@@ -264,6 +264,10 @@ namespace Pharmacy.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("loyalty_card_id");
 
+                    b.Property<int?>("OrderId")
+                        .HasColumnType("integer")
+                        .HasColumnName("order_id");
+
                     b.Property<string>("Type")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -272,6 +276,9 @@ namespace Pharmacy.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_bonus_transactions");
+
+                    b.HasIndex("OrderId")
+                        .HasDatabaseName("ix_bonus_transactions_order_id");
 
                     b.HasIndex("LoyaltyCardId", "CreatedAt")
                         .HasDatabaseName("ix_bonus_transactions_loyalty_card_id_created_at");
@@ -334,6 +341,224 @@ namespace Pharmacy.Infrastructure.Persistence.Migrations
                         {
                             t.HasCheckConstraint("ck_loyalty_cards_balance", "bonus_balance >= 0");
                         });
+                });
+
+            modelBuilder.Entity("Pharmacy.Domain.Orders.Order", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("BonusesRedeemed")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("bonuses_redeemed");
+
+                    b.Property<decimal>("BonusesToAccrue")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("bonuses_to_accrue");
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("comment");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CustomerCategory")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("customer_category");
+
+                    b.Property<decimal>("DeliveryFee")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("delivery_fee");
+
+                    b.Property<decimal>("Discount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("discount");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("number");
+
+                    b.Property<int?>("PrescriptionId")
+                        .HasColumnType("integer")
+                        .HasColumnName("prescription_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<decimal>("Subtotal")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("subtotal");
+
+                    b.Property<decimal>("Total")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("total");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_orders");
+
+                    b.HasIndex("Number")
+                        .IsUnique()
+                        .HasDatabaseName("ix_orders_number");
+
+                    b.HasIndex("PrescriptionId")
+                        .HasDatabaseName("ix_orders_prescription_id");
+
+                    b.HasIndex("Status")
+                        .HasDatabaseName("ix_orders_status");
+
+                    b.HasIndex("UserId", "CreatedAt")
+                        .HasDatabaseName("ix_orders_user_id_created_at");
+
+                    b.ToTable("orders", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_orders_amounts", "subtotal >= 0 AND discount >= 0 AND delivery_fee >= 0 AND bonuses_redeemed >= 0 AND bonuses_to_accrue >= 0 AND total >= 0");
+
+                            t.HasCheckConstraint("ck_orders_delivery", "(delivery_method = 'Courier' AND delivery_address IS NOT NULL) OR (delivery_method = 'Pickup' AND pickup_pharmacy_id IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("Pharmacy.Domain.Orders.OrderItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Discount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("discount");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("integer")
+                        .HasColumnName("order_id");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("integer")
+                        .HasColumnName("product_id");
+
+                    b.Property<string>("ProductName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("product_name");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer")
+                        .HasColumnName("quantity");
+
+                    b.Property<bool>("RequiresPrescription")
+                        .HasColumnType("boolean")
+                        .HasColumnName("requires_prescription");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("unit_price");
+
+                    b.HasKey("Id")
+                        .HasName("pk_order_items");
+
+                    b.HasIndex("OrderId")
+                        .HasDatabaseName("ix_order_items_order_id");
+
+                    b.HasIndex("ProductId")
+                        .HasDatabaseName("ix_order_items_product_id");
+
+                    b.ToTable("order_items", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_order_items_discount", "discount >= 0 AND discount <= unit_price * quantity");
+
+                            t.HasCheckConstraint("ck_order_items_quantity", "quantity > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Pharmacy.Domain.Orders.Payment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("FailureReason")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("failure_reason");
+
+                    b.Property<string>("Method")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("method");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("integer")
+                        .HasColumnName("order_id");
+
+                    b.Property<DateTime?>("PaidAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("paid_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("TransactionId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("transaction_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_payments");
+
+                    b.HasIndex("OrderId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_payments_order_id");
+
+                    b.ToTable("payments", (string)null);
                 });
 
             modelBuilder.Entity("Pharmacy.Domain.Pharmacies.PharmacyStore", b =>
@@ -418,6 +643,72 @@ namespace Pharmacy.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("ck_stocks_quantity", "quantity >= 0");
 
                             t.HasCheckConstraint("ck_stocks_reserved", "reserved >= 0 AND reserved <= quantity");
+                        });
+                });
+
+            modelBuilder.Entity("Pharmacy.Domain.Prescriptions.Prescription", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("DoctorName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("doctor_name");
+
+                    b.Property<DateOnly>("IssuedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("issued_on");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("note");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("number");
+
+                    b.Property<string>("ReviewComment")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("review_comment");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
+
+                    b.Property<DateOnly>("ValidUntil")
+                        .HasColumnType("date")
+                        .HasColumnName("valid_until");
+
+                    b.HasKey("Id")
+                        .HasName("pk_prescriptions");
+
+                    b.HasIndex("UserId", "Number")
+                        .IsUnique()
+                        .HasDatabaseName("ix_prescriptions_user_id_number");
+
+                    b.ToTable("prescriptions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_prescriptions_dates", "valid_until >= issued_on");
                         });
                 });
 
@@ -637,6 +928,12 @@ namespace Pharmacy.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_bonus_transactions_loyalty_cards_loyalty_card_id");
+
+                    b.HasOne("Pharmacy.Domain.Orders.Order", null)
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_bonus_transactions_orders_order_id");
                 });
 
             modelBuilder.Entity("Pharmacy.Domain.Loyalty.LoyaltyCard", b =>
@@ -647,6 +944,114 @@ namespace Pharmacy.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_loyalty_cards_users_user_id");
+                });
+
+            modelBuilder.Entity("Pharmacy.Domain.Orders.Order", b =>
+                {
+                    b.HasOne("Pharmacy.Domain.Prescriptions.Prescription", "Prescription")
+                        .WithMany()
+                        .HasForeignKey("PrescriptionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_orders_prescriptions_prescription_id");
+
+                    b.HasOne("Pharmacy.Domain.Users.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_orders_users_user_id");
+
+                    b.OwnsOne("Pharmacy.Domain.Orders.DeliveryInfo", "Delivery", b1 =>
+                        {
+                            b1.Property<int>("OrderId")
+                                .HasColumnType("integer")
+                                .HasColumnName("id");
+
+                            b1.Property<string>("Address")
+                                .HasMaxLength(250)
+                                .HasColumnType("character varying(250)")
+                                .HasColumnName("delivery_address");
+
+                            b1.Property<string>("City")
+                                .HasMaxLength(80)
+                                .HasColumnType("character varying(80)")
+                                .HasColumnName("delivery_city");
+
+                            b1.Property<string>("Method")
+                                .IsRequired()
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)")
+                                .HasColumnName("delivery_method");
+
+                            b1.Property<int?>("PharmacyId")
+                                .HasColumnType("integer")
+                                .HasColumnName("pickup_pharmacy_id");
+
+                            b1.Property<string>("RecipientName")
+                                .IsRequired()
+                                .HasMaxLength(150)
+                                .HasColumnType("character varying(150)")
+                                .HasColumnName("recipient_name");
+
+                            b1.Property<string>("RecipientPhone")
+                                .IsRequired()
+                                .HasMaxLength(30)
+                                .HasColumnType("character varying(30)")
+                                .HasColumnName("recipient_phone");
+
+                            b1.HasKey("OrderId");
+
+                            b1.HasIndex("PharmacyId")
+                                .HasDatabaseName("ix_orders_pickup_pharmacy_id");
+
+                            b1.ToTable("orders");
+
+                            b1.WithOwner()
+                                .HasForeignKey("OrderId")
+                                .HasConstraintName("fk_orders_orders_id");
+
+                            b1.HasOne("Pharmacy.Domain.Pharmacies.PharmacyStore", null)
+                                .WithMany()
+                                .HasForeignKey("PharmacyId")
+                                .OnDelete(DeleteBehavior.Restrict)
+                                .HasConstraintName("fk_orders_pharmacies_pickup_pharmacy_id");
+                        });
+
+                    b.Navigation("Delivery")
+                        .IsRequired();
+
+                    b.Navigation("Prescription");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Pharmacy.Domain.Orders.OrderItem", b =>
+                {
+                    b.HasOne("Pharmacy.Domain.Orders.Order", null)
+                        .WithMany("Items")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_order_items_orders_order_id");
+
+                    b.HasOne("Pharmacy.Domain.Catalog.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_order_items_products_product_id");
+
+                    b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("Pharmacy.Domain.Orders.Payment", b =>
+                {
+                    b.HasOne("Pharmacy.Domain.Orders.Order", null)
+                        .WithOne("Payment")
+                        .HasForeignKey("Pharmacy.Domain.Orders.Payment", "OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_payments_orders_order_id");
                 });
 
             modelBuilder.Entity("Pharmacy.Domain.Pharmacies.Stock", b =>
@@ -668,6 +1073,16 @@ namespace Pharmacy.Infrastructure.Persistence.Migrations
                     b.Navigation("Pharmacy");
 
                     b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("Pharmacy.Domain.Prescriptions.Prescription", b =>
+                {
+                    b.HasOne("Pharmacy.Domain.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_prescriptions_users_user_id");
                 });
 
             modelBuilder.Entity("Pharmacy.Domain.Users.CustomerProfile", b =>
@@ -718,6 +1133,13 @@ namespace Pharmacy.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Pharmacy.Domain.Loyalty.LoyaltyCard", b =>
                 {
                     b.Navigation("Transactions");
+                });
+
+            modelBuilder.Entity("Pharmacy.Domain.Orders.Order", b =>
+                {
+                    b.Navigation("Items");
+
+                    b.Navigation("Payment");
                 });
 
             modelBuilder.Entity("Pharmacy.Domain.Pharmacies.PharmacyStore", b =>
