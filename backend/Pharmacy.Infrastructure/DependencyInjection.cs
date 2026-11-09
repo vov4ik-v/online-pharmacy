@@ -5,6 +5,7 @@ using Pharmacy.Application.Auth;
 using Pharmacy.Application.Carts;
 using Pharmacy.Application.Catalog;
 using Pharmacy.Application.Common;
+using Pharmacy.Application.Loyalty;
 using Pharmacy.Application.Pharmacies;
 using Pharmacy.Infrastructure.Auth;
 using Pharmacy.Infrastructure.Caching;
@@ -38,6 +39,7 @@ public static class DependencyInjection
         services.AddSingleton<ITokenService, JwtTokenService>();
 
         services.AddScoped<ICartRepository, CartRepository>();
+        services.AddScoped<ILoyaltyRepository, LoyaltyRepository>();
 
         return services;
     }

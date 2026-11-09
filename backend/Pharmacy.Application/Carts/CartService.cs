@@ -1,15 +1,21 @@
 using Pharmacy.Application.Common.Exceptions;
+using Pharmacy.Application.Loyalty;
+using Pharmacy.Application.Loyalty.Factories;
 using Pharmacy.Domain.Carts;
 using Pharmacy.Domain.Catalog;
+using Pharmacy.Domain.Loyalty;
 
 namespace Pharmacy.Application.Carts;
 
-public class CartService(ICartRepository carts) : ICartService
+public class CartService(
+    ICartRepository carts,
+    ILoyaltyRepository loyaltyCards,
+    ILoyaltyPolicyFactoryProvider loyaltyFactories) : ICartService
 {
     public async Task<CartDto> GetCartAsync(int userId, CancellationToken ct = default)
     {
         var cart = await carts.GetByUserIdAsync(userId, ct);
-        return cart is null ? CartMapper.Empty : CartMapper.ToDto(cart);
+        return await ToDtoAsync(userId, cart, ct);
     }
 
     public async Task<CartDto> AddItemAsync(int userId, int productId, int quantity, CancellationToken ct = default)
@@ -29,7 +35,7 @@ public class CartService(ICartRepository carts) : ICartService
 
         cart.AddItem(product, quantity);
         await carts.SaveChangesAsync(ct);
-        return CartMapper.ToDto(cart);
+        return await ToDtoAsync(userId, cart, ct);
     }
 
     public async Task<CartDto> ChangeQuantityAsync(int userId, int productId, int quantity, CancellationToken ct = default)
@@ -41,7 +47,7 @@ public class CartService(ICartRepository carts) : ICartService
 
         cart.ChangeQuantity(productId, quantity);
         await carts.SaveChangesAsync(ct);
-        return CartMapper.ToDto(cart);
+        return await ToDtoAsync(userId, cart, ct);
     }
 
     public async Task<CartDto> RemoveItemAsync(int userId, int productId, CancellationToken ct = default)
@@ -51,17 +57,24 @@ public class CartService(ICartRepository carts) : ICartService
 
         cart.RemoveItem(productId);
         await carts.SaveChangesAsync(ct);
-        return CartMapper.ToDto(cart);
+        return await ToDtoAsync(userId, cart, ct);
     }
 
     public async Task<CartDto> ClearAsync(int userId, CancellationToken ct = default)
     {
         var cart = await carts.GetByUserIdAsync(userId, ct);
-        if (cart is null) return CartMapper.Empty;
+        if (cart is null) return await ToDtoAsync(userId, null, ct);
 
         cart.Clear();
         await carts.SaveChangesAsync(ct);
-        return CartMapper.ToDto(cart);
+        return await ToDtoAsync(userId, cart, ct);
+    }
+
+    private async Task<CartDto> ToDtoAsync(int userId, Cart? cart, CancellationToken ct)
+    {
+        var card = await loyaltyCards.GetByUserIdAsync(userId, ct: ct);
+        var factory = loyaltyFactories.GetFactory(card?.Category ?? CustomerCategory.Regular);
+        return CartMapper.ToDto(cart, factory);
     }
 
     private async Task<Cart> GetExistingCartAsync(int userId, CancellationToken ct) =>
