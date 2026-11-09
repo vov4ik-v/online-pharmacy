@@ -6,6 +6,7 @@ using Pharmacy.Application.Loyalty;
 using Pharmacy.Application.Loyalty.Factories;
 using Pharmacy.Application.Orders;
 using Pharmacy.Application.Orders.Delivery;
+using Pharmacy.Application.Orders.Validation;
 using Pharmacy.Application.Pricing;
 using Pharmacy.Application.Pharmacies;
 
@@ -36,6 +37,7 @@ public static class DependencyInjection
         services.AddScoped<IDeliveryStrategyResolver, DeliveryStrategyResolver>();
 
         services.AddScoped<IPricingService, PricingService>();
+        services.AddSingleton<ICheckoutValidator, CheckoutValidator>();
         return services;
     }
 }
