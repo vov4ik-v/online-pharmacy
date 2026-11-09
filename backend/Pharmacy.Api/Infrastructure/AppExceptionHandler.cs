@@ -16,16 +16,20 @@ public class AppExceptionHandler(IProblemDetailsService problemDetails) : IExcep
             ConflictException => (StatusCodes.Status409Conflict, "Конфлікт"),
             NotFoundException => (StatusCodes.Status404NotFound, "Не знайдено"),
             UnauthorizedException => (StatusCodes.Status401Unauthorized, "Не авторизовано"),
-            BusinessRuleException or DomainException => (StatusCodes.Status422UnprocessableEntity, "Порушено бізнес-правило"),
+            CheckoutValidationException or BusinessRuleException or DomainException => (StatusCodes.Status422UnprocessableEntity, "Порушено бізнес-правило"),
             _ => (StatusCodes.Status400BadRequest, "Помилка запиту")
         };
+
+        var details = new ProblemDetails { Status = status, Title = title, Detail = exception.Message };
+        if (exception is CheckoutValidationException checkout)
+            details.Extensions["issues"] = checkout.Issues;
 
         httpContext.Response.StatusCode = status;
         return await problemDetails.TryWriteAsync(new ProblemDetailsContext
         {
             HttpContext = httpContext,
             Exception = exception,
-            ProblemDetails = new ProblemDetails { Status = status, Title = title, Detail = exception.Message }
+            ProblemDetails = details
         });
     }
 }

@@ -1,0 +1,43 @@
+using Pharmacy.Domain.Orders;
+using Pharmacy.Domain.Pharmacies;
+
+namespace Pharmacy.Application.Orders;
+
+public static class OrderMapper
+{
+    public static OrderDto ToDto(Order order, PharmacyStore? pickupPharmacy) => new(
+        order.Id,
+        order.Number,
+        order.Status,
+        order.CreatedAt,
+        new OrderDeliveryDto(
+            order.Delivery.Method,
+            order.Delivery.City,
+            order.Delivery.Address,
+            order.Delivery.PharmacyId,
+            pickupPharmacy?.Name,
+            pickupPharmacy?.Address,
+            order.Delivery.RecipientName,
+            order.Delivery.RecipientPhone),
+        order.Items
+            .Select(i => new OrderItemDto(i.ProductId, i.ProductName, i.UnitPrice, i.Quantity, i.Discount, i.LineTotal))
+            .ToList(),
+        order.Subtotal,
+        order.Discount,
+        order.DeliveryFee,
+        order.BonusesRedeemed,
+        order.BonusesToAccrue,
+        order.Total,
+        order.Payment is { } p ? new OrderPaymentDto(p.Method, p.Status, p.Amount, p.PaidAt) : null,
+        order.Prescription?.Number,
+        order.Comment);
+
+    public static OrderListItemDto ToListItem(Order order) => new(
+        order.Id,
+        order.Number,
+        order.Status,
+        order.CreatedAt,
+        order.Delivery.Method,
+        order.Items.Sum(i => i.Quantity),
+        order.Total);
+}
