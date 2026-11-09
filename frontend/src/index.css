@@ -328,3 +328,156 @@ h3 {
 .details dd {
   margin: 0;
 }
+
+.catalog__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.catalog__toolbar h1 {
+  margin: 0 auto 0 0;
+}
+
+.catalog__sort {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.catalog__sort .select {
+  width: auto;
+}
+
+.catalog__count {
+  margin: 0 0 1rem;
+}
+
+.search-box {
+  display: flex;
+  gap: 0.5rem;
+  flex: 1 1 320px;
+  max-width: 480px;
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 1rem;
+  transition: opacity 0.15s;
+}
+
+.product-grid--loading {
+  opacity: 0.5;
+}
+
+.product-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  color: inherit;
+  transition: box-shadow 0.15s, border-color 0.15s;
+}
+
+.product-card:hover {
+  text-decoration: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 4px 14px rgba(15, 122, 92, 0.12);
+}
+
+.product-card__name {
+  font-size: 0.98rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.product-card__meta {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.product-card__price {
+  margin: auto 0 0;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--color-primary-dark);
+}
+
+.product-image {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  border-radius: 8px;
+  background: var(--color-bg);
+}
+
+.product-image--placeholder {
+  display: grid;
+  place-items: center;
+  font-size: 3rem;
+  background: linear-gradient(135deg, var(--color-primary-light), #f8fafc);
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  min-height: 1.4rem;
+}
+
+.badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+
+.badge--rx {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.badge--social {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.badge--out {
+  background: #f3f4f6;
+  color: var(--color-muted);
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  gap: 0.35rem;
+  margin-top: 2rem;
+}
+
+.pagination__item {
+  min-width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  font: inherit;
+  cursor: pointer;
+}
+
+.pagination__item:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.pagination__item--active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #fff;
+}
+
+.pagination__gap {
+  align-self: center;
+  color: var(--color-muted);
+}
