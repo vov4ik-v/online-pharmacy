@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Pharmacy.Application.Auth;
 using Pharmacy.Application.Carts;
 using Pharmacy.Application.Catalog;
+using Pharmacy.Application.Loyalty;
 using Pharmacy.Application.Loyalty.Factories;
 using Pharmacy.Application.Pharmacies;
 
@@ -21,6 +22,7 @@ public static class DependencyInjection
         services.AddSingleton<ILoyaltyPolicyFactory, SocialLoyaltyPolicyFactory>();
         services.AddSingleton<ILoyaltyPolicyFactory, PremiumLoyaltyPolicyFactory>();
         services.AddSingleton<ILoyaltyPolicyFactoryProvider, LoyaltyPolicyFactoryProvider>();
+        services.AddScoped<ILoyaltyService, LoyaltyService>();
         return services;
     }
 }

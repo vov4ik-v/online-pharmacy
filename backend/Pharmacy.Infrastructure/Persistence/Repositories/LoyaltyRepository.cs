@@ -6,10 +6,14 @@ namespace Pharmacy.Infrastructure.Persistence.Repositories;
 
 public class LoyaltyRepository(PharmacyDbContext db) : ILoyaltyRepository
 {
-    public Task<LoyaltyCard?> GetByUserIdAsync(int userId, bool includeTransactions = false, CancellationToken ct = default)
+    public Task<LoyaltyCard?> GetByUserIdAsync(int userId, int recentTransactions = 0, CancellationToken ct = default)
     {
         IQueryable<LoyaltyCard> query = db.LoyaltyCards;
-        if (includeTransactions) query = query.Include(c => c.Transactions);
+        if (recentTransactions > 0)
+            query = query.Include(c => c.Transactions
+                .OrderByDescending(t => t.CreatedAt)
+                .ThenByDescending(t => t.Id)
+                .Take(recentTransactions));
         return query.FirstOrDefaultAsync(c => c.UserId == userId, ct);
     }
 

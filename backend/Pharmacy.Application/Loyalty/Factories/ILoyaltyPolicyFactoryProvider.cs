@@ -4,6 +4,8 @@ namespace Pharmacy.Application.Loyalty.Factories;
 
 public interface ILoyaltyPolicyFactoryProvider
 {
+    IReadOnlyCollection<ILoyaltyPolicyFactory> All { get; }
+
     ILoyaltyPolicyFactory GetFactory(CustomerCategory category);
 }
 
@@ -19,6 +21,8 @@ public class LoyaltyPolicyFactoryProvider : ILoyaltyPolicyFactoryProvider
         if (missing.Count > 0)
             throw new InvalidOperationException($"Не зареєстровано фабрику політик для категорій: {string.Join(", ", missing)}.");
     }
+
+    public IReadOnlyCollection<ILoyaltyPolicyFactory> All => _factories.Values.ToList();
 
     public ILoyaltyPolicyFactory GetFactory(CustomerCategory category) => _factories[category];
 }
