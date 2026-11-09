@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Pharmacy.Application.Common.Exceptions;
+using Pharmacy.Domain.Common;
 
 namespace Pharmacy.Api.Infrastructure;
 
@@ -8,13 +9,14 @@ public class AppExceptionHandler(IProblemDetailsService problemDetails) : IExcep
 {
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
-        if (exception is not AppException appException) return false;
+        if (exception is not (AppException or DomainException)) return false;
 
-        var (status, title) = appException switch
+        var (status, title) = exception switch
         {
             ConflictException => (StatusCodes.Status409Conflict, "Конфлікт"),
             NotFoundException => (StatusCodes.Status404NotFound, "Не знайдено"),
             UnauthorizedException => (StatusCodes.Status401Unauthorized, "Не авторизовано"),
+            BusinessRuleException or DomainException => (StatusCodes.Status422UnprocessableEntity, "Порушено бізнес-правило"),
             _ => (StatusCodes.Status400BadRequest, "Помилка запиту")
         };
 
@@ -23,7 +25,7 @@ public class AppExceptionHandler(IProblemDetailsService problemDetails) : IExcep
         {
             HttpContext = httpContext,
             Exception = exception,
-            ProblemDetails = new ProblemDetails { Status = status, Title = title, Detail = appException.Message }
+            ProblemDetails = new ProblemDetails { Status = status, Title = title, Detail = exception.Message }
         });
     }
 }

@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Pharmacy.Application.Auth;
+using Pharmacy.Application.Carts;
 using Pharmacy.Application.Catalog;
 using Pharmacy.Application.Common;
 using Pharmacy.Application.Pharmacies;
@@ -35,6 +36,8 @@ public static class DependencyInjection
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddSingleton<IPasswordHasher, IdentityPasswordHasherAdapter>();
         services.AddSingleton<ITokenService, JwtTokenService>();
+
+        services.AddScoped<ICartRepository, CartRepository>();
 
         return services;
     }
