@@ -103,3 +103,68 @@ export interface ProblemDetails {
   status?: number
   errors?: Record<string, string[]>
 }
+
+export type CustomerCategory = 'Regular' | 'Social' | 'Premium'
+
+export interface CartItem {
+  productId: number
+  name: string
+  imageUrl: string | null
+  manufacturerName: string
+  unitPrice: number
+  quantity: number
+  lineTotal: number
+  discount: number
+  requiresPrescription: boolean
+  isSocial: boolean
+  available: number
+}
+
+export interface CartLoyalty {
+  category: CustomerCategory
+  categoryName: string
+  discountDescription: string
+  bonusAccrualRate: number
+  bonusToAccrue: number
+  courierFee: number
+  freeDeliveryFrom: number | null
+}
+
+export interface Cart {
+  items: CartItem[]
+  totalQuantity: number
+  subtotal: number
+  discount: number
+  total: number
+  hasPrescriptionItems: boolean
+  loyalty: CartLoyalty
+}
+
+export interface LoyaltyRules {
+  category: CustomerCategory
+  categoryName: string
+  discountDescription: string
+  bonusAccrualRate: number
+  maxRedeemShare: number
+  courierFee: number
+  freeDeliveryFrom: number | null
+}
+
+export type BonusTransactionType = 'Accrual' | 'Redemption'
+
+export interface BonusTransaction {
+  id: number
+  type: BonusTransactionType
+  amount: number
+  balanceAfter: number
+  description: string
+  createdAt: string
+}
+
+export interface LoyaltyCard {
+  cardNumber: string
+  bonusBalance: number
+  issuedAt: string
+  rules: LoyaltyRules
+  recentTransactions: BonusTransaction[]
+}

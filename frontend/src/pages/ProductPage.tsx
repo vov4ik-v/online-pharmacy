@@ -1,7 +1,11 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { catalogApi } from '../api/catalog'
 import { ApiError } from '../api/client'
 import { useApi } from '../api/useApi'
+import { MAX_QUANTITY_PER_ITEM } from '../cart/CartContext'
+import { AddToCartButton } from '../components/cart/AddToCartButton'
+import { QuantityStepper } from '../components/cart/QuantityStepper'
 import { AvailabilityList } from '../components/catalog/AvailabilityList'
 import { ProductBadges } from '../components/catalog/ProductBadges'
 import { ProductImage } from '../components/catalog/ProductCard'
@@ -15,6 +19,7 @@ const typeNames = { Medicine: 'Лікарський засіб', Vitamin: 'Ві�
 
 export function ProductPage() {
   const id = Number(useParams().id)
+  const [quantity, setQuantity] = useState(1)
   const product = useApi((signal) => catalogApi.getProduct(id, signal), `product-${id}`)
   const { userLocation, locating, error: locationError, setLocation, detect } = useUserLocation()
   const location = userLocation?.location
@@ -63,6 +68,16 @@ export function ProductPage() {
               ? `В наявності в ${p.pharmaciesInStock} ${p.pharmaciesInStock === 1 ? 'аптеці' : 'аптеках'}`
               : 'Немає в наявності'}
           </p>
+          {p.totalAvailable > 0 && (
+            <div className="product-page__buy">
+              <QuantityStepper
+                value={quantity}
+                max={Math.min(MAX_QUANTITY_PER_ITEM, p.totalAvailable)}
+                onChange={setQuantity}
+              />
+              <AddToCartButton productId={p.id} quantity={quantity} inStock />
+            </div>
+          )}
           {p.requiresPrescription && (
             <p className="notice">
               Препарат відпускається за рецептом лікаря. Під час отримання потрібно пред'явити рецепт.

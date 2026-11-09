@@ -1,10 +1,13 @@
 import { Link, NavLink, useNavigate } from 'react-router'
 import { useAuth } from '../../auth/useAuth'
+import { useCart } from '../../cart/useCart'
 
 const navClass = ({ isActive }: { isActive: boolean }) => (isActive ? 'nav__link nav__link--active' : 'nav__link')
 
 export function Header() {
   const { user, initializing, logout } = useAuth()
+  const { cart } = useCart()
+  const cartCount = cart?.totalQuantity ?? 0
   const navigate = useNavigate()
 
   const handleLogout = () => {
@@ -28,6 +31,12 @@ export function Header() {
           </NavLink>
         </nav>
         <div className="header__actions">
+          {!initializing && (!user || user.role === 'Customer') && (
+            <Link to="/cart" className="header__cart" aria-label={`Кошик, товарів: ${cartCount}`}>
+              <span aria-hidden="true">🛒</span>
+              {cartCount > 0 && <span className="header__cart-badge">{cartCount}</span>}
+            </Link>
+          )}
           {initializing ? null : user ? (
             <>
               <Link to="/account" className="header__user">
