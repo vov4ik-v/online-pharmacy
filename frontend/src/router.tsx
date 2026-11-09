@@ -7,6 +7,7 @@ import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { PharmaciesPage } from './pages/PharmaciesPage'
+import { ProductPage } from './pages/ProductPage'
 import { RegisterPage } from './pages/RegisterPage'
 
 export const router = createBrowserRouter([
@@ -15,6 +16,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <HomePage /> },
       { path: 'catalog', element: <CatalogPage /> },
+      { path: 'products/:id', element: <ProductPage /> },
       { path: 'pharmacies', element: <PharmaciesPage /> },
       { path: 'login', element: <LoginPage /> },
       { path: 'register', element: <RegisterPage /> },
