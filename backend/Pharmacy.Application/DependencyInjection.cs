@@ -4,6 +4,7 @@ using Pharmacy.Application.Carts;
 using Pharmacy.Application.Catalog;
 using Pharmacy.Application.Loyalty;
 using Pharmacy.Application.Loyalty.Factories;
+using Pharmacy.Application.Orders;
 using Pharmacy.Application.Pharmacies;
 
 namespace Pharmacy.Application;
@@ -23,6 +24,10 @@ public static class DependencyInjection
         services.AddSingleton<ILoyaltyPolicyFactory, PremiumLoyaltyPolicyFactory>();
         services.AddSingleton<ILoyaltyPolicyFactoryProvider, LoyaltyPolicyFactoryProvider>();
         services.AddScoped<ILoyaltyService, LoyaltyService>();
+
+        services.AddSingleton(TimeProvider.System);
+        services.AddSingleton<IOrderNumberGenerator, OrderNumberGenerator>();
+        services.AddSingleton<IOrderBuilderFactory, OrderBuilderFactory>();
         return services;
     }
 }
