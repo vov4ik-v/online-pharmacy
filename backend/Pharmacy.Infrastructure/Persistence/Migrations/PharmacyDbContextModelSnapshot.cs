@@ -391,6 +391,67 @@ namespace Pharmacy.Infrastructure.Persistence.Migrations
                     b.ToTable("availability_subscriptions", (string)null);
                 });
 
+            modelBuilder.Entity("Pharmacy.Domain.Notifications.MedicationReminder", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("IntervalDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("interval_days");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<DateTime?>("LastSentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_sent_at");
+
+                    b.Property<DateTime>("NextRemindAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("next_remind_at");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("note");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("integer")
+                        .HasColumnName("product_id");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_medication_reminders");
+
+                    b.HasIndex("ProductId")
+                        .HasDatabaseName("ix_medication_reminders_product_id");
+
+                    b.HasIndex("IsActive", "NextRemindAt")
+                        .HasDatabaseName("ix_medication_reminders_is_active_next_remind_at");
+
+                    b.HasIndex("UserId", "ProductId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_medication_reminders_user_id_product_id");
+
+                    b.ToTable("medication_reminders", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_medication_reminders_interval", "interval_days BETWEEN 1 AND 180");
+                        });
+                });
+
             modelBuilder.Entity("Pharmacy.Domain.Notifications.Notification", b =>
                 {
                     b.Property<int>("Id")
@@ -1193,6 +1254,23 @@ namespace Pharmacy.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_availability_subscriptions_users_user_id");
+                });
+
+            modelBuilder.Entity("Pharmacy.Domain.Notifications.MedicationReminder", b =>
+                {
+                    b.HasOne("Pharmacy.Domain.Catalog.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_medication_reminders_products_product_id");
+
+                    b.HasOne("Pharmacy.Domain.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_medication_reminders_users_user_id");
                 });
 
             modelBuilder.Entity("Pharmacy.Domain.Notifications.Notification", b =>

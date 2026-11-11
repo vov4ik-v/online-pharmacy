@@ -35,6 +35,7 @@ public class PharmacyDbContext(DbContextOptions<PharmacyDbContext> options) : Db
     public DbSet<Promotion> Promotions => Set<Promotion>();
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<AvailabilitySubscription> AvailabilitySubscriptions => Set<AvailabilitySubscription>();
+    public DbSet<MedicationReminder> MedicationReminders => Set<MedicationReminder>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -37,6 +37,12 @@ public static class DatabaseInitializer
             logger.LogInformation("Видано картки лояльності й створено клієнтів соціальної та преміум-категорій.");
         }
 
+        if (!await db.MedicationReminders.AnyAsync())
+        {
+            await ReminderSeeder.SeedAsync(db);
+            logger.LogInformation("Додано тестове нагадування про препарат.");
+        }
+
         if (!await db.Promotions.AnyAsync())
         {
             await PromotionSeeder.SeedAsync(db);
