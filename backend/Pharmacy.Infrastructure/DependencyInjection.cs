@@ -14,6 +14,7 @@ using Pharmacy.Application.Payments;
 using Pharmacy.Application.Pharmacies;
 using Pharmacy.Application.Prescriptions;
 using Pharmacy.Application.Pricing;
+using Pharmacy.Application.Subscriptions;
 using Pharmacy.Infrastructure.Auth;
 using Pharmacy.Infrastructure.Caching;
 using Pharmacy.Infrastructure.Geo;
@@ -57,6 +58,7 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<INotificationRepository, NotificationRepository>();
         services.AddScoped<NotificationSenderFactory, EmailNotificationSenderFactory>();
+        services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
 
         services.AddSingleton<FakeBankClient>();
         services.AddScoped<IPaymentGateway, FakeBankPaymentGatewayAdapter>();

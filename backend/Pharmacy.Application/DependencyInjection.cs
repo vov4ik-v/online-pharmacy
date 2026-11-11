@@ -14,6 +14,7 @@ using Pharmacy.Application.Orders.Checkout;
 using Pharmacy.Application.Orders.Delivery;
 using Pharmacy.Application.Orders.Validation;
 using Pharmacy.Application.Pricing;
+using Pharmacy.Application.Subscriptions;
 using Pharmacy.Application.Pharmacies;
 
 namespace Pharmacy.Application;
@@ -57,6 +58,8 @@ public static class DependencyInjection
         services.AddScoped<IDomainEventHandler<OrderStatusChangedEvent>, OrderStatusNotificationHandler>();
         services.AddScoped<IDomainEventHandler<OrderStatusChangedEvent>, BonusAccrualHandler>();
         services.AddScoped<IDomainEventHandler<BonusAccruedEvent>, BonusAccruedNotificationHandler>();
+        services.AddScoped<IDomainEventHandler<ProductBackInStockEvent>, BackInStockNotificationHandler>();
+        services.AddScoped<ISubscriptionService, SubscriptionService>();
         return services;
     }
 }

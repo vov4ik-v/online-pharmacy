@@ -343,6 +343,54 @@ namespace Pharmacy.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Pharmacy.Domain.Notifications.AvailabilitySubscription", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTime?>("NotifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("notified_at");
+
+                    b.Property<int?>("PharmacyId")
+                        .HasColumnType("integer")
+                        .HasColumnName("pharmacy_id");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("integer")
+                        .HasColumnName("product_id");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_availability_subscriptions");
+
+                    b.HasIndex("PharmacyId")
+                        .HasDatabaseName("ix_availability_subscriptions_pharmacy_id");
+
+                    b.HasIndex("ProductId", "NotifiedAt")
+                        .HasDatabaseName("ix_availability_subscriptions_product_id_notified_at");
+
+                    b.HasIndex("UserId", "ProductId", "PharmacyId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_availability_subscriptions_user_id_product_id_pharmacy_id")
+                        .HasFilter("notified_at IS NULL");
+
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("UserId", "ProductId", "PharmacyId"), false);
+
+                    b.ToTable("availability_subscriptions", (string)null);
+                });
+
             modelBuilder.Entity("Pharmacy.Domain.Notifications.Notification", b =>
                 {
                     b.Property<int>("Id")
@@ -1122,6 +1170,29 @@ namespace Pharmacy.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_loyalty_cards_users_user_id");
+                });
+
+            modelBuilder.Entity("Pharmacy.Domain.Notifications.AvailabilitySubscription", b =>
+                {
+                    b.HasOne("Pharmacy.Domain.Pharmacies.PharmacyStore", null)
+                        .WithMany()
+                        .HasForeignKey("PharmacyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_availability_subscriptions_pharmacies_pharmacy_id");
+
+                    b.HasOne("Pharmacy.Domain.Catalog.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_availability_subscriptions_products_product_id");
+
+                    b.HasOne("Pharmacy.Domain.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_availability_subscriptions_users_user_id");
                 });
 
             modelBuilder.Entity("Pharmacy.Domain.Notifications.Notification", b =>
