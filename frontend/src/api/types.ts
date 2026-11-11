@@ -400,3 +400,14 @@ export interface SavedPrescription {
   isUsed: boolean
   createdAt: string
 }
+
+export interface MedicationReminder {
+  id: number
+  productId: number
+  productName: string
+  intervalDays: number
+  note: string | null
+  nextRemindAt: string
+  lastSentAt: string | null
+  isActive: boolean
+}

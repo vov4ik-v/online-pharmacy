@@ -5,6 +5,7 @@ import { AccountLayout } from './pages/account/AccountLayout'
 import { LoyaltyPage } from './pages/account/LoyaltyPage'
 import { MyOrdersPage } from './pages/account/MyOrdersPage'
 import { PrescriptionsPage } from './pages/account/PrescriptionsPage'
+import { RemindersPage } from './pages/account/RemindersPage'
 import { ProfilePage } from './pages/account/ProfilePage'
 import { CartPage } from './pages/CartPage'
 import { CheckoutPage } from './pages/CheckoutPage'
@@ -53,6 +54,14 @@ export const router = createBrowserRouter([
             element: (
               <RequireAuth roles={['Customer']}>
                 <PrescriptionsPage />
+              </RequireAuth>
+            ),
+          },
+          {
+            path: 'reminders',
+            element: (
+              <RequireAuth roles={['Customer']}>
+                <RemindersPage />
               </RequireAuth>
             ),
           },

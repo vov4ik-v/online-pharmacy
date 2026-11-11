@@ -25,6 +25,9 @@ export function AccountLayout() {
             <NavLink to="/account/prescriptions" className={linkClass}>
               Рецепти
             </NavLink>
+            <NavLink to="/account/reminders" className={linkClass}>
+              Нагадування
+            </NavLink>
           </>
         )}
         <NavLink to="/notifications" className={linkClass}>

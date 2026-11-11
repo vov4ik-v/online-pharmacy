@@ -1568,3 +1568,65 @@ h3 {
   margin-bottom: 1rem;
   max-width: none;
 }
+
+.reminders-page h2 {
+  margin-top: 2rem;
+  font-size: 1.15rem;
+}
+.reminder-list {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.reminder-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.reminder-item--paused {
+  opacity: 0.65;
+}
+.reminder-form {
+  max-width: none;
+  margin-bottom: 1rem;
+}
+.product-picker {
+  position: relative;
+}
+.product-picker__results {
+  list-style: none;
+  margin: 0.25rem 0 0;
+  padding: 0.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  box-shadow: 0 6px 18px rgba(15, 42, 55, 0.12);
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 5;
+}
+.product-picker__results button {
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: none;
+  padding: 0.5rem 0.6rem;
+  border-radius: 6px;
+  font: inherit;
+  cursor: pointer;
+}
+.product-picker__results button:hover {
+  background: var(--color-primary-light);
+}
+.product-picker__selected {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 600;
+}
