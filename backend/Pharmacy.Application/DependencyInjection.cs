@@ -55,6 +55,8 @@ public static class DependencyInjection
         services.AddScoped<INotificationDispatcher, NotificationDispatcher>();
         services.AddScoped<IDomainEventPublisher, InProcessDomainEventPublisher>();
         services.AddScoped<IDomainEventHandler<OrderStatusChangedEvent>, OrderStatusNotificationHandler>();
+        services.AddScoped<IDomainEventHandler<OrderStatusChangedEvent>, BonusAccrualHandler>();
+        services.AddScoped<IDomainEventHandler<BonusAccruedEvent>, BonusAccruedNotificationHandler>();
         return services;
     }
 }

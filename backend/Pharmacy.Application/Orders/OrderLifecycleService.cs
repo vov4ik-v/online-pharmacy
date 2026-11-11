@@ -76,6 +76,10 @@ public class OrderLifecycleService(
         if (order.Status == OrderStatus.Cancelled)
             await CompensateAsync(order, ct);
 
+        if (order.Status is OrderStatus.Completed or OrderStatus.Delivered &&
+            order.Payment is { Method: PaymentMethod.CashOnDelivery, Status: PaymentStatus.Pending } cash)
+            cash.MarkPaid($"CASH-{order.Number}");
+
         await unitOfWork.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
 
