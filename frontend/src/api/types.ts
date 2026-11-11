@@ -371,3 +371,18 @@ export interface AvailabilitySubscription {
   pharmacyName: string | null
   createdAt: string
 }
+
+export interface RepeatOrderNote {
+  productId: number
+  productName: string
+  requested: number
+  added: number
+  reason: string
+}
+
+export interface RepeatOrderResult {
+  cart: Cart
+  addedItems: number
+  notes: RepeatOrderNote[]
+  delivery: Order['delivery']
+}

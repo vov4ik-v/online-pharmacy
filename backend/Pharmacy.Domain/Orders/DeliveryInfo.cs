@@ -2,7 +2,7 @@ using Pharmacy.Domain.Common;
 
 namespace Pharmacy.Domain.Orders;
 
-public class DeliveryInfo
+public class DeliveryInfo : IPrototype<DeliveryInfo>
 {
     private DeliveryInfo()
     {
@@ -40,6 +40,8 @@ public class DeliveryInfo
             RecipientPhone = Required(recipientPhone, "Вкажіть телефон отримувача.")
         };
     }
+
+    public DeliveryInfo Clone() => (DeliveryInfo)MemberwiseClone();
 
     private static string Required(string value, string message) =>
         string.IsNullOrWhiteSpace(value) ? throw new DomainException(message) : value.Trim();

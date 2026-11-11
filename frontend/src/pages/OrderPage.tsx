@@ -1,10 +1,12 @@
 import { useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { ApiError } from '../api/client'
 import { ordersApi } from '../api/orders'
 import type { Order } from '../api/types'
 import { useApi } from '../api/useApi'
+import { useCart } from '../cart/useCart'
 import { StatusMessage } from '../components/StatusMessage'
+import { saveCheckoutPrefill } from '../orders/checkoutPrefill'
 import { deliveryMethodNames, orderStatusNames, paymentMethodNames, paymentStatusNames } from '../orders/labels'
 import { formatBonus, formatPrice } from '../utils/format'
 import { NotFoundPage } from './NotFoundPage'
@@ -21,12 +23,29 @@ export function OrderPage() {
   const [busy, setBusy] = useState(false)
   const [cancelError, setCancelError] = useState<string | null>(null)
   const order = updated ?? loaded.data
+  const navigate = useNavigate()
+  const { reload } = useCart()
+  const [repeating, setRepeating] = useState(false)
   const { loading, error } = loaded
 
   if (!Number.isInteger(id) || (error instanceof ApiError && error.status === 404)) return <NotFoundPage />
   if (!order) return <StatusMessage loading={loading} error={error} />
 
   const { delivery } = order
+
+  const handleRepeat = async () => {
+    setRepeating(true)
+    setCancelError(null)
+    try {
+      const result = await ordersApi.repeat(order.id)
+      saveCheckoutPrefill(result.delivery)
+      await reload().catch(() => undefined)
+      navigate('/cart', { state: { repeatedFrom: order.number, notes: result.notes, added: result.addedItems } })
+    } catch (e) {
+      setCancelError(e instanceof Error ? e.message : 'Не вдалося повторити замовлення')
+      setRepeating(false)
+    }
+  }
 
   const handleCancel = async () => {
     setBusy(true)
@@ -63,6 +82,11 @@ export function OrderPage() {
         </span>
       </div>
 
+      <div className="inline-form">
+        <button type="button" className="button button--small" disabled={repeating} onClick={handleRepeat}>
+          {repeating ? 'Додаємо в кошик…' : '↻ Повторити замовлення'}
+        </button>
+      </div>
       {order.canCancel && (
         <div className="inline-form">
           {cancelling ? (

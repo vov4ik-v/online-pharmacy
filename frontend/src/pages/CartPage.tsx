@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
-import type { CartItem } from '../api/types'
+import { Link, useLocation } from 'react-router'
+import type { CartItem, RepeatOrderNote } from '../api/types'
 import { MAX_QUANTITY_PER_ITEM } from '../cart/CartContext'
 import { useCart } from '../cart/useCart'
 import { QuantityStepper } from '../components/cart/QuantityStepper'
@@ -12,6 +12,7 @@ export function CartPage() {
   const { cart, loading, busy, changeQuantity, remove, clear } = useCart()
   const [error, setError] = useState<string | null>(null)
   const [confirmClear, setConfirmClear] = useState(false)
+  const repeat = useLocation().state as { repeatedFrom?: string; notes?: RepeatOrderNote[]; added?: number } | null
 
   if (!cart)
     return <StatusMessage loading={loading} error={loading ? null : new Error('Не вдалося завантажити кошик')} />
@@ -67,6 +68,23 @@ export function CartPage() {
         )}
       </div>
 
+      {repeat?.repeatedFrom && (
+        <div className="notice notice--info repeat-notice">
+          <p>
+            Товари із замовлення {repeat.repeatedFrom} додано в кошик за поточними цінами (позицій: {repeat.added ?? 0}
+            ).
+          </p>
+          {repeat.notes && repeat.notes.length > 0 && (
+            <ul>
+              {repeat.notes.map((n) => (
+                <li key={n.productId}>
+                  «{n.productName}»: {n.reason}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
       {error && <p className="status status--error">{error}</p>}
 
       <div className="cart__body">

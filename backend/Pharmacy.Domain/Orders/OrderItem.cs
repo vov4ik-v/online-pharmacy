@@ -3,7 +3,7 @@ using Pharmacy.Domain.Common;
 
 namespace Pharmacy.Domain.Orders;
 
-public class OrderItem : Entity
+public class OrderItem : Entity, IPrototype<OrderItem>
 {
     private OrderItem()
     {
@@ -33,4 +33,14 @@ public class OrderItem : Entity
     public bool RequiresPrescription { get; private set; }
 
     public decimal LineTotal => UnitPrice * Quantity - Discount;
+
+    public OrderItem Clone() => new()
+    {
+        ProductId = ProductId,
+        ProductName = ProductName,
+        UnitPrice = UnitPrice,
+        Quantity = Quantity,
+        Discount = Discount,
+        RequiresPrescription = RequiresPrescription
+    };
 }

@@ -6,7 +6,7 @@ using Pharmacy.Domain.Users;
 
 namespace Pharmacy.Domain.Orders;
 
-public class Order : Entity
+public class Order : Entity, IPrototype<Order>
 {
     private readonly List<OrderItem> _items = [];
     private readonly List<OrderStatusChange> _history = [];
@@ -106,6 +106,28 @@ public class Order : Entity
         Payment = new Payment(method, Total);
         Touch();
         return Payment;
+    }
+
+    public bool IsDraft => string.IsNullOrEmpty(Number);
+
+    public Order Clone()
+    {
+        var copy = new Order
+        {
+            UserId = UserId,
+            CustomerCategory = CustomerCategory,
+            Delivery = Delivery.Clone(),
+            PrescriptionId = PrescriptionId,
+            Comment = Comment,
+            Status = OrderStatus.New,
+            Subtotal = Subtotal,
+            Discount = Discount,
+            Total = Subtotal - Discount,
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow
+        };
+        copy._items.AddRange(_items.Select(i => i.Clone()));
+        return copy;
     }
 
     public void Confirm(int actorUserId) => Run(actorUserId, null, () => State.Confirm(this));

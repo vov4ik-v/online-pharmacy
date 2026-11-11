@@ -13,7 +13,8 @@ namespace Pharmacy.Api.Controllers;
 public class OrdersController(
     ICheckoutFacade checkout,
     IOrderQueryService orders,
-    IOrderLifecycleService lifecycle) : ControllerBase
+    IOrderLifecycleService lifecycle,
+    IRepeatOrderService repeatOrders) : ControllerBase
 {
     [HttpPost("preview")]
     public async Task<ActionResult<CheckoutPreviewDto>> Preview(CheckoutRequest request, CancellationToken ct) =>
@@ -37,4 +38,8 @@ public class OrdersController(
     [HttpPost("{id:int}/cancel")]
     public async Task<ActionResult<OrderDto>> Cancel(int id, CancelOrderRequest request, CancellationToken ct) =>
         Ok(await lifecycle.CancelByCustomerAsync(User.GetUserId(), id, request.Reason, ct));
+
+    [HttpPost("{id:int}/repeat")]
+    public async Task<ActionResult<RepeatOrderResultDto>> Repeat(int id, CancellationToken ct) =>
+        Ok(await repeatOrders.RepeatAsync(User.GetUserId(), id, ct));
 }

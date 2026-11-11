@@ -9,6 +9,7 @@ import { useAuth } from '../auth/useAuth'
 import { useCart } from '../cart/useCart'
 import { StatusMessage } from '../components/StatusMessage'
 import { useUserLocation } from '../location/useUserLocation'
+import { clearCheckoutPrefill, readCheckoutPrefill } from '../orders/checkoutPrefill'
 import { formatBonus, formatDistance, formatPrice } from '../utils/format'
 
 const today = () => new Date().toISOString().slice(0, 10)
@@ -29,11 +30,13 @@ export function CheckoutPage() {
     `checkout-pharmacies-${location?.lat}-${location?.lng}`,
   )
 
-  const [method, setMethod] = useState<DeliveryMethod>('Courier')
-  const [address, setAddress] = useState(user?.deliveryAddress ?? '')
-  const [pharmacyId, setPharmacyId] = useState<number | null>(null)
-  const [recipientName, setRecipientName] = useState(user?.fullName ?? '')
-  const [recipientPhone, setRecipientPhone] = useState(user?.phone ?? '')
+  const [prefill] = useState(readCheckoutPrefill)
+  useEffect(() => clearCheckoutPrefill(), [])
+  const [method, setMethod] = useState<DeliveryMethod>(prefill?.method ?? 'Courier')
+  const [address, setAddress] = useState(prefill?.address ?? user?.deliveryAddress ?? '')
+  const [pharmacyId, setPharmacyId] = useState<number | null>(prefill?.pharmacyId ?? null)
+  const [recipientName, setRecipientName] = useState(prefill?.recipientName ?? user?.fullName ?? '')
+  const [recipientPhone, setRecipientPhone] = useState(prefill?.recipientPhone ?? user?.phone ?? '')
   const [bonuses, setBonuses] = useState(0)
   const [rxNumber, setRxNumber] = useState('')
   const [rxDoctor, setRxDoctor] = useState('')

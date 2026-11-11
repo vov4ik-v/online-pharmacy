@@ -30,6 +30,7 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.Ignore(o => o.State);
         builder.Ignore(o => o.AvailableActions);
         builder.Ignore(o => o.CustomerCanCancel);
+        builder.Ignore(o => o.IsDraft);
 
         builder.HasMany(o => o.History)
             .WithOne()
