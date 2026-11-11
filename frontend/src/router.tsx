@@ -3,10 +3,12 @@ import { RequireAuth } from './auth/RequireAuth'
 import { Layout } from './components/layout/Layout'
 import { AccountPage } from './pages/AccountPage'
 import { CartPage } from './pages/CartPage'
+import { CheckoutPage } from './pages/CheckoutPage'
 import { CatalogPage } from './pages/CatalogPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { OrderPage } from './pages/OrderPage'
 import { PharmaciesPage } from './pages/PharmaciesPage'
 import { ProductPage } from './pages/ProductPage'
 import { RegisterPage } from './pages/RegisterPage'
@@ -34,6 +36,22 @@ export const router = createBrowserRouter([
         element: (
           <RequireAuth roles={['Customer']}>
             <CartPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'checkout',
+        element: (
+          <RequireAuth roles={['Customer']}>
+            <CheckoutPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'orders/:id',
+        element: (
+          <RequireAuth roles={['Customer']}>
+            <OrderPage />
           </RequireAuth>
         ),
       },

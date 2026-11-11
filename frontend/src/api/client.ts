@@ -1,14 +1,16 @@
 import { tokenStorage } from './tokenStorage'
-import type { ProblemDetails } from './types'
+import type { CheckoutIssue, ProblemDetails } from './types'
 
 export class ApiError extends Error {
   readonly status: number
   readonly fieldErrors: Record<string, string[]>
+  readonly issues: CheckoutIssue[]
 
   constructor(status: number, problem: ProblemDetails | null) {
     super(problem?.detail ?? problem?.title ?? `Помилка запиту (${status})`)
     this.status = status
     this.fieldErrors = problem?.errors ?? {}
+    this.issues = problem?.issues ?? []
   }
 }
 

@@ -97,11 +97,18 @@ export interface AuthResult {
   user: User
 }
 
+export interface CheckoutIssue {
+  code: string
+  message: string
+  productId: number | null
+}
+
 export interface ProblemDetails {
   title?: string
   detail?: string
   status?: number
   errors?: Record<string, string[]>
+  issues?: CheckoutIssue[]
 }
 
 export type CustomerCategory = 'Regular' | 'Social' | 'Premium'
@@ -170,4 +177,115 @@ export interface LoyaltyCard {
   issuedAt: string
   rules: LoyaltyRules
   recentTransactions: BonusTransaction[]
+}
+
+export type DeliveryMethod = 'Courier' | 'Pickup'
+export type PaymentMethod = 'CashOnDelivery' | 'Card'
+export type PaymentStatus = 'Pending' | 'Paid' | 'Failed' | 'Refunded'
+export type OrderStatus =
+  | 'New'
+  | 'Confirmed'
+  | 'Assembling'
+  | 'Shipped'
+  | 'Delivered'
+  | 'Reserved'
+  | 'ReadyForPickup'
+  | 'Completed'
+  | 'Cancelled'
+
+export interface CheckoutPayload {
+  delivery: {
+    method: DeliveryMethod
+    pharmacyId?: number
+    city?: string
+    address?: string
+    recipientName: string
+    recipientPhone: string
+  }
+  paymentMethod: PaymentMethod
+  card?: { number: string; holder: string }
+  bonusesToRedeem: number
+  prescriptionId?: number
+  newPrescription?: { number: string; doctorName: string; issuedOn: string; validUntil: string }
+  comment?: string
+}
+
+export interface DeliveryOption {
+  method: DeliveryMethod
+  name: string
+  fee: number
+  estimate: string
+}
+
+export interface CheckoutPreviewLine {
+  productId: number
+  name: string
+  unitPrice: number
+  quantity: number
+  discount: number
+  promotionTitle: string | null
+  total: number
+  requiresPrescription: boolean
+}
+
+export interface CheckoutPreview {
+  lines: CheckoutPreviewLine[]
+  subtotal: number
+  promotionDiscount: number
+  loyaltyDiscount: number
+  bonusBalance: number
+  maxBonusesToRedeem: number
+  bonusesRedeemed: number
+  deliveryFee: number
+  total: number
+  bonusesToAccrue: number
+  requiresPrescription: boolean
+  deliveryOptions: DeliveryOption[]
+  issues: CheckoutIssue[]
+}
+
+export interface OrderItem {
+  productId: number
+  name: string
+  unitPrice: number
+  quantity: number
+  discount: number
+  lineTotal: number
+}
+
+export interface Order {
+  id: number
+  number: string
+  status: OrderStatus
+  createdAt: string
+  delivery: {
+    method: DeliveryMethod
+    city: string | null
+    address: string | null
+    pharmacyId: number | null
+    pharmacyName: string | null
+    pharmacyAddress: string | null
+    recipientName: string
+    recipientPhone: string
+  }
+  items: OrderItem[]
+  subtotal: number
+  discount: number
+  deliveryFee: number
+  bonusesRedeemed: number
+  bonusesToAccrue: number
+  total: number
+  payment: { method: PaymentMethod; status: PaymentStatus; amount: number; paidAt: string | null } | null
+  prescriptionNumber: string | null
+  comment: string | null
+}
+
+export interface OrderListItem {
+  id: number
+  number: string
+  status: OrderStatus
+  createdAt: string
+  deliveryMethod: DeliveryMethod
+  itemsCount: number
+  total: number
 }

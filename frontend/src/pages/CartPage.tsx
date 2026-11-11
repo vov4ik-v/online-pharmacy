@@ -124,9 +124,9 @@ export function CartPage() {
             <p className="notice">У кошику є рецептурні препарати: під час оформлення потрібно буде додати рецепт.</p>
           )}
 
-          <button type="button" className="button cart__checkout" disabled title="Оформлення з'явиться згодом">
+          <Link to="/checkout" className="button cart__checkout">
             Оформити замовлення
-          </button>
+          </Link>
         </aside>
       </div>
     </div>
