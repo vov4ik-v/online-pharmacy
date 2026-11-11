@@ -30,7 +30,28 @@ public static class OrderMapper
         order.Total,
         order.Payment is { } p ? new OrderPaymentDto(p.Method, p.Status, p.Amount, p.PaidAt) : null,
         order.Prescription?.Number,
-        order.Comment);
+        order.Comment,
+        order.CancellationReason,
+        order.CustomerCanCancel,
+        order.AvailableActions,
+        order.History
+            .OrderBy(h => h.ChangedAt)
+            .Select(h => new OrderStatusChangeDto(h.FromStatus, h.ToStatus, h.ChangedAt, h.Comment))
+            .ToList(),
+        order.User?.FullName,
+        order.User?.Email);
+
+    public static StaffOrderListItemDto ToStaffListItem(Order order) => new(
+        order.Id,
+        order.Number,
+        order.Status,
+        order.CreatedAt,
+        order.Delivery.Method,
+        order.Delivery.PharmacyId,
+        order.User?.FullName ?? string.Empty,
+        order.Items.Sum(i => i.Quantity),
+        order.Total,
+        order.Items.Any(i => i.RequiresPrescription));
 
     public static OrderListItemDto ToListItem(Order order) => new(
         order.Id,

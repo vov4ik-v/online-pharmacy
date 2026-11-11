@@ -29,6 +29,7 @@ public class FakeBankResponse
 public class FakeBankClient
 {
     public const string DeclinedTestCard = "4000000000000002";
+    private const string RrnPrefix = "FB";
 
     private readonly ConcurrentDictionary<string, long> _captured = new();
 
@@ -42,17 +43,18 @@ public class FakeBankClient
         if (pan == DeclinedTestCard)
             return Task.FromResult(new FakeBankResponse { Status = FakeBankStatus.Declined, Message = "INSUFFICIENT FUNDS" });
 
-        var rrn = $"FB{DateTime.UtcNow:yyMMddHHmmss}{Random.Shared.Next(1000, 10000)}";
+        var rrn = $"{RrnPrefix}{DateTime.UtcNow:yyMMddHHmmss}{Random.Shared.Next(1000, 10000)}";
         _captured[rrn] = request.AmountMinor;
         return Task.FromResult(new FakeBankResponse { Status = FakeBankStatus.Approved, Rrn = rrn, Message = "APPROVED" });
     }
 
     public Task<FakeBankResponse> ReverseAsync(string rrn, long amountMinor, CancellationToken ct = default)
     {
-        if (!_captured.TryGetValue(rrn, out var captured) || amountMinor > captured)
+        var known = _captured.TryGetValue(rrn, out var captured);
+        if (!rrn.StartsWith(RrnPrefix, StringComparison.Ordinal) || amountMinor <= 0 || (known && amountMinor > captured))
             return Task.FromResult(new FakeBankResponse { Status = FakeBankStatus.NotFound, Message = "TXN NOT FOUND" });
 
-        _captured[rrn] = captured - amountMinor;
+        if (known) _captured[rrn] = captured - amountMinor;
         return Task.FromResult(new FakeBankResponse { Status = FakeBankStatus.Approved, Rrn = rrn, Message = "REVERSED" });
     }
 

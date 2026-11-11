@@ -1,0 +1,28 @@
+using Pharmacy.Application.Common;
+using Pharmacy.Application.Common.Exceptions;
+using Pharmacy.Application.Pharmacies;
+
+namespace Pharmacy.Application.Orders;
+
+public interface IStaffOrderService
+{
+    Task<PagedResult<StaffOrderListItemDto>> SearchAsync(StaffActor actor, StaffOrderFilter filter, CancellationToken ct = default);
+    Task<OrderDto> GetAsync(StaffActor actor, int orderId, CancellationToken ct = default);
+}
+
+public class StaffOrderService(IOrderRepository orders, IPharmacyRepository pharmacies) : IStaffOrderService
+{
+    public async Task<PagedResult<StaffOrderListItemDto>> SearchAsync(StaffActor actor, StaffOrderFilter filter, CancellationToken ct = default)
+    {
+        var result = await orders.SearchAsync(filter, ct);
+        return new PagedResult<StaffOrderListItemDto>(
+            result.Items.Select(OrderMapper.ToStaffListItem).ToList(), result.Page, result.PageSize, result.TotalCount);
+    }
+
+    public async Task<OrderDto> GetAsync(StaffActor actor, int orderId, CancellationToken ct = default)
+    {
+        var order = await orders.GetByIdAsync(orderId, ct) ?? throw new NotFoundException("Замовлення не знайдено.");
+        var pharmacy = order.Delivery.PharmacyId is { } id ? await pharmacies.GetByIdAsync(id, ct) : null;
+        return OrderMapper.ToDto(order, pharmacy);
+    }
+}

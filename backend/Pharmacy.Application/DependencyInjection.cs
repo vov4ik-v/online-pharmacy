@@ -43,6 +43,8 @@ public static class DependencyInjection
         services.AddScoped<IInventoryService, InventoryService>();
         services.AddScoped<ICheckoutFacade, CheckoutFacade>();
         services.AddScoped<IOrderQueryService, OrderQueryService>();
+        services.AddScoped<IOrderLifecycleService, OrderLifecycleService>();
+        services.AddScoped<IStaffOrderService, StaffOrderService>();
         return services;
     }
 }

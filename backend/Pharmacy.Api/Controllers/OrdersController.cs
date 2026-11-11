@@ -10,7 +10,10 @@ namespace Pharmacy.Api.Controllers;
 [ApiController]
 [Route("api/orders")]
 [Authorize(Policy = AuthPolicies.Customer)]
-public class OrdersController(ICheckoutFacade checkout, IOrderQueryService orders) : ControllerBase
+public class OrdersController(
+    ICheckoutFacade checkout,
+    IOrderQueryService orders,
+    IOrderLifecycleService lifecycle) : ControllerBase
 {
     [HttpPost("preview")]
     public async Task<ActionResult<CheckoutPreviewDto>> Preview(CheckoutRequest request, CancellationToken ct) =>
@@ -30,4 +33,8 @@ public class OrdersController(ICheckoutFacade checkout, IOrderQueryService order
     [HttpGet("{id:int}")]
     public async Task<ActionResult<OrderDto>> Get(int id, CancellationToken ct) =>
         Ok(await orders.GetMyOrderAsync(User.GetUserId(), id, ct));
+
+    [HttpPost("{id:int}/cancel")]
+    public async Task<ActionResult<OrderDto>> Cancel(int id, CancelOrderRequest request, CancellationToken ct) =>
+        Ok(await lifecycle.CancelByCustomerAsync(User.GetUserId(), id, request.Reason, ct));
 }

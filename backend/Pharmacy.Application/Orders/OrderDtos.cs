@@ -14,6 +14,8 @@ public record OrderDeliveryDto(
     string RecipientName,
     string RecipientPhone);
 
+public record OrderStatusChangeDto(OrderStatus? From, OrderStatus To, DateTime ChangedAt, string? Comment);
+
 public record OrderPaymentDto(PaymentMethod Method, PaymentStatus Status, decimal Amount, DateTime? PaidAt);
 
 public record OrderDto(
@@ -31,6 +33,24 @@ public record OrderDto(
     decimal Total,
     OrderPaymentDto? Payment,
     string? PrescriptionNumber,
-    string? Comment);
+    string? Comment,
+    string? CancellationReason,
+    bool CanCancel,
+    IReadOnlyList<OrderAction> AvailableActions,
+    IReadOnlyList<OrderStatusChangeDto> History,
+    string? CustomerName = null,
+    string? CustomerEmail = null);
 
 public record OrderListItemDto(int Id, string Number, OrderStatus Status, DateTime CreatedAt, DeliveryMethod DeliveryMethod, int ItemsCount, decimal Total);
+
+public record StaffOrderListItemDto(
+    int Id,
+    string Number,
+    OrderStatus Status,
+    DateTime CreatedAt,
+    DeliveryMethod DeliveryMethod,
+    int? PharmacyId,
+    string CustomerName,
+    int ItemsCount,
+    decimal Total,
+    bool RequiresPrescription);
