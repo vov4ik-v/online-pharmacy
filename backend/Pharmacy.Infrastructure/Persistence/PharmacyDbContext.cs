@@ -28,6 +28,7 @@ public class PharmacyDbContext(DbContextOptions<PharmacyDbContext> options) : Db
     public DbSet<BonusTransaction> BonusTransactions => Set<BonusTransaction>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+    public DbSet<OrderStatusChange> OrderStatusChanges => Set<OrderStatusChange>();
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<Prescription> Prescriptions => Set<Prescription>();
     public DbSet<Promotion> Promotions => Set<Promotion>();

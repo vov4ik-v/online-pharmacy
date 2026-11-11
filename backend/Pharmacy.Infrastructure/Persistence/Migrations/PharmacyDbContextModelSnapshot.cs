@@ -362,6 +362,11 @@ namespace Pharmacy.Infrastructure.Persistence.Migrations
                         .HasColumnType("numeric(10,2)")
                         .HasColumnName("bonuses_to_accrue");
 
+                    b.Property<string>("CancellationReason")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("cancellation_reason");
+
                     b.Property<string>("Comment")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)")
@@ -501,6 +506,55 @@ namespace Pharmacy.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_order_items_quantity", "quantity > 0");
                         });
+                });
+
+            modelBuilder.Entity("Pharmacy.Domain.Orders.OrderStatusChange", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("ChangedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("changed_at");
+
+                    b.Property<int?>("ChangedByUserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("changed_by_user_id");
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("comment");
+
+                    b.Property<string>("FromStatus")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("from_status");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("integer")
+                        .HasColumnName("order_id");
+
+                    b.Property<string>("ToStatus")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("to_status");
+
+                    b.HasKey("Id")
+                        .HasName("pk_order_status_changes");
+
+                    b.HasIndex("ChangedByUserId")
+                        .HasDatabaseName("ix_order_status_changes_changed_by_user_id");
+
+                    b.HasIndex("OrderId", "ChangedAt")
+                        .HasDatabaseName("ix_order_status_changes_order_id_changed_at");
+
+                    b.ToTable("order_status_changes", (string)null);
                 });
 
             modelBuilder.Entity("Pharmacy.Domain.Orders.Payment", b =>
@@ -1111,6 +1165,22 @@ namespace Pharmacy.Infrastructure.Persistence.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("Pharmacy.Domain.Orders.OrderStatusChange", b =>
+                {
+                    b.HasOne("Pharmacy.Domain.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("ChangedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_order_status_changes_users_changed_by_user_id");
+
+                    b.HasOne("Pharmacy.Domain.Orders.Order", null)
+                        .WithMany("History")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_order_status_changes_orders_order_id");
+                });
+
             modelBuilder.Entity("Pharmacy.Domain.Orders.Payment", b =>
                 {
                     b.HasOne("Pharmacy.Domain.Orders.Order", null)
@@ -1219,6 +1289,8 @@ namespace Pharmacy.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Pharmacy.Domain.Orders.Order", b =>
                 {
+                    b.Navigation("History");
+
                     b.Navigation("Items");
 
                     b.Navigation("Payment");

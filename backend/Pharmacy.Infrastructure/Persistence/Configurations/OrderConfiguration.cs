@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Pharmacy.Domain.Orders;
 using Pharmacy.Domain.Pharmacies;
+using Pharmacy.Domain.Users;
 
 namespace Pharmacy.Infrastructure.Persistence.Configurations;
 
@@ -25,6 +26,16 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.Property(o => o.Status).HasConversion<string>().HasMaxLength(20);
         builder.Property(o => o.CustomerCategory).HasConversion<string>().HasMaxLength(20);
         builder.Property(o => o.Comment).HasMaxLength(500);
+        builder.Property(o => o.CancellationReason).HasMaxLength(300);
+        builder.Ignore(o => o.State);
+        builder.Ignore(o => o.AvailableActions);
+        builder.Ignore(o => o.CustomerCanCancel);
+
+        builder.HasMany(o => o.History)
+            .WithOne()
+            .HasForeignKey(h => h.OrderId)
+            .OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(o => o.History).UsePropertyAccessMode(PropertyAccessMode.Field);
 
         builder.Property(o => o.Subtotal).HasPrecision(10, 2);
         builder.Property(o => o.Discount).HasPrecision(10, 2);
@@ -105,5 +116,22 @@ public class PaymentConfiguration : IEntityTypeConfiguration<Payment>
         builder.Property(p => p.Amount).HasPrecision(10, 2);
         builder.Property(p => p.TransactionId).HasMaxLength(100);
         builder.Property(p => p.FailureReason).HasMaxLength(300);
+    }
+}
+
+public class OrderStatusChangeConfiguration : IEntityTypeConfiguration<OrderStatusChange>
+{
+    public void Configure(EntityTypeBuilder<OrderStatusChange> builder)
+    {
+        builder.ToTable("order_status_changes");
+        builder.Property(h => h.FromStatus).HasConversion<string>().HasMaxLength(20);
+        builder.Property(h => h.ToStatus).HasConversion<string>().HasMaxLength(20);
+        builder.Property(h => h.Comment).HasMaxLength(300);
+        builder.HasIndex(h => new { h.OrderId, h.ChangedAt });
+
+        builder.HasOne<User>()
+            .WithMany()
+            .HasForeignKey(h => h.ChangedByUserId)
+            .OnDelete(DeleteBehavior.SetNull);
     }
 }

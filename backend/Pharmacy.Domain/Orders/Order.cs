@@ -1,5 +1,6 @@
 using Pharmacy.Domain.Common;
 using Pharmacy.Domain.Loyalty;
+using Pharmacy.Domain.Orders.States;
 using Pharmacy.Domain.Prescriptions;
 using Pharmacy.Domain.Users;
 
@@ -8,6 +9,9 @@ namespace Pharmacy.Domain.Orders;
 public class Order : Entity
 {
     private readonly List<OrderItem> _items = [];
+    private readonly List<OrderStatusChange> _history = [];
+    private int? _actorUserId;
+    private string? _actorComment;
 
     private Order()
     {
@@ -16,12 +20,13 @@ public class Order : Entity
     public string Number { get; private set; } = string.Empty;
     public int UserId { get; private set; }
     public User? User { get; private set; }
-    public OrderStatus Status { get; internal set; }
+    public OrderStatus Status { get; private set; }
     public CustomerCategory CustomerCategory { get; private set; }
     public DeliveryInfo Delivery { get; private set; } = null!;
     public int? PrescriptionId { get; private set; }
     public Prescription? Prescription { get; private set; }
     public string? Comment { get; private set; }
+    public string? CancellationReason { get; private set; }
 
     public decimal Subtotal { get; private set; }
     public decimal Discount { get; private set; }
@@ -36,6 +41,11 @@ public class Order : Entity
     public DateTime UpdatedAt { get; private set; }
 
     public IReadOnlyCollection<OrderItem> Items => _items;
+    public IReadOnlyCollection<OrderStatusChange> History => _history;
+
+    public OrderState State => OrderStates.For(Status);
+    public IReadOnlyList<OrderAction> AvailableActions => State.AvailableActions(this);
+    public bool CustomerCanCancel => State.CustomerCanCancel;
 
     public bool RequiresPrescription => _items.Any(i => i.RequiresPrescription);
 
@@ -71,6 +81,7 @@ public class Order : Entity
         order.Subtotal = order._items.Sum(i => i.UnitPrice * i.Quantity);
         order.Discount = order._items.Sum(i => i.Discount);
         order.Total = order.Subtotal - order.Discount;
+        order._history.Add(new OrderStatusChange(null, OrderStatus.New, userId, null));
         order.Touch();
         return order;
     }
@@ -95,6 +106,64 @@ public class Order : Entity
         Payment = new Payment(method, Total);
         Touch();
         return Payment;
+    }
+
+    public void Confirm(int actorUserId) => Run(actorUserId, null, () => State.Confirm(this));
+
+    public void StartAssembling(int actorUserId) => Run(actorUserId, null, () => State.StartAssembling(this));
+
+    public void Ship(int actorUserId) => Run(actorUserId, null, () => State.Ship(this));
+
+    public void MarkDelivered(int actorUserId) => Run(actorUserId, null, () => State.MarkDelivered(this));
+
+    public void MarkReadyForPickup(int actorUserId) => Run(actorUserId, null, () => State.MarkReadyForPickup(this));
+
+    public void Complete(int actorUserId) => Run(actorUserId, null, () => State.Complete(this));
+
+    public void Cancel(int actorUserId, string reason, bool byCustomer)
+    {
+        if (string.IsNullOrWhiteSpace(reason)) throw new DomainException("Вкажіть причину скасування.");
+        if (byCustomer && !CustomerCanCancel)
+            throw new DomainException($"Замовлення у статусі «{OrderStates.DisplayName(Status)}» вже не можна скасувати самостійно.");
+        Run(actorUserId, reason, () => State.Cancel(this));
+        CancellationReason = reason.Trim();
+    }
+
+    public void Apply(OrderAction action, int actorUserId, string? comment = null)
+    {
+        switch (action)
+        {
+            case OrderAction.Confirm: Confirm(actorUserId); break;
+            case OrderAction.StartAssembling: StartAssembling(actorUserId); break;
+            case OrderAction.Ship: Ship(actorUserId); break;
+            case OrderAction.MarkDelivered: MarkDelivered(actorUserId); break;
+            case OrderAction.MarkReadyForPickup: MarkReadyForPickup(actorUserId); break;
+            case OrderAction.Complete: Complete(actorUserId); break;
+            case OrderAction.Cancel: Cancel(actorUserId, comment ?? string.Empty, byCustomer: false); break;
+            default: throw new ArgumentOutOfRangeException(nameof(action));
+        }
+    }
+
+    internal void MoveTo(OrderStatus status)
+    {
+        _history.Add(new OrderStatusChange(Status, status, _actorUserId, _actorComment));
+        Status = status;
+        Touch();
+    }
+
+    private void Run(int actorUserId, string? comment, Action transition)
+    {
+        _actorUserId = actorUserId;
+        _actorComment = comment;
+        try
+        {
+            transition();
+        }
+        finally
+        {
+            _actorUserId = null;
+            _actorComment = null;
+        }
     }
 
     internal void Touch() => UpdatedAt = DateTime.UtcNow;
