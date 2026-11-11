@@ -1,19 +1,18 @@
-using Pharmacy.Application.Common;
 using Pharmacy.Application.Events;
+using Pharmacy.Application.Notifications.Senders;
 using Pharmacy.Domain.Notifications;
 using Pharmacy.Domain.Orders;
 
 namespace Pharmacy.Application.Notifications.Handlers;
 
-public class OrderStatusNotificationHandler(INotificationRepository notifications, IUnitOfWork unitOfWork)
+public class OrderStatusNotificationHandler(INotificationDispatcher dispatcher)
     : IDomainEventHandler<OrderStatusChangedEvent>
 {
     public async Task HandleAsync(OrderStatusChangedEvent e, CancellationToken ct = default)
     {
         var (title, message) = Describe(e);
-        await notifications.AddAsync(
-            Notification.Create(e.CustomerId, NotificationType.OrderStatusChanged, title, message, $"/orders/{e.OrderId}"), ct);
-        await unitOfWork.SaveChangesAsync(ct);
+        await dispatcher.DispatchAsync(
+            new NotificationMessage(e.CustomerId, NotificationType.OrderStatusChanged, title, message, $"/orders/{e.OrderId}"), ct);
     }
 
     private static (string Title, string Message) Describe(OrderStatusChangedEvent e) => e.To switch

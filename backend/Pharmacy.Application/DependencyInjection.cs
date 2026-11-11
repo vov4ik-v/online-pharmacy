@@ -8,6 +8,7 @@ using Pharmacy.Application.Loyalty;
 using Pharmacy.Application.Loyalty.Factories;
 using Pharmacy.Application.Notifications;
 using Pharmacy.Application.Notifications.Handlers;
+using Pharmacy.Application.Notifications.Senders;
 using Pharmacy.Application.Orders;
 using Pharmacy.Application.Orders.Checkout;
 using Pharmacy.Application.Orders.Delivery;
@@ -50,6 +51,8 @@ public static class DependencyInjection
         services.AddScoped<IOrderLifecycleService, OrderLifecycleService>();
         services.AddScoped<IStaffOrderService, StaffOrderService>();
         services.AddScoped<INotificationService, NotificationService>();
+        services.AddScoped<NotificationSenderFactory, InAppNotificationSenderFactory>();
+        services.AddScoped<INotificationDispatcher, NotificationDispatcher>();
         services.AddScoped<IDomainEventPublisher, InProcessDomainEventPublisher>();
         services.AddScoped<IDomainEventHandler<OrderStatusChangedEvent>, OrderStatusNotificationHandler>();
         return services;
