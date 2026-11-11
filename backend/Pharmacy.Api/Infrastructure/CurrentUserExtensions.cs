@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Pharmacy.Application.Orders;
+using Pharmacy.Domain.Users;
 using Pharmacy.Infrastructure.Auth;
 
 namespace Pharmacy.Api.Infrastructure;
@@ -20,5 +21,5 @@ public static class CurrentUserExtensions
         int.TryParse(principal.FindFirstValue(AppClaims.PharmacyId), out var id) ? id : null;
 
     public static StaffActor ToStaffActor(this ClaimsPrincipal principal) =>
-        new(principal.GetUserId(), principal.FindPharmacyId());
+        new(principal.GetUserId(), principal.FindPharmacyId(), principal.IsInRole(nameof(UserRole.Admin)));
 }

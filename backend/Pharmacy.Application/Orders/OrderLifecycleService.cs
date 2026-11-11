@@ -8,8 +8,6 @@ using Pharmacy.Domain.Orders;
 
 namespace Pharmacy.Application.Orders;
 
-public record StaffActor(int UserId, int? PharmacyId);
-
 public interface IOrderLifecycleService
 {
     Task<OrderDto> CancelByCustomerAsync(int userId, int orderId, string reason, CancellationToken ct = default);
@@ -36,6 +34,7 @@ public class OrderLifecycleService(
     {
         var order = await orders.GetByIdAsync(orderId, ct)
             ?? throw new NotFoundException("Замовлення не знайдено.");
+        OrderAccessPolicy.EnsureCanManage(actor, order);
         return await TransitionAsync(order, () => order.Apply(action, actor.UserId, comment), ct);
     }
 

@@ -14,7 +14,7 @@ public class StaffOrderService(IOrderRepository orders, IPharmacyRepository phar
 {
     public async Task<PagedResult<StaffOrderListItemDto>> SearchAsync(StaffActor actor, StaffOrderFilter filter, CancellationToken ct = default)
     {
-        var result = await orders.SearchAsync(filter, ct);
+        var result = await orders.SearchAsync(OrderAccessPolicy.Restrict(actor, filter), ct);
         return new PagedResult<StaffOrderListItemDto>(
             result.Items.Select(OrderMapper.ToStaffListItem).ToList(), result.Page, result.PageSize, result.TotalCount);
     }
@@ -22,6 +22,7 @@ public class StaffOrderService(IOrderRepository orders, IPharmacyRepository phar
     public async Task<OrderDto> GetAsync(StaffActor actor, int orderId, CancellationToken ct = default)
     {
         var order = await orders.GetByIdAsync(orderId, ct) ?? throw new NotFoundException("Замовлення не знайдено.");
+        OrderAccessPolicy.EnsureCanManage(actor, order);
         var pharmacy = order.Delivery.PharmacyId is { } id ? await pharmacies.GetByIdAsync(id, ct) : null;
         return OrderMapper.ToDto(order, pharmacy);
     }
