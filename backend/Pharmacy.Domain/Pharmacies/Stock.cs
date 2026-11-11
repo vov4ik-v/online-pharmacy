@@ -30,4 +30,19 @@ public class Stock
         if (amount <= 0 || amount > Reserved) throw new ArgumentOutOfRangeException(nameof(amount));
         Reserved -= amount;
     }
+
+    public void ConsumeReserved(int amount)
+    {
+        if (amount <= 0 || amount > Reserved) throw new ArgumentOutOfRangeException(nameof(amount));
+        Reserved -= amount;
+        Quantity -= amount;
+    }
+
+    public void WriteOff(int amount)
+    {
+        if (amount <= 0) throw new ArgumentOutOfRangeException(nameof(amount));
+        if (!IsAvailable(amount))
+            throw new InvalidOperationException($"Недостатньо товару: доступно {Available}, потрібно {amount}.");
+        Quantity -= amount;
+    }
 }

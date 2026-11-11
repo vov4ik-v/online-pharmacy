@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Pharmacy.Application.Auth;
 using Pharmacy.Application.Carts;
 using Pharmacy.Application.Catalog;
+using Pharmacy.Application.Inventory;
 using Pharmacy.Application.Loyalty;
 using Pharmacy.Application.Loyalty.Factories;
 using Pharmacy.Application.Orders;
@@ -39,6 +40,7 @@ public static class DependencyInjection
 
         services.AddScoped<IPricingService, PricingService>();
         services.AddSingleton<ICheckoutValidator, CheckoutValidator>();
+        services.AddScoped<IInventoryService, InventoryService>();
         services.AddScoped<ICheckoutFacade, CheckoutFacade>();
         services.AddScoped<IOrderQueryService, OrderQueryService>();
         return services;

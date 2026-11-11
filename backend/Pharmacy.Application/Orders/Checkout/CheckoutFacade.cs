@@ -1,6 +1,7 @@
 using Pharmacy.Application.Carts;
 using Pharmacy.Application.Common;
 using Pharmacy.Application.Common.Exceptions;
+using Pharmacy.Application.Inventory;
 using Pharmacy.Application.Loyalty;
 using Pharmacy.Application.Loyalty.Factories;
 using Pharmacy.Application.Orders.Delivery;
@@ -29,6 +30,7 @@ public class CheckoutFacade(
     ICheckoutValidator validator,
     IOrderBuilderFactory orderBuilders,
     IPaymentGateway paymentGateway,
+    IInventoryService inventory,
     IUnitOfWork unitOfWork,
     TimeProvider clock) : ICheckoutFacade
 {
@@ -93,6 +95,7 @@ public class CheckoutFacade(
             .PayWith(command.PaymentMethod)
             .Build();
 
+        await inventory.ReserveForPickupAsync(order, ct);
         await orders.AddAsync(order, ct);
         await unitOfWork.SaveChangesAsync(ct);
 
