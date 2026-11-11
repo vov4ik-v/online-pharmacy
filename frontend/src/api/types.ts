@@ -411,3 +411,17 @@ export interface MedicationReminder {
   lastSentAt: string | null
   isActive: boolean
 }
+
+export interface AdminDashboard {
+  products: number
+  pharmacies: number
+  customers: number
+  pharmacists: number
+  ordersToday: number
+  revenueToday: number
+  revenueMonth: number
+  pendingPrescriptions: number
+  lowStockPositions: number
+  activePromotions: number
+  ordersByStatus: { status: OrderStatus; count: number }[]
+}

@@ -2,6 +2,8 @@ import { createBrowserRouter } from 'react-router'
 import { RequireAuth } from './auth/RequireAuth'
 import { Layout } from './components/layout/Layout'
 import { AccountLayout } from './pages/account/AccountLayout'
+import { AdminDashboardPage } from './pages/admin/AdminDashboardPage'
+import { AdminLayout } from './pages/admin/AdminLayout'
 import { LoyaltyPage } from './pages/account/LoyaltyPage'
 import { MyOrdersPage } from './pages/account/MyOrdersPage'
 import { PrescriptionsPage } from './pages/account/PrescriptionsPage'
@@ -130,6 +132,15 @@ export const router = createBrowserRouter([
             <NotificationsPage />
           </RequireAuth>
         ),
+      },
+      {
+        path: 'admin',
+        element: (
+          <RequireAuth roles={['Admin']}>
+            <AdminLayout />
+          </RequireAuth>
+        ),
+        children: [{ index: true, element: <AdminDashboardPage /> }],
       },
       { path: '*', element: <NotFoundPage /> },
     ],

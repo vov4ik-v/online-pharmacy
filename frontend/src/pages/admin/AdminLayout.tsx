@@ -1,0 +1,23 @@
+import { NavLink, Outlet } from 'react-router'
+
+const linkClass = ({ isActive }: { isActive: boolean }) =>
+  isActive ? 'account-nav__link account-nav__link--active' : 'account-nav__link'
+
+export function AdminLayout() {
+  return (
+    <div className="account-layout admin-layout">
+      <nav className="card account-nav" aria-label="Розділи адмінки">
+        <span className="admin-layout__title">Адмінка</span>
+        <NavLink to="/admin" end className={linkClass}>
+          Огляд
+        </NavLink>
+        <NavLink to="/staff/orders" className={linkClass}>
+          Замовлення
+        </NavLink>
+      </nav>
+      <div className="account-layout__content">
+        <Outlet />
+      </div>
+    </div>
+  )
+}

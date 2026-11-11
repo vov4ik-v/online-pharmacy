@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Pharmacy.Application.Admin;
 using Pharmacy.Application.Auth;
 using Pharmacy.Application.Carts;
 using Pharmacy.Application.Catalog;
@@ -24,6 +25,7 @@ using Pharmacy.Infrastructure.Notifications;
 using Pharmacy.Infrastructure.Payments;
 using Pharmacy.Infrastructure.Payments.FakeBank;
 using Pharmacy.Infrastructure.Persistence;
+using Pharmacy.Infrastructure.Persistence.Queries;
 using Pharmacy.Infrastructure.Persistence.Repositories;
 
 namespace Pharmacy.Infrastructure;
@@ -62,6 +64,7 @@ public static class DependencyInjection
         services.AddScoped<NotificationSenderFactory, EmailNotificationSenderFactory>();
         services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
         services.AddScoped<IReminderRepository, ReminderRepository>();
+        services.AddScoped<IAdminDashboardQuery, AdminDashboardQuery>();
         services.AddHostedService<ReminderWorker>();
 
         services.AddSingleton<FakeBankClient>();
