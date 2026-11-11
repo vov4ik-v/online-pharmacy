@@ -8,6 +8,7 @@ import { CatalogPage } from './pages/CatalogPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { NotificationsPage } from './pages/NotificationsPage'
 import { OrderPage } from './pages/OrderPage'
 import { PharmaciesPage } from './pages/PharmaciesPage'
 import { ProductPage } from './pages/ProductPage'
@@ -79,6 +80,14 @@ export const router = createBrowserRouter([
         element: (
           <RequireAuth roles={['Pharmacist']}>
             <StockPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'notifications',
+        element: (
+          <RequireAuth>
+            <NotificationsPage />
           </RequireAuth>
         ),
       },

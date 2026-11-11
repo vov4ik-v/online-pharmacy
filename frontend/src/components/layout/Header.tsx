@@ -1,6 +1,7 @@
 import { Link, NavLink, useNavigate } from 'react-router'
 import { useAuth } from '../../auth/useAuth'
 import { useCart } from '../../cart/useCart'
+import { NotificationBell } from '../../notifications/NotificationBell'
 
 const navClass = ({ isActive }: { isActive: boolean }) => (isActive ? 'nav__link nav__link--active' : 'nav__link')
 
@@ -47,6 +48,7 @@ export function Header() {
               {cartCount > 0 && <span className="header__cart-badge">{cartCount}</span>}
             </Link>
           )}
+          {!initializing && user && <NotificationBell userId={user.id} />}
           {initializing ? null : user ? (
             <>
               <Link to="/account" className="header__user">

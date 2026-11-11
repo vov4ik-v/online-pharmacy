@@ -344,3 +344,30 @@ export interface PharmacyStockItem {
   available: number
   isLow: boolean
 }
+
+export type NotificationType =
+  'OrderStatusChanged' | 'BackInStock' | 'BonusAccrued' | 'Promotion' | 'MedicationReminder'
+
+export interface AppNotification {
+  id: number
+  type: NotificationType
+  title: string
+  message: string
+  link: string | null
+  isRead: boolean
+  createdAt: string
+}
+
+export interface NotificationPage {
+  items: PagedResult<AppNotification>
+  unreadCount: number
+}
+
+export interface AvailabilitySubscription {
+  id: number
+  productId: number
+  productName: string
+  pharmacyId: number | null
+  pharmacyName: string | null
+  createdAt: string
+}

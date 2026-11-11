@@ -6,6 +6,7 @@ import { useApi } from '../api/useApi'
 import { MAX_QUANTITY_PER_ITEM } from '../cart/CartContext'
 import { AddToCartButton } from '../components/cart/AddToCartButton'
 import { QuantityStepper } from '../components/cart/QuantityStepper'
+import { NotifyWhenAvailable } from '../components/catalog/NotifyWhenAvailable'
 import { AvailabilityList } from '../components/catalog/AvailabilityList'
 import { ProductBadges } from '../components/catalog/ProductBadges'
 import { ProductImage } from '../components/catalog/ProductCard'
@@ -78,6 +79,7 @@ export function ProductPage() {
               <AddToCartButton productId={p.id} quantity={quantity} inStock />
             </div>
           )}
+          {p.totalAvailable === 0 && <NotifyWhenAvailable productId={p.id} />}
           {p.requiresPrescription && (
             <p className="notice">
               Препарат відпускається за рецептом лікаря. Під час отримання потрібно пред'явити рецепт.
