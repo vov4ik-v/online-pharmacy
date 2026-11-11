@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Pharmacy.Domain.Carts;
 using Pharmacy.Domain.Catalog;
 using Pharmacy.Domain.Loyalty;
+using Pharmacy.Domain.Notifications;
 using Pharmacy.Domain.Orders;
 using Pharmacy.Domain.Pharmacies;
 using Pharmacy.Domain.Prescriptions;
@@ -32,6 +33,7 @@ public class PharmacyDbContext(DbContextOptions<PharmacyDbContext> options) : Db
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<Prescription> Prescriptions => Set<Prescription>();
     public DbSet<Promotion> Promotions => Set<Promotion>();
+    public DbSet<Notification> Notifications => Set<Notification>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

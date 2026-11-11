@@ -5,6 +5,7 @@ using Pharmacy.Application.Catalog;
 using Pharmacy.Application.Inventory;
 using Pharmacy.Application.Loyalty;
 using Pharmacy.Application.Loyalty.Factories;
+using Pharmacy.Application.Notifications;
 using Pharmacy.Application.Orders;
 using Pharmacy.Application.Orders.Checkout;
 using Pharmacy.Application.Orders.Delivery;
@@ -46,6 +47,7 @@ public static class DependencyInjection
         services.AddScoped<IOrderQueryService, OrderQueryService>();
         services.AddScoped<IOrderLifecycleService, OrderLifecycleService>();
         services.AddScoped<IStaffOrderService, StaffOrderService>();
+        services.AddScoped<INotificationService, NotificationService>();
         return services;
     }
 }

@@ -7,6 +7,7 @@ using Pharmacy.Application.Catalog;
 using Pharmacy.Application.Common;
 using Pharmacy.Application.Inventory;
 using Pharmacy.Application.Loyalty;
+using Pharmacy.Application.Notifications;
 using Pharmacy.Application.Orders;
 using Pharmacy.Application.Payments;
 using Pharmacy.Application.Pharmacies;
@@ -52,6 +53,7 @@ public static class DependencyInjection
         services.AddScoped<IOrderRepository, OrderRepository>();
         services.AddScoped<IStockRepository, StockRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<INotificationRepository, NotificationRepository>();
 
         services.AddSingleton<FakeBankClient>();
         services.AddScoped<IPaymentGateway, FakeBankPaymentGatewayAdapter>();
