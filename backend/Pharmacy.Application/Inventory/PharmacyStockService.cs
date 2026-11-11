@@ -1,5 +1,6 @@
 using Pharmacy.Application.Common;
 using Pharmacy.Application.Common.Exceptions;
+using Pharmacy.Application.Events;
 using Pharmacy.Domain.Pharmacies;
 
 namespace Pharmacy.Application.Inventory;
@@ -20,7 +21,8 @@ public interface IPharmacyStockService
     Task<PharmacyStockItemDto> SetQuantityAsync(int pharmacyId, int productId, int quantity, CancellationToken ct = default);
 }
 
-public class PharmacyStockService(IStockRepository stocks, IUnitOfWork unitOfWork) : IPharmacyStockService
+public class PharmacyStockService(IStockRepository stocks, IUnitOfWork unitOfWork, IDomainEventPublisher events)
+    : IPharmacyStockService
 {
     public async Task<PagedResult<PharmacyStockItemDto>> SearchAsync(PharmacyStockFilter filter, CancellationToken ct = default)
     {
@@ -33,8 +35,15 @@ public class PharmacyStockService(IStockRepository stocks, IUnitOfWork unitOfWor
     {
         var stock = await stocks.GetAsync(pharmacyId, productId, ct)
             ?? throw new NotFoundException("Цього товару немає в асортименті аптеки.");
+        var wasAvailable = stock.Available > 0;
         stock.SetQuantity(quantity);
         await unitOfWork.SaveChangesAsync(ct);
+
+        if (!wasAvailable && stock.Available > 0)
+            await events.PublishAsync(new ProductBackInStockEvent(
+                stock.ProductId, stock.Product?.Name ?? string.Empty,
+                stock.PharmacyId, stock.Pharmacy?.Name ?? string.Empty, stock.Available), ct);
+
         return ToDto(stock);
     }
 

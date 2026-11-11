@@ -2,10 +2,12 @@ using Microsoft.Extensions.DependencyInjection;
 using Pharmacy.Application.Auth;
 using Pharmacy.Application.Carts;
 using Pharmacy.Application.Catalog;
+using Pharmacy.Application.Events;
 using Pharmacy.Application.Inventory;
 using Pharmacy.Application.Loyalty;
 using Pharmacy.Application.Loyalty.Factories;
 using Pharmacy.Application.Notifications;
+using Pharmacy.Application.Notifications.Handlers;
 using Pharmacy.Application.Orders;
 using Pharmacy.Application.Orders.Checkout;
 using Pharmacy.Application.Orders.Delivery;
@@ -48,6 +50,8 @@ public static class DependencyInjection
         services.AddScoped<IOrderLifecycleService, OrderLifecycleService>();
         services.AddScoped<IStaffOrderService, StaffOrderService>();
         services.AddScoped<INotificationService, NotificationService>();
+        services.AddScoped<IDomainEventPublisher, InProcessDomainEventPublisher>();
+        services.AddScoped<IDomainEventHandler<OrderStatusChangedEvent>, OrderStatusNotificationHandler>();
         return services;
     }
 }

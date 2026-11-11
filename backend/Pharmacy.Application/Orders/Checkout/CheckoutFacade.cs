@@ -1,6 +1,7 @@
 using Pharmacy.Application.Carts;
 using Pharmacy.Application.Common;
 using Pharmacy.Application.Common.Exceptions;
+using Pharmacy.Application.Events;
 using Pharmacy.Application.Inventory;
 using Pharmacy.Application.Loyalty;
 using Pharmacy.Application.Loyalty.Factories;
@@ -32,6 +33,7 @@ public class CheckoutFacade(
     IPaymentGateway paymentGateway,
     IInventoryService inventory,
     IUnitOfWork unitOfWork,
+    IDomainEventPublisher events,
     TimeProvider clock) : ICheckoutFacade
 {
     public async Task<CheckoutPreviewDto> PreviewAsync(int userId, CheckoutCommand command, CancellationToken ct = default)
@@ -109,6 +111,9 @@ public class CheckoutFacade(
             await ChargeAsync(order, command.Card!, transaction, ct);
 
         await transaction.CommitAsync(ct);
+
+        await events.PublishAsync(new OrderStatusChangedEvent(
+            order.Id, order.Number, order.UserId, null, order.Status, order.Delivery.Method, null), ct);
 
         var pharmacy = order.Delivery.PharmacyId is { } pharmacyId ? await pharmacies.GetByIdAsync(pharmacyId, ct) : null;
         return OrderMapper.ToDto(order, pharmacy);

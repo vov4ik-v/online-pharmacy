@@ -1,5 +1,6 @@
 using Pharmacy.Application.Common;
 using Pharmacy.Application.Common.Exceptions;
+using Pharmacy.Application.Events;
 using Pharmacy.Application.Inventory;
 using Pharmacy.Application.Loyalty;
 using Pharmacy.Application.Payments;
@@ -22,7 +23,8 @@ public class OrderLifecycleService(
     ILoyaltyRepository loyaltyCards,
     IPaymentGateway paymentGateway,
     IPharmacyRepository pharmacies,
-    IUnitOfWork unitOfWork) : IOrderLifecycleService
+    IUnitOfWork unitOfWork,
+    IDomainEventPublisher events) : IOrderLifecycleService
 {
     public async Task<OrderDto> CancelByCustomerAsync(int userId, int orderId, string reason, CancellationToken ct = default)
     {
@@ -76,6 +78,10 @@ public class OrderLifecycleService(
 
         await unitOfWork.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
+
+        await events.PublishAsync(new OrderStatusChangedEvent(
+            order.Id, order.Number, order.UserId, from, order.Status, order.Delivery.Method,
+            order.Status == OrderStatus.Cancelled ? order.CancellationReason : null), ct);
 
         var pharmacy = order.Delivery.PharmacyId is { } id ? await pharmacies.GetByIdAsync(id, ct) : null;
         return OrderMapper.ToDto(order, pharmacy);

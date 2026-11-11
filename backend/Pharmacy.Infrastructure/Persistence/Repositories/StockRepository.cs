@@ -46,5 +46,6 @@ public class StockRepository(PharmacyDbContext db) : IStockRepository
     public Task<Stock?> GetAsync(int pharmacyId, int productId, CancellationToken ct = default) =>
         db.Stocks
             .Include(s => s.Product).ThenInclude(p => p!.Manufacturer)
+            .Include(s => s.Pharmacy)
             .FirstOrDefaultAsync(s => s.PharmacyId == pharmacyId && s.ProductId == productId, ct);
 }
