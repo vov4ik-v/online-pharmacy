@@ -6,8 +6,11 @@ import { AdminCategoriesPage } from './pages/admin/AdminCategoriesPage'
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage'
 import { AdminLayout } from './pages/admin/AdminLayout'
 import { AdminManufacturersPage } from './pages/admin/AdminManufacturersPage'
+import { AdminPharmaciesPage } from './pages/admin/AdminPharmaciesPage'
+import { AdminPharmacistsPage } from './pages/admin/AdminPharmacistsPage'
 import { AdminProductFormPage } from './pages/admin/AdminProductFormPage'
 import { AdminProductsPage } from './pages/admin/AdminProductsPage'
+import { AdminStockPage } from './pages/admin/AdminStockPage'
 import { LoyaltyPage } from './pages/account/LoyaltyPage'
 import { MyOrdersPage } from './pages/account/MyOrdersPage'
 import { PrescriptionsPage } from './pages/account/PrescriptionsPage'
@@ -151,6 +154,9 @@ export const router = createBrowserRouter([
           { path: 'products/:id', element: <AdminProductFormPage /> },
           { path: 'categories', element: <AdminCategoriesPage /> },
           { path: 'manufacturers', element: <AdminManufacturersPage /> },
+          { path: 'pharmacies', element: <AdminPharmaciesPage /> },
+          { path: 'pharmacists', element: <AdminPharmacistsPage /> },
+          { path: 'stock', element: <AdminStockPage /> },
         ],
       },
       { path: '*', element: <NotFoundPage /> },

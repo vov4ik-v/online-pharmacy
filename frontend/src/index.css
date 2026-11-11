@@ -1385,7 +1385,11 @@ h3 {
   gap: 0.5rem;
 }
 
-.stock-filter {
+.stock-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
   margin-bottom: 1rem;
 }
 .stock-table__row--low td:first-child {
@@ -1724,4 +1728,16 @@ a.stat:hover {
 }
 .table__actions > * + * {
   margin-left: 0.3rem;
+}
+
+.add-stock {
+  display: grid;
+  grid-template-columns: 1fr 7rem auto;
+  gap: 0.6rem;
+  align-items: start;
+}
+@media (max-width: 560px) {
+  .add-stock {
+    grid-template-columns: 1fr;
+  }
 }

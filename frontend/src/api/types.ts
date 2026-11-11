@@ -455,3 +455,28 @@ export interface AdminCategory {
   productCount: number
   childCount: number
 }
+
+export interface AdminPharmacy {
+  id: number
+  name: string
+  city: string
+  address: string
+  phone: string
+  openingHours: string
+  latitude: number
+  longitude: number
+  pharmacists: number
+  positions: number
+  activeOrders: number
+}
+
+export type SavePharmacyPayload = Omit<AdminPharmacy, 'id' | 'pharmacists' | 'positions' | 'activeOrders'>
+
+export interface Pharmacist {
+  id: number
+  email: string
+  fullName: string
+  phone: string | null
+  pharmacyId: number
+  pharmacyName: string
+}

@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Pharmacy.Application.Admin;
 using Pharmacy.Application.Admin.Catalog;
+using Pharmacy.Application.Admin.Network;
 using Pharmacy.Application.Auth;
 using Pharmacy.Application.Carts;
 using Pharmacy.Application.Catalog;
@@ -69,6 +70,7 @@ public static class DependencyInjection
         services.AddScoped<IPrescriptionService, PrescriptionService>();
         services.AddScoped<IAdminDashboardService, AdminDashboardService>();
         services.AddScoped<IAdminCatalogService, AdminCatalogService>();
+        services.AddScoped<IAdminNetworkService, AdminNetworkService>();
         services.AddScoped<IReminderProcessor, ReminderProcessor>();
         return services;
     }

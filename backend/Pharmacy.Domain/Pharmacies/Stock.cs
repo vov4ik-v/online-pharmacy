@@ -16,6 +16,12 @@ public class Stock
 
     public const int LowStockThreshold = 5;
 
+    public static Stock Create(int pharmacyId, int productId, int quantity)
+    {
+        if (quantity < 0) throw new DomainException("Кількість не може бути від'ємною.");
+        return new Stock { PharmacyId = pharmacyId, ProductId = productId, Quantity = quantity };
+    }
+
     public int Available => Quantity - Reserved;
 
     public bool IsLow => Available <= LowStockThreshold;

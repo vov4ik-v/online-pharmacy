@@ -1,5 +1,16 @@
-import { api } from './client'
-import type { AdminCategory, AdminDashboard, AdminProduct, SaveProductPayload } from './types'
+import { api, toQueryString } from './client'
+import type { StockSearch } from './staff'
+import type {
+  AdminCategory,
+  AdminDashboard,
+  AdminPharmacy,
+  AdminProduct,
+  PagedResult,
+  Pharmacist,
+  PharmacyStockItem,
+  SavePharmacyPayload,
+  SaveProductPayload,
+} from './types'
 
 export const adminApi = {
   dashboard: (signal?: AbortSignal) => api.get<AdminDashboard>('/admin/dashboard', signal),
@@ -20,6 +31,31 @@ export const adminApi = {
   updateManufacturer: (id: number, payload: { name: string; country: string }) =>
     api.put<void>(`/admin/manufacturers/${id}`, payload),
   deleteManufacturer: (id: number) => api.delete<void>(`/admin/manufacturers/${id}`),
+
+  pharmacies: (signal?: AbortSignal) => api.get<AdminPharmacy[]>('/admin/pharmacies', signal),
+  createPharmacy: (payload: SavePharmacyPayload) => api.post<number>('/admin/pharmacies', payload),
+  updatePharmacy: (id: number, payload: SavePharmacyPayload) => api.put<void>(`/admin/pharmacies/${id}`, payload),
+  deletePharmacy: (id: number) => api.delete<void>(`/admin/pharmacies/${id}`),
+
+  pharmacists: (signal?: AbortSignal) => api.get<Pharmacist[]>('/admin/pharmacists', signal),
+  createPharmacist: (payload: {
+    email: string
+    password: string
+    fullName: string
+    phone?: string
+    pharmacyId: number
+  }) => api.post<number>('/admin/pharmacists', payload),
+  updatePharmacist: (id: number, payload: { fullName: string; phone?: string; pharmacyId: number }) =>
+    api.put<void>(`/admin/pharmacists/${id}`, payload),
+  deletePharmacist: (id: number) => api.delete<void>(`/admin/pharmacists/${id}`),
+
+  stocks: (pharmacyId: number, params: StockSearch, signal?: AbortSignal) =>
+    api.get<PagedResult<PharmacyStockItem>>(
+      `/admin/pharmacies/${pharmacyId}/stocks${toQueryString({ ...params })}`,
+      signal,
+    ),
+  setStock: (pharmacyId: number, productId: number, quantity: number) =>
+    api.put<PharmacyStockItem>(`/admin/pharmacies/${pharmacyId}/stocks/${productId}`, { quantity }),
 }
 
 export function flattenCategories(categories: AdminCategory[]) {

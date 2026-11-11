@@ -51,6 +51,13 @@ public class User : Entity
     public static User CreateAdmin(string email, string passwordHash, string fullName) =>
         Create(email, passwordHash, fullName, null, UserRole.Admin);
 
+    public void AssignPharmacy(int pharmacyId)
+    {
+        if (Role != UserRole.Pharmacist) throw new DomainException("Аптеку можна призначити лише фармацевту.");
+        if (pharmacyId <= 0) throw new ArgumentOutOfRangeException(nameof(pharmacyId));
+        PharmacyId = pharmacyId;
+    }
+
     public static string NormalizeEmail(string email) => email.Trim().ToLowerInvariant();
 
     public void ChangePasswordHash(string passwordHash)

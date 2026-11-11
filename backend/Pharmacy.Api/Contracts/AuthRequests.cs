@@ -8,7 +8,7 @@ public class RegisterRequest : IValidatableObject
     [Required, EmailAddress, StringLength(256)]
     public string Email { get; init; } = string.Empty;
 
-    [Required, StringLength(100, MinimumLength = 8)]
+    [Required, StringLength(100, MinimumLength = 8, ErrorMessage = "Пароль має містити від 8 до 100 символів.")]
     public string Password { get; init; } = string.Empty;
 
     [Required, StringLength(150, MinimumLength = 2)]
