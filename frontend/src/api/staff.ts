@@ -1,10 +1,26 @@
 import { api, toQueryString } from './client'
-import type { DeliveryMethod, Order, OrderAction, OrderStatus, PagedResult, StaffOrderListItem } from './types'
+import type {
+  DeliveryMethod,
+  Order,
+  OrderAction,
+  OrderStatus,
+  PagedResult,
+  Pharmacy,
+  PharmacyStockItem,
+  StaffOrderListItem,
+} from './types'
 
 export interface StaffOrderSearch {
   status?: OrderStatus
   deliveryMethod?: DeliveryMethod
   search?: string
+  page?: number
+  pageSize?: number
+}
+
+export interface StockSearch {
+  search?: string
+  lowOnly?: boolean
   page?: number
   pageSize?: number
 }
@@ -17,4 +33,9 @@ export const staffApi = {
     api.post<Order>(`/staff/orders/${id}/actions`, { action, comment }),
   reviewPrescription: (id: number, approve: boolean, comment?: string) =>
     api.post<Order>(`/staff/orders/${id}/prescription`, { approve, comment }),
+  myPharmacy: (signal?: AbortSignal) => api.get<Pharmacy>('/pharmacist/pharmacy', signal),
+  stocks: (params: StockSearch, signal?: AbortSignal) =>
+    api.get<PagedResult<PharmacyStockItem>>(`/pharmacist/stocks${toQueryString({ ...params })}`, signal),
+  setStock: (productId: number, quantity: number) =>
+    api.put<PharmacyStockItem>(`/pharmacist/stocks/${productId}`, { quantity }),
 }

@@ -27,5 +27,6 @@ public class StockConfiguration : IEntityTypeConfiguration<Stock>
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.Ignore(s => s.Available);
+        builder.Ignore(s => s.IsLow);
     }
 }

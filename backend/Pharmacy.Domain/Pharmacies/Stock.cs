@@ -1,4 +1,5 @@
 using Pharmacy.Domain.Catalog;
+using Pharmacy.Domain.Common;
 
 namespace Pharmacy.Domain.Pharmacies;
 
@@ -13,7 +14,19 @@ public class Stock
     public int Quantity { get; set; }
     public int Reserved { get; set; }
 
+    public const int LowStockThreshold = 5;
+
     public int Available => Quantity - Reserved;
+
+    public bool IsLow => Available <= LowStockThreshold;
+
+    public void SetQuantity(int quantity)
+    {
+        if (quantity < 0) throw new DomainException("Кількість не може бути від'ємною.");
+        if (quantity < Reserved)
+            throw new DomainException($"Не можна встановити менше, ніж заброньовано ({Reserved} шт.).");
+        Quantity = quantity;
+    }
 
     public bool IsAvailable(int amount = 1) => Available >= amount;
 

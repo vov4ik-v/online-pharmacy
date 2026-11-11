@@ -34,6 +34,11 @@ export function Header() {
               Замовлення
             </NavLink>
           )}
+          {user?.role === 'Pharmacist' && (
+            <NavLink to="/staff/stock" className={navClass}>
+              Залишки
+            </NavLink>
+          )}
         </nav>
         <div className="header__actions">
           {!initializing && (!user || user.role === 'Customer') && (

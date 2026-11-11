@@ -41,6 +41,7 @@ public static class DependencyInjection
         services.AddScoped<IPricingService, PricingService>();
         services.AddSingleton<ICheckoutValidator, CheckoutValidator>();
         services.AddScoped<IInventoryService, InventoryService>();
+        services.AddScoped<IPharmacyStockService, PharmacyStockService>();
         services.AddScoped<ICheckoutFacade, CheckoutFacade>();
         services.AddScoped<IOrderQueryService, OrderQueryService>();
         services.AddScoped<IOrderLifecycleService, OrderLifecycleService>();

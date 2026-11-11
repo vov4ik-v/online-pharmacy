@@ -333,3 +333,14 @@ export interface StaffOrderListItem {
   total: number
   requiresPrescription: boolean
 }
+
+export interface PharmacyStockItem {
+  productId: number
+  productName: string
+  manufacturerName: string
+  requiresPrescription: boolean
+  quantity: number
+  reserved: number
+  available: number
+  isLow: boolean
+}

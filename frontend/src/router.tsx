@@ -14,6 +14,7 @@ import { ProductPage } from './pages/ProductPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { StaffOrderPage } from './pages/staff/StaffOrderPage'
 import { StaffOrdersPage } from './pages/staff/StaffOrdersPage'
+import { StockPage } from './pages/staff/StockPage'
 
 export const router = createBrowserRouter([
   {
@@ -70,6 +71,14 @@ export const router = createBrowserRouter([
         element: (
           <RequireAuth roles={['Pharmacist', 'Admin']}>
             <StaffOrderPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'staff/stock',
+        element: (
+          <RequireAuth roles={['Pharmacist']}>
+            <StockPage />
           </RequireAuth>
         ),
       },
