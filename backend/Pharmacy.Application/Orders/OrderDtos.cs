@@ -1,8 +1,16 @@
 using Pharmacy.Domain.Orders;
+using Pharmacy.Domain.Prescriptions;
 
 namespace Pharmacy.Application.Orders;
 
-public record OrderItemDto(int ProductId, string Name, decimal UnitPrice, int Quantity, decimal Discount, decimal LineTotal);
+public record OrderItemDto(
+    int ProductId,
+    string Name,
+    decimal UnitPrice,
+    int Quantity,
+    decimal Discount,
+    decimal LineTotal,
+    bool RequiresPrescription);
 
 public record OrderDeliveryDto(
     DeliveryMethod Method,
@@ -15,6 +23,15 @@ public record OrderDeliveryDto(
     string RecipientPhone);
 
 public record OrderStatusChangeDto(OrderStatus? From, OrderStatus To, DateTime ChangedAt, string? Comment);
+
+public record OrderPrescriptionDto(
+    int Id,
+    string Number,
+    string DoctorName,
+    DateOnly IssuedOn,
+    DateOnly ValidUntil,
+    PrescriptionStatus Status,
+    string? ReviewComment);
 
 public record OrderPaymentDto(PaymentMethod Method, PaymentStatus Status, decimal Amount, DateTime? PaidAt);
 
@@ -33,6 +50,8 @@ public record OrderDto(
     decimal Total,
     OrderPaymentDto? Payment,
     string? PrescriptionNumber,
+    OrderPrescriptionDto? Prescription,
+    bool RequiresPrescription,
     string? Comment,
     string? CancellationReason,
     bool CanCancel,

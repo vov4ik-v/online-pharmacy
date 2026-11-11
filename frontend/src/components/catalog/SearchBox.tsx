@@ -3,9 +3,10 @@ import { useState, type FormEvent } from 'react'
 interface Props {
   value: string
   onSearch: (value: string) => void
+  placeholder?: string
 }
 
-export function SearchBox({ value, onSearch }: Props) {
+export function SearchBox({ value, onSearch, placeholder = 'Назва або діюча речовина' }: Props) {
   const [text, setText] = useState(value)
   const [lastValue, setLastValue] = useState(value)
 
@@ -24,10 +25,10 @@ export function SearchBox({ value, onSearch }: Props) {
       <input
         className="input"
         type="search"
-        placeholder="Назва або діюча речовина"
+        placeholder={placeholder}
         value={text}
         onChange={(e) => setText(e.target.value)}
-        aria-label="Пошук товарів"
+        aria-label={placeholder}
       />
       <button className="button" type="submit">
         Знайти

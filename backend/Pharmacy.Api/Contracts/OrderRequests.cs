@@ -45,3 +45,18 @@ public class StaffOrderSearchRequest
     public StaffOrderFilter ToFilter() =>
         new(Status, DeliveryMethod, PharmacyId, string.IsNullOrWhiteSpace(Search) ? null : Search.Trim(), Page, PageSize);
 }
+
+public class PrescriptionReviewRequest : IValidatableObject
+{
+    [Required]
+    public bool? Approve { get; init; }
+
+    [StringLength(300)]
+    public string? Comment { get; init; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (Approve == false && string.IsNullOrWhiteSpace(Comment))
+            yield return new ValidationResult("Вкажіть причину відхилення рецепта.", [nameof(Comment)]);
+    }
+}

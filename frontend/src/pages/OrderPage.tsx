@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { ApiError } from '../api/client'
 import { ordersApi } from '../api/orders'
+import type { Order } from '../api/types'
 import { useApi } from '../api/useApi'
 import { StatusMessage } from '../components/StatusMessage'
 import { deliveryMethodNames, orderStatusNames, paymentMethodNames, paymentStatusNames } from '../orders/labels'
@@ -12,12 +14,32 @@ const dateFormat = new Intl.DateTimeFormat('uk-UA', { dateStyle: 'long', timeSty
 export function OrderPage() {
   const id = Number(useParams().id)
   const placed = (useLocation().state as { placed?: boolean } | null)?.placed === true
-  const { data: order, loading, error } = useApi((signal) => ordersApi.get(id, signal), `order-${id}`)
+  const loaded = useApi((signal) => ordersApi.get(id, signal), `order-${id}`)
+  const [updated, setUpdated] = useState<Order | null>(null)
+  const [cancelling, setCancelling] = useState(false)
+  const [reason, setReason] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [cancelError, setCancelError] = useState<string | null>(null)
+  const order = updated ?? loaded.data
+  const { loading, error } = loaded
 
   if (!Number.isInteger(id) || (error instanceof ApiError && error.status === 404)) return <NotFoundPage />
   if (!order) return <StatusMessage loading={loading} error={error} />
 
   const { delivery } = order
+
+  const handleCancel = async () => {
+    setBusy(true)
+    setCancelError(null)
+    try {
+      setUpdated(await ordersApi.cancel(order.id, reason.trim()))
+      setCancelling(false)
+    } catch (e) {
+      setCancelError(e instanceof Error ? e.message : 'Не вдалося скасувати замовлення')
+    } finally {
+      setBusy(false)
+    }
+  }
 
   return (
     <article className="order-page">
@@ -39,6 +61,39 @@ export function OrderPage() {
           {orderStatusNames[order.status]}
         </span>
       </div>
+
+      {order.canCancel && (
+        <div className="inline-form">
+          {cancelling ? (
+            <>
+              <input
+                className="input"
+                placeholder="Чому скасовуєте?"
+                value={reason}
+                maxLength={300}
+                onChange={(e) => setReason(e.target.value)}
+              />
+              <button
+                type="button"
+                className="button button--small button--danger"
+                disabled={busy || reason.trim().length < 3}
+                onClick={handleCancel}
+              >
+                Скасувати замовлення
+              </button>
+              <button type="button" className="button button--small button--ghost" onClick={() => setCancelling(false)}>
+                Ні
+              </button>
+            </>
+          ) : (
+            <button type="button" className="button button--small button--ghost" onClick={() => setCancelling(true)}>
+              Скасувати замовлення
+            </button>
+          )}
+        </div>
+      )}
+      {cancelError && <p className="status status--error">{cancelError}</p>}
+      {order.cancellationReason && <p className="notice">Замовлення скасовано: {order.cancellationReason}</p>}
 
       <div className="order-page__grid">
         <section className="card">

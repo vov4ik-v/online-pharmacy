@@ -1,4 +1,11 @@
-import type { DeliveryMethod, OrderStatus, PaymentMethod, PaymentStatus } from '../api/types'
+import type {
+  DeliveryMethod,
+  OrderAction,
+  OrderStatus,
+  PaymentMethod,
+  PaymentStatus,
+  PrescriptionStatus,
+} from '../api/types'
 
 export const orderStatusNames: Record<OrderStatus, string> = {
   New: 'Нове',
@@ -27,4 +34,20 @@ export const paymentStatusNames: Record<PaymentStatus, string> = {
   Paid: 'оплачено',
   Failed: 'помилка оплати',
   Refunded: 'кошти повернено',
+}
+
+export const orderActionNames: Record<OrderAction, string> = {
+  Confirm: 'Підтвердити',
+  StartAssembling: 'Почати збирати',
+  Ship: 'Передати кур’єру',
+  MarkDelivered: 'Доставлено',
+  MarkReadyForPickup: 'Готове до видачі',
+  Complete: 'Видати клієнту',
+  Cancel: 'Скасувати',
+}
+
+export const prescriptionStatusNames: Record<PrescriptionStatus, string> = {
+  Pending: 'очікує перевірки',
+  Approved: 'підтверджено',
+  Rejected: 'відхилено',
 }

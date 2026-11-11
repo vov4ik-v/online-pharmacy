@@ -251,6 +251,29 @@ export interface OrderItem {
   quantity: number
   discount: number
   lineTotal: number
+  requiresPrescription: boolean
+}
+
+export type OrderAction =
+  'Confirm' | 'StartAssembling' | 'Ship' | 'MarkDelivered' | 'MarkReadyForPickup' | 'Complete' | 'Cancel'
+
+export type PrescriptionStatus = 'Pending' | 'Approved' | 'Rejected'
+
+export interface OrderPrescription {
+  id: number
+  number: string
+  doctorName: string
+  issuedOn: string
+  validUntil: string
+  status: PrescriptionStatus
+  reviewComment: string | null
+}
+
+export interface OrderStatusChange {
+  from: OrderStatus | null
+  to: OrderStatus
+  changedAt: string
+  comment: string | null
 }
 
 export interface Order {
@@ -277,7 +300,15 @@ export interface Order {
   total: number
   payment: { method: PaymentMethod; status: PaymentStatus; amount: number; paidAt: string | null } | null
   prescriptionNumber: string | null
+  prescription: OrderPrescription | null
+  requiresPrescription: boolean
   comment: string | null
+  cancellationReason: string | null
+  canCancel: boolean
+  availableActions: OrderAction[]
+  history: OrderStatusChange[]
+  customerName: string | null
+  customerEmail: string | null
 }
 
 export interface OrderListItem {
@@ -288,4 +319,17 @@ export interface OrderListItem {
   deliveryMethod: DeliveryMethod
   itemsCount: number
   total: number
+}
+
+export interface StaffOrderListItem {
+  id: number
+  number: string
+  status: OrderStatus
+  createdAt: string
+  deliveryMethod: DeliveryMethod
+  pharmacyId: number | null
+  customerName: string
+  itemsCount: number
+  total: number
+  requiresPrescription: boolean
 }

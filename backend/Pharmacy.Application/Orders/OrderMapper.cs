@@ -20,7 +20,7 @@ public static class OrderMapper
             order.Delivery.RecipientName,
             order.Delivery.RecipientPhone),
         order.Items
-            .Select(i => new OrderItemDto(i.ProductId, i.ProductName, i.UnitPrice, i.Quantity, i.Discount, i.LineTotal))
+            .Select(i => new OrderItemDto(i.ProductId, i.ProductName, i.UnitPrice, i.Quantity, i.Discount, i.LineTotal, i.RequiresPrescription))
             .ToList(),
         order.Subtotal,
         order.Discount,
@@ -30,6 +30,10 @@ public static class OrderMapper
         order.Total,
         order.Payment is { } p ? new OrderPaymentDto(p.Method, p.Status, p.Amount, p.PaidAt) : null,
         order.Prescription?.Number,
+        order.Prescription is { } rx
+            ? new OrderPrescriptionDto(rx.Id, rx.Number, rx.DoctorName, rx.IssuedOn, rx.ValidUntil, rx.Status, rx.ReviewComment)
+            : null,
+        order.RequiresPrescription,
         order.Comment,
         order.CancellationReason,
         order.CustomerCanCancel,

@@ -23,4 +23,8 @@ public class StaffOrdersController(IStaffOrderService orders, IOrderLifecycleSer
     [HttpPost("{id:int}/actions")]
     public async Task<ActionResult<OrderDto>> Apply(int id, OrderActionRequest request, CancellationToken ct) =>
         Ok(await lifecycle.ApplyStaffActionAsync(User.ToStaffActor(), id, request.Action!.Value, request.Comment, ct));
+
+    [HttpPost("{id:int}/prescription")]
+    public async Task<ActionResult<OrderDto>> ReviewPrescription(int id, PrescriptionReviewRequest request, CancellationToken ct) =>
+        Ok(await lifecycle.ReviewPrescriptionAsync(User.ToStaffActor(), id, request.Approve!.Value, request.Comment, ct));
 }

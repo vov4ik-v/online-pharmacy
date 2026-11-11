@@ -6,4 +6,5 @@ export const ordersApi = {
   place: (payload: CheckoutPayload) => api.post<Order>('/orders', payload),
   list: (signal?: AbortSignal) => api.get<OrderListItem[]>('/orders', signal),
   get: (id: number, signal?: AbortSignal) => api.get<Order>(`/orders/${id}`, signal),
+  cancel: (id: number, reason: string) => api.post<Order>(`/orders/${id}/cancel`, { reason }),
 }

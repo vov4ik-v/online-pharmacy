@@ -12,6 +12,8 @@ import { OrderPage } from './pages/OrderPage'
 import { PharmaciesPage } from './pages/PharmaciesPage'
 import { ProductPage } from './pages/ProductPage'
 import { RegisterPage } from './pages/RegisterPage'
+import { StaffOrderPage } from './pages/staff/StaffOrderPage'
+import { StaffOrdersPage } from './pages/staff/StaffOrdersPage'
 
 export const router = createBrowserRouter([
   {
@@ -52,6 +54,22 @@ export const router = createBrowserRouter([
         element: (
           <RequireAuth roles={['Customer']}>
             <OrderPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'staff/orders',
+        element: (
+          <RequireAuth roles={['Pharmacist', 'Admin']}>
+            <StaffOrdersPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'staff/orders/:id',
+        element: (
+          <RequireAuth roles={['Pharmacist', 'Admin']}>
+            <StaffOrderPage />
           </RequireAuth>
         ),
       },
