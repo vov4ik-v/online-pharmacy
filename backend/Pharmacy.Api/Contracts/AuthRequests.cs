@@ -14,7 +14,7 @@ public class RegisterRequest : IValidatableObject
     [Required, StringLength(150, MinimumLength = 2)]
     public string FullName { get; init; } = string.Empty;
 
-    [Phone, StringLength(30)]
+    [Phone(ErrorMessage = "Невірний формат телефону."), StringLength(30)]
     public string? Phone { get; init; }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
@@ -35,4 +35,21 @@ public class LoginRequest
     public string Password { get; init; } = string.Empty;
 
     public LoginCommand ToCommand() => new(Email, Password);
+}
+
+public class UpdateProfileRequest
+{
+    [Required, StringLength(150, MinimumLength = 2)]
+    public string FullName { get; init; } = string.Empty;
+
+    [Phone(ErrorMessage = "Невірний формат телефону."), StringLength(30)]
+    public string? Phone { get; init; }
+
+    [StringLength(80)]
+    public string? DeliveryCity { get; init; }
+
+    [StringLength(250)]
+    public string? DeliveryAddress { get; init; }
+
+    public UpdateProfileCommand ToCommand() => new(FullName, Phone, DeliveryCity, DeliveryAddress);
 }

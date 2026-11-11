@@ -1,7 +1,10 @@
 import { createBrowserRouter } from 'react-router'
 import { RequireAuth } from './auth/RequireAuth'
 import { Layout } from './components/layout/Layout'
-import { AccountPage } from './pages/AccountPage'
+import { AccountLayout } from './pages/account/AccountLayout'
+import { LoyaltyPage } from './pages/account/LoyaltyPage'
+import { MyOrdersPage } from './pages/account/MyOrdersPage'
+import { ProfilePage } from './pages/account/ProfilePage'
 import { CartPage } from './pages/CartPage'
 import { CheckoutPage } from './pages/CheckoutPage'
 import { CatalogPage } from './pages/CatalogPage'
@@ -31,9 +34,28 @@ export const router = createBrowserRouter([
         path: 'account',
         element: (
           <RequireAuth>
-            <AccountPage />
+            <AccountLayout />
           </RequireAuth>
         ),
+        children: [
+          { index: true, element: <ProfilePage /> },
+          {
+            path: 'orders',
+            element: (
+              <RequireAuth roles={['Customer']}>
+                <MyOrdersPage />
+              </RequireAuth>
+            ),
+          },
+          {
+            path: 'loyalty',
+            element: (
+              <RequireAuth roles={['Customer']}>
+                <LoyaltyPage />
+              </RequireAuth>
+            ),
+          },
+        ],
       },
       {
         path: 'cart',

@@ -43,6 +43,7 @@ export function OrderPage() {
 
   return (
     <article className="order-page">
+      <Link to="/account/orders">← Мої замовлення</Link>
       {placed && (
         <section className="card order-page__success">
           <h1>Дякуємо, замовлення прийнято!</h1>

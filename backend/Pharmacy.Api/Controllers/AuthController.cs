@@ -25,4 +25,9 @@ public class AuthController(IAuthService auth) : ControllerBase
     [HttpGet("me")]
     public async Task<ActionResult<UserDto>> Me(CancellationToken ct) =>
         Ok(await auth.GetUserAsync(User.GetUserId(), ct));
+
+    [Authorize]
+    [HttpPut("me")]
+    public async Task<ActionResult<UserDto>> UpdateMe(UpdateProfileRequest request, CancellationToken ct) =>
+        Ok(await auth.UpdateProfileAsync(User.GetUserId(), request.ToCommand(), ct));
 }

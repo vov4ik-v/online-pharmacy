@@ -37,6 +37,18 @@ public class AuthService(IUserRepository users, IPasswordHasher passwordHasher, 
         return UserMapper.ToDto(user);
     }
 
+    public async Task<UserDto> UpdateProfileAsync(int userId, UpdateProfileCommand command, CancellationToken ct = default)
+    {
+        var user = await users.GetByIdAsync(userId, ct)
+            ?? throw new NotFoundException("Користувача не знайдено.");
+
+        user.UpdateContacts(command.FullName, command.Phone);
+        user.CustomerProfile?.UpdateDeliveryAddress(command.DeliveryCity, command.DeliveryAddress);
+
+        await users.SaveChangesAsync(ct);
+        return UserMapper.ToDto(user);
+    }
+
     private AuthResultDto CreateResult(User user)
     {
         var token = tokens.CreateToken(user);

@@ -6,6 +6,8 @@ public record RegisterCommand(string Email, string Password, string FullName, st
 
 public record LoginCommand(string Email, string Password);
 
+public record UpdateProfileCommand(string FullName, string? Phone, string? DeliveryCity, string? DeliveryAddress);
+
 public record UserDto(
     int Id,
     string Email,
