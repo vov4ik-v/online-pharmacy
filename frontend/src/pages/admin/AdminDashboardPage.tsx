@@ -14,13 +14,23 @@ export function AdminDashboardPage() {
     { label: 'Замовлень сьогодні', value: String(data.ordersToday), to: '/staff/orders' },
     { label: 'Виручка сьогодні', value: formatPrice(data.revenueToday) },
     { label: 'Виручка за місяць', value: formatPrice(data.revenueMonth) },
-    { label: 'Рецепти на перевірці', value: String(data.pendingPrescriptions), warn: data.pendingPrescriptions > 0 },
-    { label: 'Позицій закінчується', value: String(data.lowStockPositions), warn: data.lowStockPositions > 0 },
-    { label: 'Активних акцій', value: String(data.activePromotions) },
-    { label: 'Товарів у каталозі', value: String(data.products) },
-    { label: 'Аптек', value: String(data.pharmacies) },
-    { label: 'Клієнтів', value: String(data.customers) },
-    { label: 'Фармацевтів', value: String(data.pharmacists) },
+    {
+      label: 'Рецепти на перевірці',
+      value: String(data.pendingPrescriptions),
+      warn: data.pendingPrescriptions > 0,
+      to: '/staff/orders?rx=1',
+    },
+    {
+      label: 'Позицій закінчується',
+      value: String(data.lowStockPositions),
+      warn: data.lowStockPositions > 0,
+      to: '/admin/stock?low=1',
+    },
+    { label: 'Активних акцій', value: String(data.activePromotions), to: '/admin/promotions' },
+    { label: 'Товарів у каталозі', value: String(data.products), to: '/admin/products' },
+    { label: 'Аптек', value: String(data.pharmacies), to: '/admin/pharmacies' },
+    { label: 'Клієнтів', value: String(data.customers), to: '/admin/customers' },
+    { label: 'Фармацевтів', value: String(data.pharmacists), to: '/admin/pharmacists' },
   ]
   const totalOrders = data.ordersByStatus.reduce((sum, s) => sum + s.count, 0)
 

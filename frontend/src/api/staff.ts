@@ -14,6 +14,8 @@ export interface StaffOrderSearch {
   status?: OrderStatus
   deliveryMethod?: DeliveryMethod
   search?: string
+  pharmacyId?: number
+  prescriptionPending?: boolean
   page?: number
   pageSize?: number
 }

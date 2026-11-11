@@ -332,6 +332,8 @@ export interface StaffOrderListItem {
   itemsCount: number
   total: number
   requiresPrescription: boolean
+  prescriptionStatus: PrescriptionStatus | null
+  pharmacyName: string | null
 }
 
 export interface PharmacyStockItem {

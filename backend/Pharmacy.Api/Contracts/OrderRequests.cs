@@ -36,6 +36,8 @@ public class StaffOrderSearchRequest
     [StringLength(100)]
     public string? Search { get; init; }
 
+    public bool PrescriptionPending { get; init; }
+
     [Range(1, 10000)]
     public int Page { get; init; } = 1;
 
@@ -43,7 +45,8 @@ public class StaffOrderSearchRequest
     public int PageSize { get; init; } = 20;
 
     public StaffOrderFilter ToFilter() =>
-        new(Status, DeliveryMethod, PharmacyId, string.IsNullOrWhiteSpace(Search) ? null : Search.Trim(), Page, PageSize);
+        new(Status, DeliveryMethod, PharmacyId, string.IsNullOrWhiteSpace(Search) ? null : Search.Trim(), Page, PageSize,
+            PrescriptionPending);
 }
 
 public class PrescriptionReviewRequest : IValidatableObject

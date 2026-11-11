@@ -3,7 +3,14 @@ using Pharmacy.Domain.Orders;
 
 namespace Pharmacy.Application.Orders;
 
-public record StaffOrderFilter(OrderStatus? Status, DeliveryMethod? DeliveryMethod, int? PharmacyId, string? Search, int Page, int PageSize);
+public record StaffOrderFilter(
+    OrderStatus? Status,
+    DeliveryMethod? DeliveryMethod,
+    int? PharmacyId,
+    string? Search,
+    int Page,
+    int PageSize,
+    bool PrescriptionPending = false);
 
 public interface IOrderRepository
 {

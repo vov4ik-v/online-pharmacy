@@ -1753,3 +1753,11 @@ a.stat:hover {
   padding: 0.3rem 0.5rem;
   font-size: 0.88rem;
 }
+
+.status-tabs__item--rx {
+  border-color: #f59e0b;
+}
+.status-tabs__item--rx.status-tabs__item--active {
+  background: #b45309;
+  border-color: #b45309;
+}

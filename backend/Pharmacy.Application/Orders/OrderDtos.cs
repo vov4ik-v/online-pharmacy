@@ -72,4 +72,6 @@ public record StaffOrderListItemDto(
     string CustomerName,
     int ItemsCount,
     decimal Total,
-    bool RequiresPrescription);
+    bool RequiresPrescription,
+    PrescriptionStatus? PrescriptionStatus,
+    string? PharmacyName);

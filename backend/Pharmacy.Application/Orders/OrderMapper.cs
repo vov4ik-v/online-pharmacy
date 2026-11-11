@@ -45,7 +45,7 @@ public static class OrderMapper
         order.User?.FullName,
         order.User?.Email);
 
-    public static StaffOrderListItemDto ToStaffListItem(Order order) => new(
+    public static StaffOrderListItemDto ToStaffListItem(Order order, string? pharmacyName) => new(
         order.Id,
         order.Number,
         order.Status,
@@ -55,7 +55,9 @@ public static class OrderMapper
         order.User?.FullName ?? string.Empty,
         order.Items.Sum(i => i.Quantity),
         order.Total,
-        order.Items.Any(i => i.RequiresPrescription));
+        order.Items.Any(i => i.RequiresPrescription),
+        order.Prescription?.Status,
+        pharmacyName);
 
     public static OrderListItemDto ToListItem(Order order) => new(
         order.Id,

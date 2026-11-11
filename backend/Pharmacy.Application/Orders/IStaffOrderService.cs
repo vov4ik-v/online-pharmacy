@@ -15,8 +15,13 @@ public class StaffOrderService(IOrderRepository orders, IPharmacyRepository phar
     public async Task<PagedResult<StaffOrderListItemDto>> SearchAsync(StaffActor actor, StaffOrderFilter filter, CancellationToken ct = default)
     {
         var result = await orders.SearchAsync(OrderAccessPolicy.Restrict(actor, filter), ct);
+        var names = (await pharmacies.GetAllAsync(ct)).ToDictionary(p => p.Id, p => p.Name);
         return new PagedResult<StaffOrderListItemDto>(
-            result.Items.Select(OrderMapper.ToStaffListItem).ToList(), result.Page, result.PageSize, result.TotalCount);
+            result.Items
+                .Select(o => OrderMapper.ToStaffListItem(
+                    o, o.Delivery.PharmacyId is { } id ? names.GetValueOrDefault(id) : null))
+                .ToList(),
+            result.Page, result.PageSize, result.TotalCount);
     }
 
     public async Task<OrderDto> GetAsync(StaffActor actor, int orderId, CancellationToken ct = default)
