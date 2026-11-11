@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Pharmacy.Application.Admin;
 using Pharmacy.Application.Admin.Catalog;
+using Pharmacy.Application.Admin.Marketing;
 using Pharmacy.Application.Admin.Network;
 using Pharmacy.Application.Auth;
 using Pharmacy.Application.Carts;
@@ -69,6 +70,7 @@ public static class DependencyInjection
         services.AddScoped<IAdminDashboardQuery, AdminDashboardQuery>();
         services.AddScoped<IAdminCatalogRepository, AdminCatalogRepository>();
         services.AddScoped<IAdminNetworkRepository, AdminNetworkRepository>();
+        services.AddScoped<IAdminCustomerQuery, AdminCustomerQuery>();
         services.AddSingleton<ICatalogCacheInvalidator, CatalogCacheInvalidator>();
         services.AddHostedService<ReminderWorker>();
 

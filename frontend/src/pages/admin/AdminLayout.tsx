@@ -32,6 +32,12 @@ export function AdminLayout() {
         <NavLink to="/admin/stock" className={linkClass}>
           Залишки
         </NavLink>
+        <NavLink to="/admin/promotions" className={linkClass}>
+          Акції
+        </NavLink>
+        <NavLink to="/admin/customers" className={linkClass}>
+          Клієнти
+        </NavLink>
       </nav>
       <div className="account-layout__content">
         <Outlet />

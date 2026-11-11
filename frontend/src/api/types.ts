@@ -480,3 +480,31 @@ export interface Pharmacist {
   pharmacyId: number
   pharmacyName: string
 }
+
+export interface AdminPromotion {
+  id: number
+  title: string
+  description: string | null
+  discountPercent: number
+  productId: number | null
+  categoryId: number | null
+  startsAt: string
+  endsAt: string
+  isEnabled: boolean
+  isActiveNow: boolean
+}
+
+export type SavePromotionPayload = Omit<AdminPromotion, 'id' | 'isEnabled' | 'isActiveNow'>
+
+export interface AdminCustomer {
+  id: number
+  email: string
+  fullName: string
+  phone: string | null
+  cardNumber: string | null
+  category: CustomerCategory | null
+  bonusBalance: number
+  ordersCount: number
+  ordersTotal: number
+  createdAt: string
+}

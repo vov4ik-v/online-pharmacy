@@ -3,6 +3,7 @@ import { RequireAuth } from './auth/RequireAuth'
 import { Layout } from './components/layout/Layout'
 import { AccountLayout } from './pages/account/AccountLayout'
 import { AdminCategoriesPage } from './pages/admin/AdminCategoriesPage'
+import { AdminCustomersPage } from './pages/admin/AdminCustomersPage'
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage'
 import { AdminLayout } from './pages/admin/AdminLayout'
 import { AdminManufacturersPage } from './pages/admin/AdminManufacturersPage'
@@ -10,6 +11,7 @@ import { AdminPharmaciesPage } from './pages/admin/AdminPharmaciesPage'
 import { AdminPharmacistsPage } from './pages/admin/AdminPharmacistsPage'
 import { AdminProductFormPage } from './pages/admin/AdminProductFormPage'
 import { AdminProductsPage } from './pages/admin/AdminProductsPage'
+import { AdminPromotionsPage } from './pages/admin/AdminPromotionsPage'
 import { AdminStockPage } from './pages/admin/AdminStockPage'
 import { LoyaltyPage } from './pages/account/LoyaltyPage'
 import { MyOrdersPage } from './pages/account/MyOrdersPage'
@@ -157,6 +159,8 @@ export const router = createBrowserRouter([
           { path: 'pharmacies', element: <AdminPharmaciesPage /> },
           { path: 'pharmacists', element: <AdminPharmacistsPage /> },
           { path: 'stock', element: <AdminStockPage /> },
+          { path: 'promotions', element: <AdminPromotionsPage /> },
+          { path: 'customers', element: <AdminCustomersPage /> },
         ],
       },
       { path: '*', element: <NotFoundPage /> },

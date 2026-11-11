@@ -1,6 +1,10 @@
 import { api, toQueryString } from './client'
 import type { StockSearch } from './staff'
 import type {
+  AdminCustomer,
+  AdminPromotion,
+  CustomerCategory,
+  SavePromotionPayload,
   AdminCategory,
   AdminDashboard,
   AdminPharmacy,
@@ -56,6 +60,21 @@ export const adminApi = {
     ),
   setStock: (pharmacyId: number, productId: number, quantity: number) =>
     api.put<PharmacyStockItem>(`/admin/pharmacies/${pharmacyId}/stocks/${productId}`, { quantity }),
+
+  promotions: (signal?: AbortSignal) => api.get<AdminPromotion[]>('/admin/promotions', signal),
+  createPromotion: (payload: SavePromotionPayload) => api.post<AdminPromotion>('/admin/promotions', payload),
+  updatePromotion: (id: number, payload: SavePromotionPayload) =>
+    api.put<AdminPromotion>(`/admin/promotions/${id}`, payload),
+  setPromotionEnabled: (id: number, enabled: boolean) =>
+    api.patch<AdminPromotion>(`/admin/promotions/${id}/enabled`, { enabled }),
+  deletePromotion: (id: number) => api.delete<void>(`/admin/promotions/${id}`),
+
+  customers: (params: { search?: string; category?: CustomerCategory; page?: number }, signal?: AbortSignal) =>
+    api.get<PagedResult<AdminCustomer>>(`/admin/customers${toQueryString({ ...params })}`, signal),
+  setCustomerCategory: (id: number, category: CustomerCategory) =>
+    api.put<void>(`/admin/customers/${id}/category`, { category }),
+  adjustBonuses: (id: number, amount: number, reason: string) =>
+    api.post<number>(`/admin/customers/${id}/bonuses`, { amount, reason }),
 }
 
 export function flattenCategories(categories: AdminCategory[]) {

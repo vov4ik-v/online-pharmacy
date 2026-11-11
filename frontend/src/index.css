@@ -1741,3 +1741,15 @@ a.stat:hover {
     grid-template-columns: 1fr;
   }
 }
+
+.loyalty-rules {
+  margin-bottom: 1.25rem;
+}
+.loyalty-rules h2 {
+  margin-top: 0;
+  font-size: 1.1rem;
+}
+.select--compact {
+  padding: 0.3rem 0.5rem;
+  font-size: 0.88rem;
+}
