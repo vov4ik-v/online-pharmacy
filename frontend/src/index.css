@@ -1537,3 +1537,34 @@ h3 {
   margin: 0.4rem 0 0;
   padding-left: 1.2rem;
 }
+
+.prescription-list {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.prescription-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-start;
+  border-left: 4px solid var(--color-primary);
+}
+.prescription-item--expired {
+  border-left-color: var(--color-muted);
+  opacity: 0.8;
+}
+.prescription-item--rejected {
+  border-left-color: var(--color-danger);
+}
+.prescription-item__status {
+  margin-top: 0.3rem;
+  font-size: 0.88rem;
+}
+.prescription-form {
+  margin-bottom: 1rem;
+  max-width: none;
+}

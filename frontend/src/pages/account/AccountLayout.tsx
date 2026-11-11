@@ -22,6 +22,9 @@ export function AccountLayout() {
             <NavLink to="/account/loyalty" className={linkClass}>
               Бонусна картка
             </NavLink>
+            <NavLink to="/account/prescriptions" className={linkClass}>
+              Рецепти
+            </NavLink>
           </>
         )}
         <NavLink to="/notifications" className={linkClass}>

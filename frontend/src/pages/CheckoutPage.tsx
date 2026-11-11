@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { catalogApi } from '../api/catalog'
 import { ApiError } from '../api/client'
 import { ordersApi } from '../api/orders'
+import { prescriptionsApi } from '../api/prescriptions'
 import type { CheckoutIssue, CheckoutPayload, CheckoutPreview, DeliveryMethod, PaymentMethod } from '../api/types'
 import { useApi } from '../api/useApi'
 import { useAuth } from '../auth/useAuth'
@@ -38,6 +39,9 @@ export function CheckoutPage() {
   const [recipientName, setRecipientName] = useState(prefill?.recipientName ?? user?.fullName ?? '')
   const [recipientPhone, setRecipientPhone] = useState(prefill?.recipientPhone ?? user?.phone ?? '')
   const [bonuses, setBonuses] = useState(0)
+  const saved = useApi((signal) => prescriptionsApi.mine(signal), 'checkout-prescriptions')
+  const usablePrescriptions = (saved.data ?? []).filter((p) => p.isValidToday && p.status !== 'Rejected')
+  const [rxChoice, setRxChoice] = useState<number | 'new' | null>(null)
   const [rxNumber, setRxNumber] = useState('')
   const [rxDoctor, setRxDoctor] = useState('')
   const [rxIssuedOn, setRxIssuedOn] = useState(today())
@@ -55,6 +59,7 @@ export function CheckoutPage() {
 
   const selectedPharmacyId = pharmacyId ?? pharmacies.data?.[0]?.id ?? null
   const needsPrescription = preview?.requiresPrescription ?? false
+  const selectedRx = rxChoice ?? usablePrescriptions[0]?.id ?? 'new'
 
   const payload = useMemo<CheckoutPayload>(
     () => ({
@@ -65,8 +70,9 @@ export function CheckoutPage() {
       paymentMethod,
       card: paymentMethod === 'Card' ? { number: cardNumber, holder: cardHolder } : undefined,
       bonusesToRedeem: bonuses,
+      prescriptionId: needsPrescription && selectedRx !== 'new' ? selectedRx : undefined,
       newPrescription:
-        needsPrescription && rxNumber.trim() && rxDoctor.trim()
+        needsPrescription && selectedRx === 'new' && rxNumber.trim() && rxDoctor.trim()
           ? { number: rxNumber, doctorName: rxDoctor, issuedOn: rxIssuedOn, validUntil: rxValidUntil }
           : undefined,
       comment: comment.trim() || undefined,
@@ -82,6 +88,7 @@ export function CheckoutPage() {
       cardHolder,
       bonuses,
       needsPrescription,
+      selectedRx,
       rxNumber,
       rxDoctor,
       rxIssuedOn,
@@ -257,45 +264,64 @@ export function CheckoutPage() {
                 У замовленні є рецептурні препарати. Вкажіть дані рецепта, оригінал покажете фармацевту під час
                 отримання.
               </p>
-              <div className="form-grid">
+              {usablePrescriptions.length > 0 && (
                 <label className="field">
-                  <span className="field__label">Номер рецепта</span>
-                  <input
-                    className="input"
-                    value={rxNumber}
-                    onChange={(e) => setRxNumber(e.target.value)}
-                    maxLength={50}
-                  />
+                  <span className="field__label">Рецепт</span>
+                  <select
+                    className="select"
+                    value={selectedRx}
+                    onChange={(e) => setRxChoice(e.target.value === 'new' ? 'new' : Number(e.target.value))}
+                  >
+                    {usablePrescriptions.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        №{p.number}, {p.doctorName} (до {p.validUntil})
+                      </option>
+                    ))}
+                    <option value="new">Ввести новий рецепт</option>
+                  </select>
                 </label>
-                <label className="field">
-                  <span className="field__label">Лікар</span>
-                  <input
-                    className="input"
-                    value={rxDoctor}
-                    onChange={(e) => setRxDoctor(e.target.value)}
-                    placeholder="Прізвище та ініціали"
-                    maxLength={150}
-                  />
-                </label>
-                <label className="field">
-                  <span className="field__label">Дата виписки</span>
-                  <input
-                    className="input"
-                    type="date"
-                    value={rxIssuedOn}
-                    onChange={(e) => setRxIssuedOn(e.target.value)}
-                  />
-                </label>
-                <label className="field">
-                  <span className="field__label">Дійсний до</span>
-                  <input
-                    className="input"
-                    type="date"
-                    value={rxValidUntil}
-                    onChange={(e) => setRxValidUntil(e.target.value)}
-                  />
-                </label>
-              </div>
+              )}
+              {selectedRx === 'new' && (
+                <div className="form-grid">
+                  <label className="field">
+                    <span className="field__label">Номер рецепта</span>
+                    <input
+                      className="input"
+                      value={rxNumber}
+                      onChange={(e) => setRxNumber(e.target.value)}
+                      maxLength={50}
+                    />
+                  </label>
+                  <label className="field">
+                    <span className="field__label">Лікар</span>
+                    <input
+                      className="input"
+                      value={rxDoctor}
+                      onChange={(e) => setRxDoctor(e.target.value)}
+                      placeholder="Прізвище та ініціали"
+                      maxLength={150}
+                    />
+                  </label>
+                  <label className="field">
+                    <span className="field__label">Дата виписки</span>
+                    <input
+                      className="input"
+                      type="date"
+                      value={rxIssuedOn}
+                      onChange={(e) => setRxIssuedOn(e.target.value)}
+                    />
+                  </label>
+                  <label className="field">
+                    <span className="field__label">Дійсний до</span>
+                    <input
+                      className="input"
+                      type="date"
+                      value={rxValidUntil}
+                      onChange={(e) => setRxValidUntil(e.target.value)}
+                    />
+                  </label>
+                </div>
+              )}
             </section>
           )}
 

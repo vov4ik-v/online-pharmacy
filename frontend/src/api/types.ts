@@ -386,3 +386,17 @@ export interface RepeatOrderResult {
   notes: RepeatOrderNote[]
   delivery: Order['delivery']
 }
+
+export interface SavedPrescription {
+  id: number
+  number: string
+  doctorName: string
+  note: string | null
+  issuedOn: string
+  validUntil: string
+  status: PrescriptionStatus
+  reviewComment: string | null
+  isValidToday: boolean
+  isUsed: boolean
+  createdAt: string
+}

@@ -4,6 +4,7 @@ import { Layout } from './components/layout/Layout'
 import { AccountLayout } from './pages/account/AccountLayout'
 import { LoyaltyPage } from './pages/account/LoyaltyPage'
 import { MyOrdersPage } from './pages/account/MyOrdersPage'
+import { PrescriptionsPage } from './pages/account/PrescriptionsPage'
 import { ProfilePage } from './pages/account/ProfilePage'
 import { CartPage } from './pages/CartPage'
 import { CheckoutPage } from './pages/CheckoutPage'
@@ -44,6 +45,14 @@ export const router = createBrowserRouter([
             element: (
               <RequireAuth roles={['Customer']}>
                 <MyOrdersPage />
+              </RequireAuth>
+            ),
+          },
+          {
+            path: 'prescriptions',
+            element: (
+              <RequireAuth roles={['Customer']}>
+                <PrescriptionsPage />
               </RequireAuth>
             ),
           },

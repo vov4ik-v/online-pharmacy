@@ -13,6 +13,7 @@ using Pharmacy.Application.Orders;
 using Pharmacy.Application.Orders.Checkout;
 using Pharmacy.Application.Orders.Delivery;
 using Pharmacy.Application.Orders.Validation;
+using Pharmacy.Application.Prescriptions;
 using Pharmacy.Application.Pricing;
 using Pharmacy.Application.Reminders;
 using Pharmacy.Application.Subscriptions;
@@ -63,6 +64,7 @@ public static class DependencyInjection
         services.AddScoped<IDomainEventHandler<ProductBackInStockEvent>, BackInStockNotificationHandler>();
         services.AddScoped<ISubscriptionService, SubscriptionService>();
         services.AddScoped<IReminderService, ReminderService>();
+        services.AddScoped<IPrescriptionService, PrescriptionService>();
         services.AddScoped<IReminderProcessor, ReminderProcessor>();
         return services;
     }
