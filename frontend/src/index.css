@@ -1702,3 +1702,26 @@ a.stat:hover {
   text-align: right;
   font-weight: 600;
 }
+
+.admin-form {
+  max-width: none;
+}
+.admin-form__flags {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.admin-inline-form {
+  margin-bottom: 1rem;
+}
+.admin-inline-form h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.table__actions {
+  white-space: nowrap;
+  text-align: right;
+}
+.table__actions > * + * {
+  margin-left: 0.3rem;
+}

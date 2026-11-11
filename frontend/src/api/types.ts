@@ -425,3 +425,33 @@ export interface AdminDashboard {
   activePromotions: number
   ordersByStatus: { status: OrderStatus; count: number }[]
 }
+
+export interface AdminProduct {
+  id: number
+  type: ProductType
+  name: string
+  description: string
+  price: number
+  imageUrl: string | null
+  categoryId: number
+  manufacturerId: number
+  isSocial: boolean
+  requiresPrescription: boolean
+  activeIngredient: string | null
+  dosageForm: string | null
+  strength: string | null
+  composition: string | null
+  purpose: string | null
+  warrantyMonths: number | null
+}
+
+export type SaveProductPayload = Omit<AdminProduct, 'id'>
+
+export interface AdminCategory {
+  id: number
+  name: string
+  slug: string
+  parentId: number | null
+  productCount: number
+  childCount: number
+}

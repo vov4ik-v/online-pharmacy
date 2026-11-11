@@ -2,8 +2,12 @@ import { createBrowserRouter } from 'react-router'
 import { RequireAuth } from './auth/RequireAuth'
 import { Layout } from './components/layout/Layout'
 import { AccountLayout } from './pages/account/AccountLayout'
+import { AdminCategoriesPage } from './pages/admin/AdminCategoriesPage'
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage'
 import { AdminLayout } from './pages/admin/AdminLayout'
+import { AdminManufacturersPage } from './pages/admin/AdminManufacturersPage'
+import { AdminProductFormPage } from './pages/admin/AdminProductFormPage'
+import { AdminProductsPage } from './pages/admin/AdminProductsPage'
 import { LoyaltyPage } from './pages/account/LoyaltyPage'
 import { MyOrdersPage } from './pages/account/MyOrdersPage'
 import { PrescriptionsPage } from './pages/account/PrescriptionsPage'
@@ -140,7 +144,14 @@ export const router = createBrowserRouter([
             <AdminLayout />
           </RequireAuth>
         ),
-        children: [{ index: true, element: <AdminDashboardPage /> }],
+        children: [
+          { index: true, element: <AdminDashboardPage /> },
+          { path: 'products', element: <AdminProductsPage /> },
+          { path: 'products/new', element: <AdminProductFormPage /> },
+          { path: 'products/:id', element: <AdminProductFormPage /> },
+          { path: 'categories', element: <AdminCategoriesPage /> },
+          { path: 'manufacturers', element: <AdminManufacturersPage /> },
+        ],
       },
       { path: '*', element: <NotFoundPage /> },
     ],

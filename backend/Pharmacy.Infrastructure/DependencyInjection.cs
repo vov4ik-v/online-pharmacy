@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Pharmacy.Application.Admin;
+using Pharmacy.Application.Admin.Catalog;
 using Pharmacy.Application.Auth;
 using Pharmacy.Application.Carts;
 using Pharmacy.Application.Catalog;
@@ -65,6 +66,8 @@ public static class DependencyInjection
         services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
         services.AddScoped<IReminderRepository, ReminderRepository>();
         services.AddScoped<IAdminDashboardQuery, AdminDashboardQuery>();
+        services.AddScoped<IAdminCatalogRepository, AdminCatalogRepository>();
+        services.AddSingleton<ICatalogCacheInvalidator, CatalogCacheInvalidator>();
         services.AddHostedService<ReminderWorker>();
 
         services.AddSingleton<FakeBankClient>();
