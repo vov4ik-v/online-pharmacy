@@ -228,7 +228,7 @@ h3 {
   padding-block: 3rem;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 960px) {
   .header__inner {
     flex-wrap: wrap;
     height: auto;
@@ -239,8 +239,12 @@ h3 {
   .nav {
     order: 3;
     width: 100%;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.25rem;
   }
+}
 
+@media (max-width: 640px) {
   .hero {
     padding: 1.5rem 1.25rem;
   }
@@ -262,6 +266,10 @@ h3 {
 .header__user {
   color: var(--color-text);
   font-weight: 500;
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .auth-card {
@@ -1793,4 +1801,16 @@ a.stat:hover {
 }
 .report-chart__value {
   min-width: 90px;
+}
+
+.table__nowrap {
+  white-space: nowrap;
+}
+.route-error {
+  padding-block: 3rem;
+  max-width: 640px;
+}
+.route-error__details {
+  font-family: ui-monospace, monospace;
+  font-size: 0.85rem;
 }

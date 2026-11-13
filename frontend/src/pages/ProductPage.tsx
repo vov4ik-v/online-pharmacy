@@ -12,6 +12,7 @@ import { ProductBadges } from '../components/catalog/ProductBadges'
 import { ProductImage } from '../components/catalog/ProductCard'
 import { LocationPicker } from '../components/LocationPicker'
 import { StatusMessage } from '../components/StatusMessage'
+import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useUserLocation } from '../location/useUserLocation'
 import { formatPrice } from '../utils/format'
 import { NotFoundPage } from './NotFoundPage'
@@ -22,6 +23,7 @@ export function ProductPage() {
   const id = Number(useParams().id)
   const [quantity, setQuantity] = useState(1)
   const product = useApi((signal) => catalogApi.getProduct(id, signal), `product-${id}`)
+  useDocumentTitle(product.data?.name)
   const { userLocation, locating, error: locationError, setLocation, detect } = useUserLocation()
   const location = userLocation?.location
   const availability = useApi(

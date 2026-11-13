@@ -6,6 +6,7 @@ import type { Order } from '../api/types'
 import { useApi } from '../api/useApi'
 import { useCart } from '../cart/useCart'
 import { StatusMessage } from '../components/StatusMessage'
+import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { saveCheckoutPrefill } from '../orders/checkoutPrefill'
 import { deliveryMethodNames, orderStatusNames, paymentMethodNames, paymentStatusNames } from '../orders/labels'
 import { formatBonus, formatPrice } from '../utils/format'
@@ -23,6 +24,7 @@ export function OrderPage() {
   const [busy, setBusy] = useState(false)
   const [cancelError, setCancelError] = useState<string | null>(null)
   const order = updated ?? loaded.data
+  useDocumentTitle(order ? `Замовлення ${order.number}` : null)
   const navigate = useNavigate()
   const { reload } = useCart()
   const [repeating, setRepeating] = useState(false)
@@ -123,24 +125,26 @@ export function OrderPage() {
       <div className="order-page__grid">
         <section className="card">
           <h3>Товари</h3>
-          <table className="table">
-            <tbody>
-              {order.items.map((i) => (
-                <tr key={i.productId}>
-                  <td>
-                    <Link to={`/products/${i.productId}`}>{i.name}</Link>
-                  </td>
-                  <td className="table__num">
-                    {i.quantity} × {formatPrice(i.unitPrice)}
-                  </td>
-                  <td className="table__num">
-                    {i.discount > 0 && <s className="muted">{formatPrice(i.unitPrice * i.quantity)}</s>}{' '}
-                    {formatPrice(i.lineTotal)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="table-wrap">
+            <table className="table">
+              <tbody>
+                {order.items.map((i) => (
+                  <tr key={i.productId}>
+                    <td>
+                      <Link to={`/products/${i.productId}`}>{i.name}</Link>
+                    </td>
+                    <td className="table__num">
+                      {i.quantity} × {formatPrice(i.unitPrice)}
+                    </td>
+                    <td className="table__num">
+                      {i.discount > 0 && <s className="muted">{formatPrice(i.unitPrice * i.quantity)}</s>}{' '}
+                      {formatPrice(i.lineTotal)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <dl className="summary order-page__summary">
             <dt>Сума товарів</dt>
             <dd>{formatPrice(order.subtotal)}</dd>

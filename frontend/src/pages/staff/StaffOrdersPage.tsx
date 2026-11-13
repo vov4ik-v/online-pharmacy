@@ -150,7 +150,7 @@ export function StaffOrdersPage() {
             <tbody>
               {data.items.map((o) => (
                 <tr key={o.id}>
-                  <td>
+                  <td className="table__nowrap">
                     <Link to={`/staff/orders/${o.id}`}>{o.number}</Link>
                     {o.requiresPrescription && (
                       <span

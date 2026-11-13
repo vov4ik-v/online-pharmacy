@@ -158,7 +158,7 @@ function ReportView({ report }: { report: ReportResult }) {
                     return (
                       <td
                         key={column.key}
-                        className={column.kind === 'Text' || column.kind === 'Date' ? undefined : 'table__num'}
+                        className={column.kind === 'Date' ? 'table__nowrap' : column.kind === 'Text' ? undefined : 'table__num'}
                       >
                         {formatValue(value, column.kind)}
                       </td>

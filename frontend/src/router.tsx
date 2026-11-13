@@ -30,6 +30,7 @@ import { OrderPage } from './pages/OrderPage'
 import { PharmaciesPage } from './pages/PharmaciesPage'
 import { ProductPage } from './pages/ProductPage'
 import { RegisterPage } from './pages/RegisterPage'
+import { RouteErrorPage } from './pages/RouteErrorPage'
 import { StaffOrderPage } from './pages/staff/StaffOrderPage'
 import { StaffOrdersPage } from './pages/staff/StaffOrdersPage'
 import { StockPage } from './pages/staff/StockPage'
@@ -37,13 +38,14 @@ import { StockPage } from './pages/staff/StockPage'
 export const router = createBrowserRouter([
   {
     element: <Layout />,
+    errorElement: <RouteErrorPage />,
     children: [
-      { index: true, element: <HomePage /> },
-      { path: 'catalog', element: <CatalogPage /> },
+      { index: true, handle: { title: '' }, element: <HomePage /> },
+      { path: 'catalog', handle: { title: 'Каталог' }, element: <CatalogPage /> },
       { path: 'products/:id', element: <ProductPage /> },
-      { path: 'pharmacies', element: <PharmaciesPage /> },
-      { path: 'login', element: <LoginPage /> },
-      { path: 'register', element: <RegisterPage /> },
+      { path: 'pharmacies', handle: { title: 'Аптеки' }, element: <PharmaciesPage /> },
+      { path: 'login', handle: { title: 'Вхід' }, element: <LoginPage /> },
+      { path: 'register', handle: { title: 'Реєстрація' }, element: <RegisterPage /> },
       {
         path: 'account',
         element: (
@@ -52,9 +54,10 @@ export const router = createBrowserRouter([
           </RequireAuth>
         ),
         children: [
-          { index: true, element: <ProfilePage /> },
+          { index: true, handle: { title: 'Профіль' }, element: <ProfilePage /> },
           {
             path: 'orders',
+            handle: { title: 'Мої замовлення' },
             element: (
               <RequireAuth roles={['Customer']}>
                 <MyOrdersPage />
@@ -63,6 +66,7 @@ export const router = createBrowserRouter([
           },
           {
             path: 'prescriptions',
+            handle: { title: 'Мої рецепти' },
             element: (
               <RequireAuth roles={['Customer']}>
                 <PrescriptionsPage />
@@ -71,6 +75,7 @@ export const router = createBrowserRouter([
           },
           {
             path: 'reminders',
+            handle: { title: 'Нагадування' },
             element: (
               <RequireAuth roles={['Customer']}>
                 <RemindersPage />
@@ -79,6 +84,7 @@ export const router = createBrowserRouter([
           },
           {
             path: 'loyalty',
+            handle: { title: 'Бонусна картка' },
             element: (
               <RequireAuth roles={['Customer']}>
                 <LoyaltyPage />
@@ -89,6 +95,7 @@ export const router = createBrowserRouter([
       },
       {
         path: 'cart',
+        handle: { title: 'Кошик' },
         element: (
           <RequireAuth roles={['Customer']}>
             <CartPage />
@@ -97,6 +104,7 @@ export const router = createBrowserRouter([
       },
       {
         path: 'checkout',
+        handle: { title: 'Оформлення замовлення' },
         element: (
           <RequireAuth roles={['Customer']}>
             <CheckoutPage />
@@ -113,6 +121,7 @@ export const router = createBrowserRouter([
       },
       {
         path: 'staff/orders',
+        handle: { title: 'Замовлення' },
         element: (
           <RequireAuth roles={['Pharmacist', 'Admin']}>
             <StaffOrdersPage />
@@ -129,6 +138,7 @@ export const router = createBrowserRouter([
       },
       {
         path: 'staff/stock',
+        handle: { title: 'Залишки аптеки' },
         element: (
           <RequireAuth roles={['Pharmacist']}>
             <StockPage />
@@ -137,6 +147,7 @@ export const router = createBrowserRouter([
       },
       {
         path: 'notifications',
+        handle: { title: 'Сповіщення' },
         element: (
           <RequireAuth>
             <NotificationsPage />
@@ -151,21 +162,21 @@ export const router = createBrowserRouter([
           </RequireAuth>
         ),
         children: [
-          { index: true, element: <AdminDashboardPage /> },
-          { path: 'products', element: <AdminProductsPage /> },
-          { path: 'products/new', element: <AdminProductFormPage /> },
-          { path: 'products/:id', element: <AdminProductFormPage /> },
-          { path: 'categories', element: <AdminCategoriesPage /> },
-          { path: 'manufacturers', element: <AdminManufacturersPage /> },
-          { path: 'pharmacies', element: <AdminPharmaciesPage /> },
-          { path: 'pharmacists', element: <AdminPharmacistsPage /> },
-          { path: 'stock', element: <AdminStockPage /> },
-          { path: 'promotions', element: <AdminPromotionsPage /> },
-          { path: 'customers', element: <AdminCustomersPage /> },
-          { path: 'reports', element: <AdminReportsPage /> },
+          { index: true, handle: { title: 'Адмінка' }, element: <AdminDashboardPage /> },
+          { path: 'products', handle: { title: 'Товари' }, element: <AdminProductsPage /> },
+          { path: 'products/new', handle: { title: 'Новий товар' }, element: <AdminProductFormPage /> },
+          { path: 'products/:id', handle: { title: 'Редагування товару' }, element: <AdminProductFormPage /> },
+          { path: 'categories', handle: { title: 'Категорії' }, element: <AdminCategoriesPage /> },
+          { path: 'manufacturers', handle: { title: 'Виробники' }, element: <AdminManufacturersPage /> },
+          { path: 'pharmacies', handle: { title: 'Аптеки' }, element: <AdminPharmaciesPage /> },
+          { path: 'pharmacists', handle: { title: 'Фармацевти' }, element: <AdminPharmacistsPage /> },
+          { path: 'stock', handle: { title: 'Залишки' }, element: <AdminStockPage /> },
+          { path: 'promotions', handle: { title: 'Акції' }, element: <AdminPromotionsPage /> },
+          { path: 'customers', handle: { title: 'Клієнти' }, element: <AdminCustomersPage /> },
+          { path: 'reports', handle: { title: 'Звіти' }, element: <AdminReportsPage /> },
         ],
       },
-      { path: '*', element: <NotFoundPage /> },
+      { path: '*', handle: { title: 'Сторінку не знайдено' }, element: <NotFoundPage /> },
     ],
   },
 ])

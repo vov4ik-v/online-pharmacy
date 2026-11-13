@@ -13,6 +13,7 @@ import {
   paymentStatusNames,
   prescriptionStatusNames,
 } from '../../orders/labels'
+import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { formatPrice } from '../../utils/format'
 import { NotFoundPage } from '../NotFoundPage'
 
@@ -31,6 +32,7 @@ export function StaffOrderPage() {
   const [rejectReason, setRejectReason] = useState('')
 
   const order = updated ?? loaded.data
+  useDocumentTitle(order ? `Замовлення ${order.number}` : null)
 
   if (!Number.isInteger(id) || (loaded.error instanceof ApiError && loaded.error.status === 404))
     return <NotFoundPage />
@@ -117,19 +119,21 @@ export function StaffOrderPage() {
       <div className="order-page__grid">
         <section className="card">
           <h3>Товари</h3>
-          <table className="table">
-            <tbody>
-              {order.items.map((i) => (
-                <tr key={i.productId}>
-                  <td>
-                    {i.name} {i.requiresPrescription && <span className="badge badge--rx">Rx</span>}
-                  </td>
-                  <td className="table__num">{i.quantity} шт.</td>
-                  <td className="table__num">{formatPrice(i.lineTotal)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="table-wrap">
+            <table className="table">
+              <tbody>
+                {order.items.map((i) => (
+                  <tr key={i.productId}>
+                    <td>
+                      {i.name} {i.requiresPrescription && <span className="badge badge--rx">Rx</span>}
+                    </td>
+                    <td className="table__num">{i.quantity} шт.</td>
+                    <td className="table__num">{formatPrice(i.lineTotal)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <dl className="summary order-page__summary">
             {order.bonusesRedeemed > 0 && (
               <>
