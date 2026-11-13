@@ -66,6 +66,6 @@ public abstract class ReportBase<TRow>(TimeProvider clock) : IReport
 
     protected virtual string? Describe(ReportRequest request) =>
         Info.UsesPeriod
-            ? $"Період: {request.FromUtc!.Value.ToString("d MMMM yyyy", Ukrainian)} — {request.ToUtc!.Value.ToString("d MMMM yyyy", Ukrainian)}"
+            ? $"Період: {request.FromUtc!.Value.ToString("d MMMM yyyy", Ukrainian)} — {request.ToUtc!.Value.AddTicks(-1).ToString("d MMMM yyyy", Ukrainian)}"
             : null;
 }
