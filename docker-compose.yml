@@ -14,5 +14,27 @@ services:
       interval: 5s
       retries: 10
 
+  api:
+    build: ./backend
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Default: Host=db;Port=5432;Database=pharmacy;Username=pharmacy;Password=pharmacy
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:-demo-signing-key-change-me-in-production-0123456789}
+      Database__InitializeOnStartup: "true"
+      Api__EnableDocs: "true"
+      Reminders__CheckIntervalSeconds: "60"
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "5066:8080"
+
+  web:
+    build: ./frontend
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
+
 volumes:
   pgdata:

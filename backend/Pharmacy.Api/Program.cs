@@ -54,12 +54,14 @@ var app = builder.Build();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
-if (app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Api:EnableDocs"))
 {
     app.MapOpenApi();
     app.MapScalarApiReference(options => options.WithTitle("Інтернет-аптека API"));
-    await app.Services.InitializeDatabaseAsync();
 }
+
+if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Database:InitializeOnStartup"))
+    await app.Services.InitializeDatabaseAsync();
 
 app.UseCors(FrontendCors);
 app.UseAuthentication();
