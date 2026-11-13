@@ -19,6 +19,7 @@ using Pharmacy.Application.Pharmacies;
 using Pharmacy.Application.Prescriptions;
 using Pharmacy.Application.Pricing;
 using Pharmacy.Application.Reminders;
+using Pharmacy.Application.Reports;
 using Pharmacy.Application.Subscriptions;
 using Pharmacy.Infrastructure.Auth;
 using Pharmacy.Infrastructure.Background;
@@ -71,6 +72,7 @@ public static class DependencyInjection
         services.AddScoped<IAdminCatalogRepository, AdminCatalogRepository>();
         services.AddScoped<IAdminNetworkRepository, AdminNetworkRepository>();
         services.AddScoped<IAdminCustomerQuery, AdminCustomerQuery>();
+        services.AddScoped<IReportDataSource, ReportDataSource>();
         services.AddSingleton<ICatalogCacheInvalidator, CatalogCacheInvalidator>();
         services.AddHostedService<ReminderWorker>();
 
