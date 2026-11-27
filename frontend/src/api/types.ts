@@ -510,22 +510,3 @@ export interface AdminCustomer {
   ordersTotal: number
   createdAt: string
 }
-
-export type ReportColumnKind = 'Text' | 'Number' | 'Money' | 'Percent' | 'Date'
-
-export interface ReportInfo {
-  code: string
-  title: string
-  description: string
-  usesPeriod: boolean
-}
-
-export interface ReportResult {
-  code: string
-  title: string
-  subtitle: string | null
-  columns: { key: string; title: string; kind: ReportColumnKind }[]
-  rows: (string | number | null)[][]
-  summary: { label: string; value: number; kind: ReportColumnKind }[]
-  generatedAt: string
-}

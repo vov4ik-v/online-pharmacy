@@ -20,7 +20,6 @@ using Pharmacy.Application.Orders.Validation;
 using Pharmacy.Application.Prescriptions;
 using Pharmacy.Application.Pricing;
 using Pharmacy.Application.Reminders;
-using Pharmacy.Application.Reports;
 using Pharmacy.Application.Subscriptions;
 using Pharmacy.Application.Pharmacies;
 
@@ -76,11 +75,6 @@ public static class DependencyInjection
         services.AddScoped<IAdminPromotionService, AdminPromotionService>();
         services.AddScoped<IAdminCustomerService, AdminCustomerService>();
 
-        services.AddTransient<IReport, SalesReport>();
-        services.AddTransient<IReport, TopProductsReport>();
-        services.AddTransient<IReport, LowStockReport>();
-        services.AddTransient<IReport, LoyaltyReport>();
-        services.AddScoped<IReportService, ReportService>();
         services.AddScoped<IDomainEventHandler<PromotionStartedEvent>, PromotionStartedNotificationHandler>();
         services.AddScoped<IReminderProcessor, ReminderProcessor>();
         return services;

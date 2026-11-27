@@ -1772,35 +1772,10 @@ a.stat:hover {
   border-color: #b45309;
 }
 
-.reports__date {
-  flex-direction: row;
-  align-items: center;
-  gap: 0.4rem;
-}
-.reports__date .input {
-  width: auto;
-}
-.reports__presets {
-  display: flex;
-  gap: 0.3rem;
-}
-.report-chart {
-  margin-bottom: 1.25rem;
-}
-.report-chart h2 {
-  margin-top: 0;
-  font-size: 1.05rem;
-}
-.report-chart .status-bars li {
-  grid-template-columns: minmax(90px, 220px) 1fr auto;
-}
 .status-bars__label {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.report-chart__value {
-  min-width: 90px;
 }
 
 .table__nowrap {

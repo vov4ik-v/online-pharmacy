@@ -12,8 +12,6 @@ import type {
   PagedResult,
   Pharmacist,
   PharmacyStockItem,
-  ReportInfo,
-  ReportResult,
   SavePharmacyPayload,
   SaveProductPayload,
 } from './types'
@@ -77,18 +75,6 @@ export const adminApi = {
     api.put<void>(`/admin/customers/${id}/category`, { category }),
   adjustBonuses: (id: number, amount: number, reason: string) =>
     api.post<number>(`/admin/customers/${id}/bonuses`, { amount, reason }),
-
-  reports: (signal?: AbortSignal) => api.get<ReportInfo[]>('/admin/reports', signal),
-  report: (code: string, params: ReportParams, signal?: AbortSignal) =>
-    api.get<ReportResult>(`/admin/reports/${code}${toQueryString({ ...params })}`, signal),
-  reportCsv: (code: string, params: ReportParams) =>
-    api.download(`/admin/reports/${code}/csv${toQueryString({ ...params })}`),
-}
-
-export interface ReportParams {
-  from?: string
-  to?: string
-  limit?: number
 }
 
 export function flattenCategories(categories: AdminCategory[]) {

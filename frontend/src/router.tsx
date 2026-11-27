@@ -12,7 +12,6 @@ import { AdminPharmacistsPage } from './pages/admin/AdminPharmacistsPage'
 import { AdminProductFormPage } from './pages/admin/AdminProductFormPage'
 import { AdminProductsPage } from './pages/admin/AdminProductsPage'
 import { AdminPromotionsPage } from './pages/admin/AdminPromotionsPage'
-import { AdminReportsPage } from './pages/admin/AdminReportsPage'
 import { AdminStockPage } from './pages/admin/AdminStockPage'
 import { LoyaltyPage } from './pages/account/LoyaltyPage'
 import { MyOrdersPage } from './pages/account/MyOrdersPage'
@@ -173,7 +172,6 @@ export const router = createBrowserRouter([
           { path: 'stock', handle: { title: 'Залишки' }, element: <AdminStockPage /> },
           { path: 'promotions', handle: { title: 'Акції' }, element: <AdminPromotionsPage /> },
           { path: 'customers', handle: { title: 'Клієнти' }, element: <AdminCustomersPage /> },
-          { path: 'reports', handle: { title: 'Звіти' }, element: <AdminReportsPage /> },
         ],
       },
       { path: '*', handle: { title: 'Сторінку не знайдено' }, element: <NotFoundPage /> },

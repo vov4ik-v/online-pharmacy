@@ -55,27 +55,10 @@ async function request<T>(method: string, path: string, body?: unknown, signal?:
   return (await response.json()) as T
 }
 
-async function download(path: string): Promise<{ blob: Blob; fileName: string }> {
-  const headers: Record<string, string> = {}
-  const token = tokenStorage.get()
-  if (token) headers.Authorization = `Bearer ${token}`
-  const response = await fetch(`/api${path}`, { headers })
-  if (response.status === 401 && token) unauthorizedHandler?.()
-  if (!response.ok) {
-    const problem = await response.json().catch(() => null)
-    throw new ApiError(response.status, problem)
-  }
-  const disposition = response.headers.get('Content-Disposition') ?? ''
-  const match = /filename\*=UTF-8''([^;]+)|filename=([^;]+)/i.exec(disposition)
-  const fileName = decodeURIComponent((match?.[1] ?? match?.[2] ?? 'report.csv').replace(/"/g, ''))
-  return { blob: await response.blob(), fileName }
-}
-
 export const api = {
   get: <T>(path: string, signal?: AbortSignal) => request<T>('GET', path, undefined, signal),
   post: <T>(path: string, body?: unknown) => request<T>('POST', path, body),
   put: <T>(path: string, body?: unknown) => request<T>('PUT', path, body),
   patch: <T>(path: string, body?: unknown) => request<T>('PATCH', path, body),
   delete: <T>(path: string) => request<T>('DELETE', path),
-  download,
 }
