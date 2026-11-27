@@ -22,8 +22,6 @@ public class JwtTokenService(IOptions<JwtOptions> options) : ITokenService
             new(AppClaims.Name, user.FullName),
             new(AppClaims.Role, user.Role.ToString())
         };
-        if (user.PharmacyId is { } pharmacyId)
-            claims.Add(new Claim(AppClaims.PharmacyId, pharmacyId.ToString()));
 
         var expiresAt = DateTime.UtcNow.AddMinutes(_options.LifetimeMinutes);
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.SigningKey));

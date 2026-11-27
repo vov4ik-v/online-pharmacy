@@ -60,7 +60,6 @@ export function AdminPharmaciesPage() {
               <tr>
                 <th>Аптека</th>
                 <th>Графік</th>
-                <th className="table__num">Фармацевтів</th>
                 <th className="table__num">Позицій</th>
                 <th className="table__num">Активних замовлень</th>
                 <th />
@@ -76,7 +75,6 @@ export function AdminPharmaciesPage() {
                     </div>
                   </td>
                   <td>{p.openingHours}</td>
-                  <td className="table__num">{p.pharmacists}</td>
                   <td className="table__num">
                     <Link to={`/admin/stock?pharmacy=${p.id}`}>{p.positions}</Link>
                   </td>
@@ -85,7 +83,7 @@ export function AdminPharmaciesPage() {
                     <button type="button" className="button button--small button--ghost" onClick={() => setEditing(p)}>
                       Змінити
                     </button>
-                    {p.pharmacists === 0 && p.activeOrders === 0 && (
+                    {p.activeOrders === 0 && (
                       <button
                         type="button"
                         className="cart-line__remove"

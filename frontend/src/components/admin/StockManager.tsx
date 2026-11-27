@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
-import type { StockSearch } from '../../api/staff'
+import type { StockSearch } from '../../api/admin'
 import type { PagedResult, PharmacyStockItem } from '../../api/types'
 import { useApi } from '../../api/useApi'
 import { Pagination } from '../Pagination'
@@ -132,7 +132,7 @@ function StockRow({
     <tr className={item.isLow ? 'stock-table__row--low' : undefined}>
       <td>
         {item.productName}
-        {item.requiresPrescription && <span className="badge badge--rx staff__rx">Rx</span>}
+        {item.requiresPrescription && <span className="badge badge--rx badge--inline">Rx</span>}
         <div className="muted">{item.manufacturerName}</div>
       </td>
       <td className="table__num">{item.quantity}</td>

@@ -1352,15 +1352,15 @@ h3 {
   border-color: var(--color-primary);
   color: #fff;
 }
-.staff__rx {
+.badge--inline {
   margin-left: 0.4rem;
 }
-.staff-order__actions {
+.admin-order__actions {
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
 }
-.staff-order__buttons {
+.admin-order__buttons {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;

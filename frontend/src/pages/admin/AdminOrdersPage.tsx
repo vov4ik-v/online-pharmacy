@@ -1,21 +1,17 @@
 import { Link, useSearchParams } from 'react-router'
 import { adminApi } from '../../api/admin'
-import { staffApi } from '../../api/staff'
 import type { DeliveryMethod, OrderStatus } from '../../api/types'
 import { useApi } from '../../api/useApi'
-import { useAuth } from '../../auth/useAuth'
 import { Pagination } from '../../components/Pagination'
 import { SearchBox } from '../../components/catalog/SearchBox'
 import { StatusMessage } from '../../components/StatusMessage'
 import { deliveryMethodNames, orderStatusNames, prescriptionStatusNames } from '../../orders/labels'
 import { formatPrice } from '../../utils/format'
 
-const pharmacistStatuses: OrderStatus[] = ['New', 'Reserved', 'ReadyForPickup', 'Completed', 'Cancelled']
-const allStatuses = Object.keys(orderStatusNames) as OrderStatus[]
+const statuses = Object.keys(orderStatusNames) as OrderStatus[]
 const dateFormat = new Intl.DateTimeFormat('uk-UA', { dateStyle: 'short', timeStyle: 'short' })
 
-export function StaffOrdersPage() {
-  const { user } = useAuth()
+export function AdminOrdersPage() {
   const [params, setParams] = useSearchParams()
   const status = (params.get('status') as OrderStatus | null) ?? undefined
   const search = params.get('search') ?? ''
@@ -23,16 +19,11 @@ export function StaffOrdersPage() {
   const rxOnly = params.get('rx') === '1'
   const deliveryMethod = (params.get('delivery') as DeliveryMethod | null) ?? undefined
   const pharmacyId = params.get('pharmacy') ? Number(params.get('pharmacy')) : undefined
-  const isAdmin = user?.role === 'Admin'
-  const statuses = isAdmin ? allStatuses : pharmacistStatuses
 
-  const pharmacies = useApi(
-    (signal) => (isAdmin ? adminApi.pharmacies(signal) : Promise.resolve([])),
-    `staff-orders-pharmacies-${isAdmin}`,
-  )
+  const pharmacies = useApi((signal) => adminApi.pharmacies(signal), 'admin-orders-pharmacies')
   const { data, loading, error } = useApi(
     (signal) =>
-      staffApi.orders(
+      adminApi.orders(
         {
           status,
           search: search || undefined,
@@ -44,7 +35,7 @@ export function StaffOrdersPage() {
         },
         signal,
       ),
-    `staff-orders-${status}-${search}-${rxOnly}-${deliveryMethod}-${pharmacyId}-${page}`,
+    `admin-orders-${status}-${search}-${rxOnly}-${deliveryMethod}-${pharmacyId}-${page}`,
   )
 
   const update = (changes: Record<string, string | undefined>) => {
@@ -58,9 +49,9 @@ export function StaffOrdersPage() {
   }
 
   return (
-    <section className="staff">
+    <section className="admin-orders">
       <div className="page-head">
-        <h1>{user?.role === 'Admin' ? 'Усі замовлення' : 'Замовлення аптеки'}</h1>
+        <h1>Замовлення</h1>
         <SearchBox
           value={search}
           placeholder="Номер, клієнт або телефон"
@@ -99,33 +90,31 @@ export function StaffOrdersPage() {
         ))}
       </div>
 
-      {isAdmin && (
-        <div className="stock-toolbar">
-          <select
-            className="select"
-            aria-label="Спосіб отримання"
-            value={deliveryMethod ?? ''}
-            onChange={(e) => update({ delivery: e.target.value || undefined })}
-          >
-            <option value="">Будь-який спосіб отримання</option>
-            <option value="Courier">{deliveryMethodNames.Courier}</option>
-            <option value="Pickup">{deliveryMethodNames.Pickup}</option>
-          </select>
-          <select
-            className="select"
-            aria-label="Аптека"
-            value={pharmacyId ?? ''}
-            onChange={(e) => update({ pharmacy: e.target.value || undefined })}
-          >
-            <option value="">Усі аптеки</option>
-            {(pharmacies.data ?? []).map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
+      <div className="stock-toolbar">
+        <select
+          className="select"
+          aria-label="Спосіб отримання"
+          value={deliveryMethod ?? ''}
+          onChange={(e) => update({ delivery: e.target.value || undefined })}
+        >
+          <option value="">Будь-який спосіб отримання</option>
+          <option value="Courier">{deliveryMethodNames.Courier}</option>
+          <option value="Pickup">{deliveryMethodNames.Pickup}</option>
+        </select>
+        <select
+          className="select"
+          aria-label="Аптека"
+          value={pharmacyId ?? ''}
+          onChange={(e) => update({ pharmacy: e.target.value || undefined })}
+        >
+          <option value="">Усі аптеки</option>
+          {(pharmacies.data ?? []).map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name}
+            </option>
+          ))}
+        </select>
+      </div>
 
       <StatusMessage
         loading={loading && !data}
@@ -151,10 +140,10 @@ export function StaffOrdersPage() {
               {data.items.map((o) => (
                 <tr key={o.id}>
                   <td className="table__nowrap">
-                    <Link to={`/staff/orders/${o.id}`}>{o.number}</Link>
+                    <Link to={`/admin/orders/${o.id}`}>{o.number}</Link>
                     {o.requiresPrescription && (
                       <span
-                        className="badge badge--rx staff__rx"
+                        className="badge badge--rx badge--inline"
                         title={
                           o.prescriptionStatus
                             ? `Рецепт: ${prescriptionStatusNames[o.prescriptionStatus]}`
@@ -169,7 +158,7 @@ export function StaffOrdersPage() {
                   <td>{o.customerName}</td>
                   <td>
                     {deliveryMethodNames[o.deliveryMethod]}
-                    {isAdmin && o.pharmacyName && <div className="muted">{o.pharmacyName}</div>}
+                    {o.pharmacyName && <div className="muted">{o.pharmacyName}</div>}
                   </td>
                   <td>
                     <span className={`order-status order-status--${o.status.toLowerCase()}`}>

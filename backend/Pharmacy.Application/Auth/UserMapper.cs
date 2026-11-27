@@ -10,7 +10,6 @@ public static class UserMapper
         user.FullName,
         user.Phone,
         user.Role,
-        user.PharmacyId,
         user.CustomerProfile?.DeliveryCity,
         user.CustomerProfile?.DeliveryAddress);
 }

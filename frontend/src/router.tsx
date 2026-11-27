@@ -6,8 +6,9 @@ import { AdminCategoriesPage } from './pages/admin/AdminCategoriesPage'
 import { AdminCustomersPage } from './pages/admin/AdminCustomersPage'
 import { AdminLayout } from './pages/admin/AdminLayout'
 import { AdminManufacturersPage } from './pages/admin/AdminManufacturersPage'
+import { AdminOrderPage } from './pages/admin/AdminOrderPage'
+import { AdminOrdersPage } from './pages/admin/AdminOrdersPage'
 import { AdminPharmaciesPage } from './pages/admin/AdminPharmaciesPage'
-import { AdminPharmacistsPage } from './pages/admin/AdminPharmacistsPage'
 import { AdminProductFormPage } from './pages/admin/AdminProductFormPage'
 import { AdminProductsPage } from './pages/admin/AdminProductsPage'
 import { AdminPromotionsPage } from './pages/admin/AdminPromotionsPage'
@@ -29,9 +30,6 @@ import { PharmaciesPage } from './pages/PharmaciesPage'
 import { ProductPage } from './pages/ProductPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { RouteErrorPage } from './pages/RouteErrorPage'
-import { StaffOrderPage } from './pages/staff/StaffOrderPage'
-import { StaffOrdersPage } from './pages/staff/StaffOrdersPage'
-import { StockPage } from './pages/staff/StockPage'
 
 export const router = createBrowserRouter([
   {
@@ -118,32 +116,6 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: 'staff/orders',
-        handle: { title: 'Замовлення' },
-        element: (
-          <RequireAuth roles={['Pharmacist', 'Admin']}>
-            <StaffOrdersPage />
-          </RequireAuth>
-        ),
-      },
-      {
-        path: 'staff/orders/:id',
-        element: (
-          <RequireAuth roles={['Pharmacist', 'Admin']}>
-            <StaffOrderPage />
-          </RequireAuth>
-        ),
-      },
-      {
-        path: 'staff/stock',
-        handle: { title: 'Залишки аптеки' },
-        element: (
-          <RequireAuth roles={['Pharmacist']}>
-            <StockPage />
-          </RequireAuth>
-        ),
-      },
-      {
         path: 'notifications',
         handle: { title: 'Сповіщення' },
         element: (
@@ -160,14 +132,15 @@ export const router = createBrowserRouter([
           </RequireAuth>
         ),
         children: [
-          { index: true, element: <Navigate to="/staff/orders" replace /> },
+          { index: true, element: <Navigate to="/admin/orders" replace /> },
+          { path: 'orders', handle: { title: 'Замовлення' }, element: <AdminOrdersPage /> },
+          { path: 'orders/:id', element: <AdminOrderPage /> },
           { path: 'products', handle: { title: 'Товари' }, element: <AdminProductsPage /> },
           { path: 'products/new', handle: { title: 'Новий товар' }, element: <AdminProductFormPage /> },
           { path: 'products/:id', handle: { title: 'Редагування товару' }, element: <AdminProductFormPage /> },
           { path: 'categories', handle: { title: 'Категорії' }, element: <AdminCategoriesPage /> },
           { path: 'manufacturers', handle: { title: 'Виробники' }, element: <AdminManufacturersPage /> },
           { path: 'pharmacies', handle: { title: 'Аптеки' }, element: <AdminPharmaciesPage /> },
-          { path: 'pharmacists', handle: { title: 'Фармацевти' }, element: <AdminPharmacistsPage /> },
           { path: 'stock', handle: { title: 'Залишки' }, element: <AdminStockPage /> },
           { path: 'promotions', handle: { title: 'Акції' }, element: <AdminPromotionsPage /> },
           { path: 'customers', handle: { title: 'Клієнти' }, element: <AdminCustomersPage /> },

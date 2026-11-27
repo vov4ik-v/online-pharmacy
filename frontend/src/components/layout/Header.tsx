@@ -30,19 +30,9 @@ export function Header() {
           <NavLink to="/pharmacies" className={navClass}>
             Аптеки
           </NavLink>
-          {user && user.role !== 'Customer' && (
-            <NavLink to="/staff/orders" className={navClass}>
-              Замовлення
-            </NavLink>
-          )}
           {user?.role === 'Admin' && (
             <NavLink to="/admin" className={navClass}>
               Адмінка
-            </NavLink>
-          )}
-          {user?.role === 'Pharmacist' && (
-            <NavLink to="/staff/stock" className={navClass}>
-              Залишки
             </NavLink>
           )}
         </nav>

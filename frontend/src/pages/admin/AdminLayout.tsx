@@ -8,7 +8,7 @@ export function AdminLayout() {
     <div className="account-layout admin-layout">
       <nav className="card account-nav" aria-label="Розділи адмінки">
         <span className="admin-layout__title">Адмінка</span>
-        <NavLink to="/staff/orders" className={linkClass}>
+        <NavLink to="/admin/orders" className={linkClass}>
           Замовлення
         </NavLink>
         <NavLink to="/admin/products" className={linkClass}>
@@ -22,9 +22,6 @@ export function AdminLayout() {
         </NavLink>
         <NavLink to="/admin/pharmacies" className={linkClass}>
           Аптеки
-        </NavLink>
-        <NavLink to="/admin/pharmacists" className={linkClass}>
-          Фармацевти
         </NavLink>
         <NavLink to="/admin/stock" className={linkClass}>
           Залишки

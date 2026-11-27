@@ -13,8 +13,8 @@ namespace Pharmacy.Application.Orders;
 public interface IOrderLifecycleService
 {
     Task<OrderDto> CancelByCustomerAsync(int userId, int orderId, string reason, CancellationToken ct = default);
-    Task<OrderDto> ApplyStaffActionAsync(StaffActor actor, int orderId, OrderAction action, string? comment, CancellationToken ct = default);
-    Task<OrderDto> ReviewPrescriptionAsync(StaffActor actor, int orderId, bool approve, string? comment, CancellationToken ct = default);
+    Task<OrderDto> ApplyActionAsync(int adminUserId, int orderId, OrderAction action, string? comment, CancellationToken ct = default);
+    Task<OrderDto> ReviewPrescriptionAsync(int orderId, bool approve, string? comment, CancellationToken ct = default);
 }
 
 public class OrderLifecycleService(
@@ -33,26 +33,24 @@ public class OrderLifecycleService(
         return await TransitionAsync(order, () => order.Cancel(userId, reason, byCustomer: true), ct);
     }
 
-    public async Task<OrderDto> ApplyStaffActionAsync(
-        StaffActor actor, int orderId, OrderAction action, string? comment, CancellationToken ct = default)
+    public async Task<OrderDto> ApplyActionAsync(
+        int adminUserId, int orderId, OrderAction action, string? comment, CancellationToken ct = default)
     {
         var order = await orders.GetByIdAsync(orderId, ct)
             ?? throw new NotFoundException("Замовлення не знайдено.");
-        OrderAccessPolicy.EnsureCanManage(actor, order);
 
         if (action == OrderAction.Confirm && order.RequiresPrescription &&
             order.Prescription?.Status != PrescriptionStatus.Approved)
             throw new BusinessRuleException("Спершу перевірте й підтвердьте рецепт до цього замовлення.");
 
-        return await TransitionAsync(order, () => order.Apply(action, actor.UserId, comment), ct);
+        return await TransitionAsync(order, () => order.Apply(action, adminUserId, comment), ct);
     }
 
     public async Task<OrderDto> ReviewPrescriptionAsync(
-        StaffActor actor, int orderId, bool approve, string? comment, CancellationToken ct = default)
+        int orderId, bool approve, string? comment, CancellationToken ct = default)
     {
         var order = await orders.GetByIdAsync(orderId, ct)
             ?? throw new NotFoundException("Замовлення не знайдено.");
-        OrderAccessPolicy.EnsureCanManage(actor, order);
 
         var prescription = order.Prescription ?? throw new BusinessRuleException("До замовлення не додано рецепт.");
         if (order.State.IsFinal) throw new BusinessRuleException("Замовлення вже закрите.");

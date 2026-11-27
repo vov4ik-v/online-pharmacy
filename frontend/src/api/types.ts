@@ -1,6 +1,6 @@
 export type ProductType = 'Medicine' | 'Vitamin' | 'MedicalDevice'
 export type ProductSort = 'Name' | 'PriceAsc' | 'PriceDesc'
-export type UserRole = 'Customer' | 'Pharmacist' | 'Admin'
+export type UserRole = 'Customer' | 'Admin'
 
 export interface PagedResult<T> {
   items: T[]
@@ -86,7 +86,6 @@ export interface User {
   fullName: string
   phone: string | null
   role: UserRole
-  pharmacyId: number | null
   deliveryCity: string | null
   deliveryAddress: string | null
 }
@@ -321,7 +320,7 @@ export interface OrderListItem {
   total: number
 }
 
-export interface StaffOrderListItem {
+export interface AdminOrderListItem {
   id: number
   number: string
   status: OrderStatus
@@ -453,21 +452,11 @@ export interface AdminPharmacy {
   openingHours: string
   latitude: number
   longitude: number
-  pharmacists: number
   positions: number
   activeOrders: number
 }
 
-export type SavePharmacyPayload = Omit<AdminPharmacy, 'id' | 'pharmacists' | 'positions' | 'activeOrders'>
-
-export interface Pharmacist {
-  id: number
-  email: string
-  fullName: string
-  phone: string | null
-  pharmacyId: number
-  pharmacyName: string
-}
+export type SavePharmacyPayload = Omit<AdminPharmacy, 'id' | 'positions' | 'activeOrders'>
 
 export interface AdminPromotion {
   id: number

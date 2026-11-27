@@ -1,7 +1,11 @@
 import { api, toQueryString } from './client'
-import type { StockSearch } from './staff'
 import type {
   AdminCustomer,
+  AdminOrderListItem,
+  DeliveryMethod,
+  Order,
+  OrderAction,
+  OrderStatus,
   AdminPromotion,
   CustomerCategory,
   SavePromotionPayload,
@@ -9,13 +13,37 @@ import type {
   AdminPharmacy,
   AdminProduct,
   PagedResult,
-  Pharmacist,
   PharmacyStockItem,
   SavePharmacyPayload,
   SaveProductPayload,
 } from './types'
 
+export interface AdminOrderSearch {
+  status?: OrderStatus
+  deliveryMethod?: DeliveryMethod
+  search?: string
+  pharmacyId?: number
+  prescriptionPending?: boolean
+  page?: number
+  pageSize?: number
+}
+
+export interface StockSearch {
+  search?: string
+  lowOnly?: boolean
+  page?: number
+  pageSize?: number
+}
+
 export const adminApi = {
+  orders: (params: AdminOrderSearch, signal?: AbortSignal) =>
+    api.get<PagedResult<AdminOrderListItem>>(`/admin/orders${toQueryString({ ...params })}`, signal),
+  order: (id: number, signal?: AbortSignal) => api.get<Order>(`/admin/orders/${id}`, signal),
+  applyAction: (id: number, action: OrderAction, comment?: string) =>
+    api.post<Order>(`/admin/orders/${id}/actions`, { action, comment }),
+  reviewPrescription: (id: number, approve: boolean, comment?: string) =>
+    api.post<Order>(`/admin/orders/${id}/prescription`, { approve, comment }),
+
   product: (id: number, signal?: AbortSignal) => api.get<AdminProduct>(`/admin/products/${id}`, signal),
   createProduct: (payload: SaveProductPayload) => api.post<AdminProduct>('/admin/products', payload),
   updateProduct: (id: number, payload: SaveProductPayload) => api.put<AdminProduct>(`/admin/products/${id}`, payload),
@@ -37,18 +65,6 @@ export const adminApi = {
   createPharmacy: (payload: SavePharmacyPayload) => api.post<number>('/admin/pharmacies', payload),
   updatePharmacy: (id: number, payload: SavePharmacyPayload) => api.put<void>(`/admin/pharmacies/${id}`, payload),
   deletePharmacy: (id: number) => api.delete<void>(`/admin/pharmacies/${id}`),
-
-  pharmacists: (signal?: AbortSignal) => api.get<Pharmacist[]>('/admin/pharmacists', signal),
-  createPharmacist: (payload: {
-    email: string
-    password: string
-    fullName: string
-    phone?: string
-    pharmacyId: number
-  }) => api.post<number>('/admin/pharmacists', payload),
-  updatePharmacist: (id: number, payload: { fullName: string; phone?: string; pharmacyId: number }) =>
-    api.put<void>(`/admin/pharmacists/${id}`, payload),
-  deletePharmacist: (id: number) => api.delete<void>(`/admin/pharmacists/${id}`),
 
   stocks: (pharmacyId: number, params: StockSearch, signal?: AbortSignal) =>
     api.get<PagedResult<PharmacyStockItem>>(

@@ -1052,10 +1052,6 @@ namespace Pharmacy.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(500)")
                         .HasColumnName("password_hash");
 
-                    b.Property<int?>("PharmacyId")
-                        .HasColumnType("integer")
-                        .HasColumnName("pharmacy_id");
-
                     b.Property<string>("Phone")
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)")
@@ -1074,13 +1070,7 @@ namespace Pharmacy.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_users_email");
 
-                    b.HasIndex("PharmacyId")
-                        .HasDatabaseName("ix_users_pharmacy_id");
-
-                    b.ToTable("users", null, t =>
-                        {
-                            t.HasCheckConstraint("ck_users_pharmacist_has_pharmacy", "role <> 'Pharmacist' OR pharmacy_id IS NOT NULL");
-                        });
+                    b.ToTable("users", (string)null);
                 });
 
             modelBuilder.Entity("Pharmacy.Domain.Catalog.MedicalDevice", b =>
@@ -1463,17 +1453,6 @@ namespace Pharmacy.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_customer_profiles_users_user_id");
 
                     b.Navigation("User");
-                });
-
-            modelBuilder.Entity("Pharmacy.Domain.Users.User", b =>
-                {
-                    b.HasOne("Pharmacy.Domain.Pharmacies.PharmacyStore", "Pharmacy")
-                        .WithMany()
-                        .HasForeignKey("PharmacyId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("fk_users_pharmacies_pharmacy_id");
-
-                    b.Navigation("Pharmacy");
                 });
 
             modelBuilder.Entity("Pharmacy.Domain.Carts.Cart", b =>

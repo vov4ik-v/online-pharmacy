@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { ApiError } from '../../api/client'
-import { staffApi } from '../../api/staff'
+import { adminApi } from '../../api/admin'
 import type { Order, OrderAction } from '../../api/types'
 import { useApi } from '../../api/useApi'
 import { StatusMessage } from '../../components/StatusMessage'
@@ -20,9 +20,9 @@ import { NotFoundPage } from '../NotFoundPage'
 const dateTime = new Intl.DateTimeFormat('uk-UA', { dateStyle: 'short', timeStyle: 'short' })
 const date = new Intl.DateTimeFormat('uk-UA', { dateStyle: 'medium' })
 
-export function StaffOrderPage() {
+export function AdminOrderPage() {
   const id = Number(useParams().id)
-  const loaded = useApi((signal) => staffApi.order(id, signal), `staff-order-${id}`)
+  const loaded = useApi((signal) => adminApi.order(id, signal), `admin-order-${id}`)
   const [updated, setUpdated] = useState<Order | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -52,14 +52,14 @@ export function StaffOrderPage() {
     }
   }
 
-  const apply = (action: OrderAction, comment?: string) => run(() => staffApi.applyAction(order.id, action, comment))
+  const apply = (action: OrderAction, comment?: string) => run(() => adminApi.applyAction(order.id, action, comment))
   const rx = order.prescription
   const needsReview = order.requiresPrescription && rx?.status !== 'Approved'
   const forwardActions = order.availableActions.filter((a) => a !== 'Cancel')
 
   return (
-    <article className="order-page staff-order">
-      <Link to="/staff/orders">← До списку замовлень</Link>
+    <article className="order-page admin-order">
+      <Link to="/admin/orders">← До списку замовлень</Link>
       <div className="page-head">
         <h1>Замовлення {order.number}</h1>
         <span className={`order-status order-status--${order.status.toLowerCase()}`}>
@@ -68,8 +68,8 @@ export function StaffOrderPage() {
       </div>
 
       {(forwardActions.length > 0 || order.availableActions.includes('Cancel')) && (
-        <section className="card staff-order__actions">
-          <div className="staff-order__buttons">
+        <section className="card admin-order__actions">
+          <div className="admin-order__buttons">
             {forwardActions.map((a) => (
               <button
                 key={a}
@@ -213,13 +213,13 @@ export function StaffOrderPage() {
                   </dd>
                 </dl>
                 {order.availableActions.length > 0 && (
-                  <div className="staff-order__buttons">
+                  <div className="admin-order__buttons">
                     {rx.status !== 'Approved' && (
                       <button
                         type="button"
                         className="button button--small"
                         disabled={busy}
-                        onClick={() => run(() => staffApi.reviewPrescription(order.id, true))}
+                        onClick={() => run(() => adminApi.reviewPrescription(order.id, true))}
                       >
                         Рецепт дійсний
                       </button>
@@ -248,7 +248,7 @@ export function StaffOrderPage() {
                       type="button"
                       className="button button--small button--danger"
                       disabled={busy || rejectReason.trim().length === 0}
-                      onClick={() => run(() => staffApi.reviewPrescription(order.id, false, rejectReason.trim()))}
+                      onClick={() => run(() => adminApi.reviewPrescription(order.id, false, rejectReason.trim()))}
                     >
                       Відхилити
                     </button>

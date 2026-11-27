@@ -55,7 +55,7 @@ public static class DependencyInjection
         services.AddScoped<ICheckoutFacade, CheckoutFacade>();
         services.AddScoped<IOrderQueryService, OrderQueryService>();
         services.AddScoped<IOrderLifecycleService, OrderLifecycleService>();
-        services.AddScoped<IStaffOrderService, StaffOrderService>();
+        services.AddScoped<IAdminOrderService, AdminOrderService>();
         services.AddScoped<IRepeatOrderService, RepeatOrderService>();
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<NotificationSenderFactory, InAppNotificationSenderFactory>();

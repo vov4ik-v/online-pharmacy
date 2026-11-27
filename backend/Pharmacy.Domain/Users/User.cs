@@ -1,6 +1,5 @@
 using Pharmacy.Domain.Common;
 using Pharmacy.Domain.Loyalty;
-using Pharmacy.Domain.Pharmacies;
 
 namespace Pharmacy.Domain.Users;
 
@@ -16,9 +15,6 @@ public class User : Entity
     public string? Phone { get; private set; }
     public UserRole Role { get; private set; }
     public DateTime CreatedAt { get; private set; }
-
-    public int? PharmacyId { get; private set; }
-    public PharmacyStore? Pharmacy { get; private set; }
 
     public CustomerProfile? CustomerProfile { get; private set; }
 
@@ -40,23 +36,8 @@ public class User : Entity
         return LoyaltyCard;
     }
 
-    public static User CreatePharmacist(string email, string passwordHash, string fullName, string? phone, int pharmacyId)
-    {
-        if (pharmacyId <= 0) throw new ArgumentOutOfRangeException(nameof(pharmacyId));
-        var user = Create(email, passwordHash, fullName, phone, UserRole.Pharmacist);
-        user.PharmacyId = pharmacyId;
-        return user;
-    }
-
     public static User CreateAdmin(string email, string passwordHash, string fullName) =>
         Create(email, passwordHash, fullName, null, UserRole.Admin);
-
-    public void AssignPharmacy(int pharmacyId)
-    {
-        if (Role != UserRole.Pharmacist) throw new DomainException("Аптеку можна призначити лише фармацевту.");
-        if (pharmacyId <= 0) throw new ArgumentOutOfRangeException(nameof(pharmacyId));
-        PharmacyId = pharmacyId;
-    }
 
     public static string NormalizeEmail(string email) => email.Trim().ToLowerInvariant();
 

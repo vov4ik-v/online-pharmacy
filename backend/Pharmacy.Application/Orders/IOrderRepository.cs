@@ -3,7 +3,7 @@ using Pharmacy.Domain.Orders;
 
 namespace Pharmacy.Application.Orders;
 
-public record StaffOrderFilter(
+public record OrderSearchFilter(
     OrderStatus? Status,
     DeliveryMethod? DeliveryMethod,
     int? PharmacyId,
@@ -18,5 +18,5 @@ public interface IOrderRepository
     Task<Order?> GetByIdAsync(int orderId, CancellationToken ct = default);
     Task<Order?> GetForCustomerAsync(int orderId, int userId, CancellationToken ct = default);
     Task<IReadOnlyList<Order>> GetByCustomerAsync(int userId, CancellationToken ct = default);
-    Task<PagedResult<Order>> SearchAsync(StaffOrderFilter filter, CancellationToken ct = default);
+    Task<PagedResult<Order>> SearchAsync(OrderSearchFilter filter, CancellationToken ct = default);
 }

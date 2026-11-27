@@ -45,7 +45,7 @@ public static class OrderMapper
         order.User?.FullName,
         order.User?.Email);
 
-    public static StaffOrderListItemDto ToStaffListItem(Order order, string? pharmacyName) => new(
+    public static AdminOrderListItemDto ToAdminListItem(Order order, string? pharmacyName) => new(
         order.Id,
         order.Number,
         order.Status,

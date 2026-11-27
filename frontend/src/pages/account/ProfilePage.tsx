@@ -3,7 +3,7 @@ import { useAuth } from '../../auth/useAuth'
 import { FormField } from '../../components/forms/FormField'
 import { fieldErrorsOf, generalErrorOf } from '../../components/forms/fieldErrors'
 
-const roleNames = { Customer: 'Клієнт', Pharmacist: 'Фармацевт', Admin: 'Адміністратор' } as const
+const roleNames = { Customer: 'Клієнт', Admin: 'Адміністратор' } as const
 
 export function ProfilePage() {
   const { user, updateProfile } = useAuth()

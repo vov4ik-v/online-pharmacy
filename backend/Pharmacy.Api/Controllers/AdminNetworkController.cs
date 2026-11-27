@@ -35,28 +35,6 @@ public class AdminNetworkController(IAdminNetworkService network, IPharmacyStock
         return NoContent();
     }
 
-    [HttpGet("pharmacists")]
-    public async Task<ActionResult<IReadOnlyList<PharmacistDto>>> Pharmacists(CancellationToken ct) =>
-        Ok(await network.GetPharmacistsAsync(ct));
-
-    [HttpPost("pharmacists")]
-    public async Task<ActionResult<int>> CreatePharmacist(CreatePharmacistRequest request, CancellationToken ct) =>
-        Ok(await network.CreatePharmacistAsync(request.ToCommand(), ct));
-
-    [HttpPut("pharmacists/{id:int}")]
-    public async Task<IActionResult> UpdatePharmacist(int id, UpdatePharmacistRequest request, CancellationToken ct)
-    {
-        await network.UpdatePharmacistAsync(id, request.ToCommand(), ct);
-        return NoContent();
-    }
-
-    [HttpDelete("pharmacists/{id:int}")]
-    public async Task<IActionResult> DeletePharmacist(int id, CancellationToken ct)
-    {
-        await network.DeletePharmacistAsync(id, ct);
-        return NoContent();
-    }
-
     [HttpGet("pharmacies/{id:int}/stocks")]
     public async Task<ActionResult<PagedResult<PharmacyStockItemDto>>> Stocks(
         int id, [FromQuery] PharmacyStockSearchRequest request, CancellationToken ct) =>

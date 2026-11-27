@@ -25,7 +25,7 @@ public class OrderRepository(PharmacyDbContext db) : IOrderRepository
             .OrderByDescending(o => o.CreatedAt)
             .ToListAsync(ct);
 
-    public async Task<PagedResult<Order>> SearchAsync(StaffOrderFilter filter, CancellationToken ct = default)
+    public async Task<PagedResult<Order>> SearchAsync(OrderSearchFilter filter, CancellationToken ct = default)
     {
         var query = db.Orders.AsNoTracking();
 

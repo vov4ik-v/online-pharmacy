@@ -14,7 +14,6 @@ public record UserDto(
     string FullName,
     string? Phone,
     UserRole Role,
-    int? PharmacyId,
     string? DeliveryCity,
     string? DeliveryAddress);
 

@@ -62,7 +62,7 @@ public record OrderDto(
 
 public record OrderListItemDto(int Id, string Number, OrderStatus Status, DateTime CreatedAt, DeliveryMethod DeliveryMethod, int ItemsCount, decimal Total);
 
-public record StaffOrderListItemDto(
+public record AdminOrderListItemDto(
     int Id,
     string Number,
     OrderStatus Status,

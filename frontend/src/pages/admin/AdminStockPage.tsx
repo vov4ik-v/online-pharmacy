@@ -4,7 +4,7 @@ import { adminApi } from '../../api/admin'
 import type { ProductListItem } from '../../api/types'
 import { useApi } from '../../api/useApi'
 import { ProductPicker } from '../../components/catalog/ProductPicker'
-import { StockManager } from '../../components/staff/StockManager'
+import { StockManager } from '../../components/admin/StockManager'
 import { StatusMessage } from '../../components/StatusMessage'
 
 export function AdminStockPage() {
@@ -16,7 +16,7 @@ export function AdminStockPage() {
   if (!pharmacies.data) return <StatusMessage loading={pharmacies.loading} error={pharmacies.error} />
 
   return (
-    <section className="staff">
+    <section className="admin-stock">
       <div className="page-head">
         <h1>Залишки</h1>
         <select

@@ -1,11 +1,9 @@
-using Pharmacy.Application.Auth;
 using Pharmacy.Application.Common;
 using Pharmacy.Application.Common.Exceptions;
 using Pharmacy.Application.Events;
 using Pharmacy.Application.Inventory;
 using Pharmacy.Domain.Common;
 using Pharmacy.Domain.Pharmacies;
-using Pharmacy.Domain.Users;
 
 namespace Pharmacy.Application.Admin.Network;
 
@@ -16,17 +14,11 @@ public interface IAdminNetworkService
     Task UpdatePharmacyAsync(int id, SavePharmacyCommand command, CancellationToken ct = default);
     Task DeletePharmacyAsync(int id, CancellationToken ct = default);
 
-    Task<IReadOnlyList<PharmacistDto>> GetPharmacistsAsync(CancellationToken ct = default);
-    Task<int> CreatePharmacistAsync(CreatePharmacistCommand command, CancellationToken ct = default);
-    Task UpdatePharmacistAsync(int id, UpdatePharmacistCommand command, CancellationToken ct = default);
-    Task DeletePharmacistAsync(int id, CancellationToken ct = default);
-
     Task<PharmacyStockItemDto> SetStockAsync(int pharmacyId, int productId, int quantity, CancellationToken ct = default);
 }
 
 public class AdminNetworkService(
     IAdminNetworkRepository repository,
-    IPasswordHasher passwordHasher,
     IDomainEventPublisher events,
     IUnitOfWork unitOfWork) : IAdminNetworkService
 {
@@ -53,39 +45,8 @@ public class AdminNetworkService(
     {
         var pharmacy = await repository.GetPharmacyAsync(id, ct) ?? throw new NotFoundException("Аптеку не знайдено.");
         if (await repository.PharmacyInUseAsync(id, ct))
-            throw new ConflictException("В аптеці є фармацевти або замовлення, тому її не можна видалити.");
+            throw new ConflictException("В аптеці є замовлення, тому її не можна видалити.");
         repository.RemovePharmacy(pharmacy);
-        await unitOfWork.SaveChangesAsync(ct);
-    }
-
-    public Task<IReadOnlyList<PharmacistDto>> GetPharmacistsAsync(CancellationToken ct = default) =>
-        repository.GetPharmacistsAsync(ct);
-
-    public async Task<int> CreatePharmacistAsync(CreatePharmacistCommand command, CancellationToken ct = default)
-    {
-        var email = User.NormalizeEmail(command.Email);
-        if (await repository.EmailExistsAsync(email, ct)) throw new ConflictException("Користувач з таким email вже існує.");
-        await EnsurePharmacyAsync(command.PharmacyId, ct);
-
-        var user = User.CreatePharmacist(email, passwordHasher.Hash(command.Password), command.FullName, command.Phone, command.PharmacyId);
-        await repository.AddUserAsync(user, ct);
-        await unitOfWork.SaveChangesAsync(ct);
-        return user.Id;
-    }
-
-    public async Task UpdatePharmacistAsync(int id, UpdatePharmacistCommand command, CancellationToken ct = default)
-    {
-        var user = await repository.GetPharmacistAsync(id, ct) ?? throw new NotFoundException("Фармацевта не знайдено.");
-        await EnsurePharmacyAsync(command.PharmacyId, ct);
-        user.UpdateContacts(command.FullName, command.Phone);
-        user.AssignPharmacy(command.PharmacyId);
-        await unitOfWork.SaveChangesAsync(ct);
-    }
-
-    public async Task DeletePharmacistAsync(int id, CancellationToken ct = default)
-    {
-        var user = await repository.GetPharmacistAsync(id, ct) ?? throw new NotFoundException("Фармацевта не знайдено.");
-        repository.RemoveUser(user);
         await unitOfWork.SaveChangesAsync(ct);
     }
 

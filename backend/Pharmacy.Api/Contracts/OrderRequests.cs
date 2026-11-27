@@ -25,7 +25,7 @@ public class OrderActionRequest : IValidatableObject
     }
 }
 
-public class StaffOrderSearchRequest
+public class AdminOrderSearchRequest
 {
     public OrderStatus? Status { get; init; }
     public DeliveryMethod? DeliveryMethod { get; init; }
@@ -44,7 +44,7 @@ public class StaffOrderSearchRequest
     [Range(1, 100)]
     public int PageSize { get; init; } = 20;
 
-    public StaffOrderFilter ToFilter() =>
+    public OrderSearchFilter ToFilter() =>
         new(Status, DeliveryMethod, PharmacyId, string.IsNullOrWhiteSpace(Search) ? null : Search.Trim(), Page, PageSize,
             PrescriptionPending);
 }
