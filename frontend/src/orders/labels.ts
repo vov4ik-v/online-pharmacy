@@ -25,15 +25,14 @@ export const deliveryMethodNames: Record<DeliveryMethod, string> = {
 }
 
 export const paymentMethodNames: Record<PaymentMethod, string> = {
-  CashOnDelivery: 'Під час отримання',
-  Card: 'Картка онлайн',
+  CashOnDelivery: 'Готівкою при отриманні',
+  CardOnDelivery: 'Карткою при отриманні',
 }
 
 export const paymentStatusNames: Record<PaymentStatus, string> = {
   Pending: 'очікує оплати',
   Paid: 'оплачено',
-  Failed: 'помилка оплати',
-  Refunded: 'кошти повернено',
+  Cancelled: 'скасовано',
 }
 
 export const orderActionNames: Record<OrderAction, string> = {

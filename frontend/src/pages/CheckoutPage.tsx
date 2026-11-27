@@ -11,6 +11,7 @@ import { useCart } from '../cart/useCart'
 import { StatusMessage } from '../components/StatusMessage'
 import { useUserLocation } from '../location/useUserLocation'
 import { clearCheckoutPrefill, readCheckoutPrefill } from '../orders/checkoutPrefill'
+import { paymentMethodNames } from '../orders/labels'
 import { formatBonus, formatDistance, formatPrice } from '../utils/format'
 
 const today = () => new Date().toISOString().slice(0, 10)
@@ -47,8 +48,6 @@ export function CheckoutPage() {
   const [rxIssuedOn, setRxIssuedOn] = useState(today())
   const [rxValidUntil, setRxValidUntil] = useState(addDays(today(), 30))
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('CashOnDelivery')
-  const [cardNumber, setCardNumber] = useState('')
-  const [cardHolder, setCardHolder] = useState('')
   const [comment, setComment] = useState('')
 
   const [preview, setPreview] = useState<CheckoutPreview | null>(null)
@@ -68,7 +67,6 @@ export function CheckoutPage() {
           ? { method, city: 'Львів', address, recipientName, recipientPhone }
           : { method, pharmacyId: selectedPharmacyId ?? undefined, recipientName, recipientPhone },
       paymentMethod,
-      card: paymentMethod === 'Card' ? { number: cardNumber, holder: cardHolder } : undefined,
       bonusesToRedeem: bonuses,
       prescriptionId: needsPrescription && selectedRx !== 'new' ? selectedRx : undefined,
       newPrescription:
@@ -84,8 +82,6 @@ export function CheckoutPage() {
       recipientPhone,
       selectedPharmacyId,
       paymentMethod,
-      cardNumber,
-      cardHolder,
       bonuses,
       needsPrescription,
       selectedRx,
@@ -97,7 +93,7 @@ export function CheckoutPage() {
     ],
   )
 
-  const previewKey = JSON.stringify({ ...payload, card: undefined, comment: undefined, cart: cart?.totalQuantity })
+  const previewKey = JSON.stringify({ ...payload, comment: undefined, cart: cart?.totalQuantity })
 
   useEffect(() => {
     let cancelled = false
@@ -132,8 +128,7 @@ export function CheckoutPage() {
   }
 
   const issues = submitIssues.length > 0 ? submitIssues : (preview?.issues ?? [])
-  const cardMissing = paymentMethod === 'Card' && (!cardNumber.trim() || !cardHolder.trim())
-  const canSubmit = preview !== null && issues.length === 0 && !cardMissing && !submitting
+  const canSubmit = preview !== null && issues.length === 0 && !submitting
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault()
@@ -359,7 +354,7 @@ export function CheckoutPage() {
             )}
 
             <div className="choice-list">
-              {(['CashOnDelivery', 'Card'] as PaymentMethod[]).map((m) => (
+              {(['CashOnDelivery', 'CardOnDelivery'] as PaymentMethod[]).map((m) => (
                 <label key={m} className={paymentMethod === m ? 'choice choice--active' : 'choice'}>
                   <input
                     type="radio"
@@ -367,42 +362,11 @@ export function CheckoutPage() {
                     checked={paymentMethod === m}
                     onChange={() => setPaymentMethod(m)}
                   />
-                  <span className="choice__title">{m === 'Card' ? 'Карткою онлайн' : 'Під час отримання'}</span>
-                  <span className="choice__meta">{m === 'Card' ? 'Visa / Mastercard' : 'Готівкою або карткою'}</span>
+                  <span className="choice__title">{paymentMethodNames[m]}</span>
+                  <span className="choice__meta">{m === 'CardOnDelivery' ? "Термінал у кур'єра або в аптеці" : "Кур'єру або в аптеці"}</span>
                 </label>
               ))}
             </div>
-
-            {paymentMethod === 'Card' && (
-              <div className="form-grid">
-                <label className="field">
-                  <span className="field__label">Номер картки</span>
-                  <input
-                    className="input"
-                    inputMode="numeric"
-                    autoComplete="cc-number"
-                    value={cardNumber}
-                    onChange={(e) => setCardNumber(e.target.value)}
-                    placeholder="4242 4242 4242 4242"
-                    maxLength={23}
-                  />
-                </label>
-                <label className="field">
-                  <span className="field__label">Власник картки</span>
-                  <input
-                    className="input"
-                    autoComplete="cc-name"
-                    value={cardHolder}
-                    onChange={(e) => setCardHolder(e.target.value)}
-                    placeholder="IVAN PETRENKO"
-                    maxLength={100}
-                  />
-                </label>
-                <p className="form__hint field--wide">
-                  Тестовий платіжний шлюз: 4242 4242 4242 4242 проходить, 4000 0000 0000 0002 відхиляється.
-                </p>
-              </div>
-            )}
 
             <label className="field">
               <span className="field__label">Коментар до замовлення</span>
@@ -477,7 +441,6 @@ export function CheckoutPage() {
           <button type="submit" className="button cart__checkout" disabled={!canSubmit}>
             {submitting ? 'Оформлюємо…' : `Підтвердити замовлення${preview ? ` на ${formatPrice(preview.total)}` : ''}`}
           </button>
-          {cardMissing && <p className="form__hint">Введіть дані картки.</p>}
         </aside>
       </div>
     </form>

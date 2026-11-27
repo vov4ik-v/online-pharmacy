@@ -741,11 +741,6 @@ namespace Pharmacy.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
-                    b.Property<string>("FailureReason")
-                        .HasMaxLength(300)
-                        .HasColumnType("character varying(300)")
-                        .HasColumnName("failure_reason");
-
                     b.Property<string>("Method")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -765,11 +760,6 @@ namespace Pharmacy.Infrastructure.Persistence.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")
                         .HasColumnName("status");
-
-                    b.Property<string>("TransactionId")
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
-                        .HasColumnName("transaction_id");
 
                     b.HasKey("Id")
                         .HasName("pk_payments");

@@ -115,8 +115,6 @@ public class PaymentConfiguration : IEntityTypeConfiguration<Payment>
         builder.Property(p => p.Method).HasConversion<string>().HasMaxLength(20);
         builder.Property(p => p.Status).HasConversion<string>().HasMaxLength(20);
         builder.Property(p => p.Amount).HasPrecision(10, 2);
-        builder.Property(p => p.TransactionId).HasMaxLength(100);
-        builder.Property(p => p.FailureReason).HasMaxLength(300);
     }
 }
 

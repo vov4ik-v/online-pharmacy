@@ -3,7 +3,6 @@ using Pharmacy.Application.Common.Exceptions;
 using Pharmacy.Application.Events;
 using Pharmacy.Application.Inventory;
 using Pharmacy.Application.Loyalty;
-using Pharmacy.Application.Payments;
 using Pharmacy.Application.Pharmacies;
 using Pharmacy.Domain.Orders;
 using Pharmacy.Domain.Prescriptions;
@@ -21,7 +20,6 @@ public class OrderLifecycleService(
     IOrderRepository orders,
     IInventoryService inventory,
     ILoyaltyRepository loyaltyCards,
-    IPaymentGateway paymentGateway,
     IPharmacyRepository pharmacies,
     IUnitOfWork unitOfWork,
     IDomainEventPublisher events) : IOrderLifecycleService
@@ -75,8 +73,8 @@ public class OrderLifecycleService(
             await CompensateAsync(order, ct);
 
         if (order.Status is OrderStatus.Completed or OrderStatus.Delivered &&
-            order.Payment is { Method: PaymentMethod.CashOnDelivery, Status: PaymentStatus.Pending } cash)
-            cash.MarkPaid($"CASH-{order.Number}");
+            order.Payment is { Status: PaymentStatus.Pending } payment)
+            payment.MarkPaid();
 
         await unitOfWork.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
@@ -97,12 +95,7 @@ public class OrderLifecycleService(
             card?.Accrue(order.BonusesRedeemed, $"Повернення бонусів за скасоване замовлення {order.Number}", order.Id);
         }
 
-        if (order.Payment is { Status: PaymentStatus.Paid, TransactionId: { } transactionId } payment)
-        {
-            var refund = await paymentGateway.RefundAsync(transactionId, payment.Amount, ct);
-            if (!refund.Succeeded)
-                throw new BusinessRuleException($"Не вдалося повернути кошти: {refund.Error}");
-            payment.MarkRefunded();
-        }
+        if (order.Payment is { Status: PaymentStatus.Pending } payment)
+            payment.Cancel();
     }
 }

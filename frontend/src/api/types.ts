@@ -179,8 +179,8 @@ export interface LoyaltyCard {
 }
 
 export type DeliveryMethod = 'Courier' | 'Pickup'
-export type PaymentMethod = 'CashOnDelivery' | 'Card'
-export type PaymentStatus = 'Pending' | 'Paid' | 'Failed' | 'Refunded'
+export type PaymentMethod = 'CashOnDelivery' | 'CardOnDelivery'
+export type PaymentStatus = 'Pending' | 'Paid' | 'Cancelled'
 export type OrderStatus =
   | 'New'
   | 'Confirmed'
@@ -202,7 +202,6 @@ export interface CheckoutPayload {
     recipientPhone: string
   }
   paymentMethod: PaymentMethod
-  card?: { number: string; holder: string }
   bonusesToRedeem: number
   prescriptionId?: number
   newPrescription?: { number: string; doctorName: string; issuedOn: string; validUntil: string }

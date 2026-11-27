@@ -13,7 +13,6 @@ using Pharmacy.Application.Loyalty;
 using Pharmacy.Application.Notifications;
 using Pharmacy.Application.Notifications.Senders;
 using Pharmacy.Application.Orders;
-using Pharmacy.Application.Payments;
 using Pharmacy.Application.Pharmacies;
 using Pharmacy.Application.Prescriptions;
 using Pharmacy.Application.Pricing;
@@ -24,8 +23,6 @@ using Pharmacy.Infrastructure.Background;
 using Pharmacy.Infrastructure.Caching;
 using Pharmacy.Infrastructure.Geo;
 using Pharmacy.Infrastructure.Notifications;
-using Pharmacy.Infrastructure.Payments;
-using Pharmacy.Infrastructure.Payments.FakeBank;
 using Pharmacy.Infrastructure.Persistence;
 using Pharmacy.Infrastructure.Persistence.Queries;
 using Pharmacy.Infrastructure.Persistence.Repositories;
@@ -71,9 +68,6 @@ public static class DependencyInjection
         services.AddScoped<IAdminCustomerQuery, AdminCustomerQuery>();
         services.AddSingleton<ICatalogCacheInvalidator, CatalogCacheInvalidator>();
         services.AddHostedService<ReminderWorker>();
-
-        services.AddSingleton<FakeBankClient>();
-        services.AddScoped<IPaymentGateway, FakeBankPaymentGatewayAdapter>();
 
         return services;
     }

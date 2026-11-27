@@ -7,7 +7,6 @@ using Pharmacy.Application.Loyalty;
 using Pharmacy.Application.Loyalty.Factories;
 using Pharmacy.Application.Orders.Delivery;
 using Pharmacy.Application.Orders.Validation;
-using Pharmacy.Application.Payments;
 using Pharmacy.Application.Pharmacies;
 using Pharmacy.Application.Prescriptions;
 using Pharmacy.Application.Pricing;
@@ -30,7 +29,6 @@ public class CheckoutFacade(
     IDeliveryStrategyResolver deliveryStrategies,
     ICheckoutValidator validator,
     IOrderBuilderFactory orderBuilders,
-    IPaymentGateway paymentGateway,
     IInventoryService inventory,
     IUnitOfWork unitOfWork,
     IDomainEventPublisher events,
@@ -79,9 +77,6 @@ public class CheckoutFacade(
 
     public async Task<OrderDto> PlaceOrderAsync(int userId, CheckoutCommand command, CancellationToken ct = default)
     {
-        if (command.PaymentMethod == PaymentMethod.Card && command.Card is null)
-            throw new BusinessRuleException("Вкажіть дані картки для оплати.");
-
         await using var transaction = await unitOfWork.BeginTransactionAsync(ct);
 
         var session = await PrepareAsync(userId, command, createPrescription: true, ct);
@@ -107,9 +102,6 @@ public class CheckoutFacade(
         session.Cart!.Clear();
         await unitOfWork.SaveChangesAsync(ct);
 
-        if (command.PaymentMethod == PaymentMethod.Card)
-            await ChargeAsync(order, command.Card!, transaction, ct);
-
         await transaction.CommitAsync(ct);
 
         await events.PublishAsync(new OrderStatusChangedEvent(
@@ -117,27 +109,6 @@ public class CheckoutFacade(
 
         var pharmacy = order.Delivery.PharmacyId is { } pharmacyId ? await pharmacies.GetByIdAsync(pharmacyId, ct) : null;
         return OrderMapper.ToDto(order, pharmacy);
-    }
-
-    private async Task ChargeAsync(Order order, CardData card, ITransaction transaction, CancellationToken ct)
-    {
-        var result = await paymentGateway.ChargeAsync(new PaymentCharge(order.Number, order.Total, card.Number, card.Holder), ct);
-        if (!result.Succeeded)
-        {
-            await transaction.RollbackAsync(ct);
-            throw new BusinessRuleException(result.Error ?? "Оплата не пройшла.");
-        }
-
-        order.Payment!.MarkPaid(result.TransactionId!);
-        try
-        {
-            await unitOfWork.SaveChangesAsync(ct);
-        }
-        catch
-        {
-            await paymentGateway.RefundAsync(result.TransactionId!, order.Total, CancellationToken.None);
-            throw;
-        }
     }
 
     private async Task<CheckoutSession> PrepareAsync(int userId, CheckoutCommand command, bool createPrescription, CancellationToken ct)

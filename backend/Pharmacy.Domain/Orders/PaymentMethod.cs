@@ -3,13 +3,12 @@ namespace Pharmacy.Domain.Orders;
 public enum PaymentMethod
 {
     CashOnDelivery,
-    Card
+    CardOnDelivery
 }
 
 public enum PaymentStatus
 {
     Pending,
     Paid,
-    Failed,
-    Refunded
+    Cancelled
 }

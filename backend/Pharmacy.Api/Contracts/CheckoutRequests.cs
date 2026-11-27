@@ -46,23 +46,12 @@ public class NewPrescriptionBody
     public NewPrescriptionData ToData() => new(Number, DoctorName, IssuedOn!.Value, ValidUntil!.Value);
 }
 
-public class CardBody
-{
-    [Required, StringLength(23, MinimumLength = 12)]
-    public string Number { get; init; } = string.Empty;
-
-    [Required, StringLength(100)]
-    public string Holder { get; init; } = string.Empty;
-}
-
 public class CheckoutRequest : IValidatableObject
 {
     [Required]
     public DeliveryRequestBody? Delivery { get; init; }
 
     public PaymentMethod PaymentMethod { get; init; } = PaymentMethod.CashOnDelivery;
-
-    public CardBody? Card { get; init; }
 
     [Range(0, 100000)]
     public decimal BonusesToRedeem { get; init; }
@@ -84,7 +73,6 @@ public class CheckoutRequest : IValidatableObject
     public CheckoutCommand ToCommand() => new(
         Delivery!.ToRequest(),
         PaymentMethod,
-        Card is null ? null : new CardData(Card.Number, Card.Holder),
         BonusesToRedeem,
         PrescriptionId,
         NewPrescription?.ToData(),
