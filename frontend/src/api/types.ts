@@ -414,20 +414,6 @@ export interface MedicationReminder {
   isActive: boolean
 }
 
-export interface AdminDashboard {
-  products: number
-  pharmacies: number
-  customers: number
-  pharmacists: number
-  ordersToday: number
-  revenueToday: number
-  revenueMonth: number
-  pendingPrescriptions: number
-  lowStockPositions: number
-  activePromotions: number
-  ordersByStatus: { status: OrderStatus; count: number }[]
-}
-
 export interface AdminProduct {
   id: number
   type: ProductType

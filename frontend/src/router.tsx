@@ -1,10 +1,9 @@
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, Navigate } from 'react-router'
 import { RequireAuth } from './auth/RequireAuth'
 import { Layout } from './components/layout/Layout'
 import { AccountLayout } from './pages/account/AccountLayout'
 import { AdminCategoriesPage } from './pages/admin/AdminCategoriesPage'
 import { AdminCustomersPage } from './pages/admin/AdminCustomersPage'
-import { AdminDashboardPage } from './pages/admin/AdminDashboardPage'
 import { AdminLayout } from './pages/admin/AdminLayout'
 import { AdminManufacturersPage } from './pages/admin/AdminManufacturersPage'
 import { AdminPharmaciesPage } from './pages/admin/AdminPharmaciesPage'
@@ -161,7 +160,7 @@ export const router = createBrowserRouter([
           </RequireAuth>
         ),
         children: [
-          { index: true, handle: { title: 'Адмінка' }, element: <AdminDashboardPage /> },
+          { index: true, element: <Navigate to="/staff/orders" replace /> },
           { path: 'products', handle: { title: 'Товари' }, element: <AdminProductsPage /> },
           { path: 'products/new', handle: { title: 'Новий товар' }, element: <AdminProductFormPage /> },
           { path: 'products/:id', handle: { title: 'Редагування товару' }, element: <AdminProductFormPage /> },

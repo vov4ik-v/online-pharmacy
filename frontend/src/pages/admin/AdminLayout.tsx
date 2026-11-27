@@ -8,9 +8,6 @@ export function AdminLayout() {
     <div className="account-layout admin-layout">
       <nav className="card account-nav" aria-label="Розділи адмінки">
         <span className="admin-layout__title">Адмінка</span>
-        <NavLink to="/admin" end className={linkClass}>
-          Огляд
-        </NavLink>
         <NavLink to="/staff/orders" className={linkClass}>
           Замовлення
         </NavLink>

@@ -6,7 +6,6 @@ import type {
   CustomerCategory,
   SavePromotionPayload,
   AdminCategory,
-  AdminDashboard,
   AdminPharmacy,
   AdminProduct,
   PagedResult,
@@ -17,8 +16,6 @@ import type {
 } from './types'
 
 export const adminApi = {
-  dashboard: (signal?: AbortSignal) => api.get<AdminDashboard>('/admin/dashboard', signal),
-
   product: (id: number, signal?: AbortSignal) => api.get<AdminProduct>(`/admin/products/${id}`, signal),
   createProduct: (payload: SaveProductPayload) => api.post<AdminProduct>('/admin/products', payload),
   updateProduct: (id: number, payload: SaveProductPayload) => api.put<AdminProduct>(`/admin/products/${id}`, payload),
