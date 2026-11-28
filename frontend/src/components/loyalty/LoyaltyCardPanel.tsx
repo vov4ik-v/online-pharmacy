@@ -68,10 +68,7 @@ export function LoyaltyCardPanel() {
                   <tr key={t.id}>
                     <td>{dateFormat.format(new Date(t.createdAt))}</td>
                     <td>{t.description}</td>
-                    <td className={`table__num ${t.amount > 0 ? 'amount--plus' : 'amount--minus'}`}>
-                      {t.amount > 0 ? '+' : '−'}
-                      {formatBonus(Math.abs(t.amount))}
-                    </td>
+                    <td className="table__num amount--plus">+{formatBonus(t.amount)}</td>
                     <td className="table__num">{formatBonus(t.balanceAfter)}</td>
                   </tr>
                 ))}
