@@ -27,7 +27,7 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
-        services.AddScoped<CatalogService>();
+        services.AddScoped<ICatalogService, CatalogService>();
         services.AddScoped<IPharmacyService, PharmacyService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IUserQueryService, UserQueryService>();

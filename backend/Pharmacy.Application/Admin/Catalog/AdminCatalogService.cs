@@ -23,7 +23,6 @@ public interface IAdminCatalogService
 
 public class AdminCatalogService(
     IAdminCatalogRepository repository,
-    ICatalogCacheInvalidator cache,
     IUnitOfWork unitOfWork) : IAdminCatalogService
 {
     public async Task<AdminProductDto> GetProductAsync(int id, CancellationToken ct = default) =>
@@ -35,7 +34,7 @@ public class AdminCatalogService(
         var product = ProductFactory.Create(command.Type);
         ProductFactory.Apply(product, command);
         await repository.AddProductAsync(product, ct);
-        await SaveAsync(ct);
+        await unitOfWork.SaveChangesAsync(ct);
         return ProductFactory.ToDto(product);
     }
 
@@ -46,7 +45,7 @@ public class AdminCatalogService(
             throw new BusinessRuleException("Тип товару змінити не можна. Створіть новий товар потрібного типу.");
         await EnsureReferencesAsync(command, ct);
         ProductFactory.Apply(product, command);
-        await SaveAsync(ct);
+        await unitOfWork.SaveChangesAsync(ct);
         return ProductFactory.ToDto(product);
     }
 
@@ -56,7 +55,7 @@ public class AdminCatalogService(
         if (await repository.ProductHasOrdersAsync(id, ct))
             throw new ConflictException("Товар є в замовленнях, тому його не можна видалити.");
         repository.RemoveProduct(product);
-        await SaveAsync(ct);
+        await unitOfWork.SaveChangesAsync(ct);
     }
 
     public Task<IReadOnlyList<AdminCategoryDto>> GetCategoriesAsync(CancellationToken ct = default) =>
@@ -71,7 +70,7 @@ public class AdminCatalogService(
 
         var category = new Category { Name = command.Name.Trim(), Slug = slug, ParentId = command.ParentId };
         await repository.AddCategoryAsync(category, ct);
-        await SaveAsync(ct);
+        await unitOfWork.SaveChangesAsync(ct);
         return await FindCategoryDtoAsync(category.Id, ct);
     }
 
@@ -92,7 +91,7 @@ public class AdminCatalogService(
         category.Name = command.Name.Trim();
         category.Slug = slug;
         category.ParentId = command.ParentId;
-        await SaveAsync(ct);
+        await unitOfWork.SaveChangesAsync(ct);
         return await FindCategoryDtoAsync(id, ct);
     }
 
@@ -102,7 +101,7 @@ public class AdminCatalogService(
         if (await repository.CategoryHasProductsOrChildrenAsync(id, ct))
             throw new ConflictException("Спершу перенесіть товари та підкатегорії з цієї категорії.");
         repository.RemoveCategory(category);
-        await SaveAsync(ct);
+        await unitOfWork.SaveChangesAsync(ct);
     }
 
     public async Task<int> CreateManufacturerAsync(SaveManufacturerCommand command, CancellationToken ct = default)
@@ -111,7 +110,7 @@ public class AdminCatalogService(
             throw new ConflictException("Виробник з такою назвою вже існує.");
         var manufacturer = new Manufacturer { Name = command.Name.Trim(), Country = command.Country.Trim() };
         await repository.AddManufacturerAsync(manufacturer, ct);
-        await SaveAsync(ct);
+        await unitOfWork.SaveChangesAsync(ct);
         return manufacturer.Id;
     }
 
@@ -122,7 +121,7 @@ public class AdminCatalogService(
             throw new ConflictException("Виробник з такою назвою вже існує.");
         manufacturer.Name = command.Name.Trim();
         manufacturer.Country = command.Country.Trim();
-        await SaveAsync(ct);
+        await unitOfWork.SaveChangesAsync(ct);
     }
 
     public async Task DeleteManufacturerAsync(int id, CancellationToken ct = default)
@@ -131,7 +130,7 @@ public class AdminCatalogService(
         if (await repository.ManufacturerHasProductsAsync(id, ct))
             throw new ConflictException("У виробника є товари, тому його не можна видалити.");
         repository.RemoveManufacturer(manufacturer);
-        await SaveAsync(ct);
+        await unitOfWork.SaveChangesAsync(ct);
     }
 
     private async Task<Product> GetProductOrThrowAsync(int id, CancellationToken ct) =>
@@ -147,12 +146,6 @@ public class AdminCatalogService(
 
     private async Task<AdminCategoryDto> FindCategoryDtoAsync(int id, CancellationToken ct) =>
         (await repository.GetCategoriesAsync(ct)).First(c => c.Id == id);
-
-    private async Task SaveAsync(CancellationToken ct)
-    {
-        await unitOfWork.SaveChangesAsync(ct);
-        cache.Invalidate();
-    }
 
     private static string NormalizeSlug(string slug) => slug.Trim().ToLowerInvariant();
 }

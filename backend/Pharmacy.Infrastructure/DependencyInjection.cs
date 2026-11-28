@@ -20,7 +20,6 @@ using Pharmacy.Application.Reminders;
 using Pharmacy.Application.Subscriptions;
 using Pharmacy.Infrastructure.Auth;
 using Pharmacy.Infrastructure.Background;
-using Pharmacy.Infrastructure.Caching;
 using Pharmacy.Infrastructure.Geo;
 using Pharmacy.Infrastructure.Notifications;
 using Pharmacy.Infrastructure.Persistence;
@@ -40,11 +39,8 @@ public static class DependencyInjection
             .UseNpgsql(connectionString)
             .UseSnakeCaseNamingConvention());
 
-        services.AddMemoryCache();
-
         services.AddScoped<ICatalogRepository, CatalogRepository>();
         services.AddScoped<IPharmacyRepository, PharmacyRepository>();
-        services.AddScoped<ICatalogService, CachedCatalogService>();
         services.AddSingleton<IGeoDistanceCalculator, GeolocationDistanceAdapter>();
 
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
@@ -66,7 +62,6 @@ public static class DependencyInjection
         services.AddScoped<IAdminCatalogRepository, AdminCatalogRepository>();
         services.AddScoped<IAdminNetworkRepository, AdminNetworkRepository>();
         services.AddScoped<IAdminCustomerQuery, AdminCustomerQuery>();
-        services.AddSingleton<ICatalogCacheInvalidator, CatalogCacheInvalidator>();
         services.AddHostedService<ReminderWorker>();
 
         return services;

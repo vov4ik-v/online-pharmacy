@@ -23,8 +23,3 @@ public interface IAdminCatalogRepository
     Task AddManufacturerAsync(Manufacturer manufacturer, CancellationToken ct = default);
     void RemoveManufacturer(Manufacturer manufacturer);
 }
-
-public interface ICatalogCacheInvalidator
-{
-    void Invalidate();
-}
