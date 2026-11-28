@@ -37,7 +37,6 @@ public static class DependencyInjection
 
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IOrderNumberGenerator, OrderNumberGenerator>();
-        services.AddSingleton<IOrderBuilderFactory, OrderBuilderFactory>();
 
         services.AddScoped<IDeliveryStrategy, CourierDeliveryStrategy>();
         services.AddScoped<IDeliveryStrategy, PickupDeliveryStrategy>();

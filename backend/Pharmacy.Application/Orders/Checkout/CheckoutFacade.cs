@@ -26,7 +26,7 @@ public class CheckoutFacade(
     IPricingService pricing,
     IDeliveryStrategyResolver deliveryStrategies,
     ICheckoutValidator validator,
-    IOrderBuilderFactory orderBuilders,
+    IOrderNumberGenerator orderNumbers,
     IInventoryService inventory,
     IUnitOfWork unitOfWork,
     IDomainEventPublisher events,
@@ -76,15 +76,14 @@ public class CheckoutFacade(
         var session = await PrepareAsync(userId, command, createPrescription: true, ct);
         if (session.Issues.Count > 0) throw new CheckoutValidationException(session.Issues);
 
-        var order = orderBuilders.Create()
-            .ForCustomer(userId, session.Category)
-            .FromCart(session.Cart!, session.Pricing)
-            .WithDelivery(session.DeliveryInfo!)
-            .WithPrescription(session.Prescription?.Id)
-            .WithComment(command.Comment)
-            .WithCharges(session.DeliveryFee, session.BonusesToAccrue)
-            .PayWith(command.PaymentMethod)
-            .Build();
+        var items = session.Cart!.Items
+            .Select(i => new OrderItem(i.Product!, i.Quantity, session.Pricing.For(i.ProductId)?.Discount ?? 0m))
+            .ToList();
+        var order = Order.Create(
+            orderNumbers.Next(), userId, session.Category, session.DeliveryInfo!, items,
+            session.Prescription?.Id, command.Comment);
+        order.ApplyCharges(session.DeliveryFee, session.BonusesToAccrue);
+        order.AttachPayment(command.PaymentMethod);
 
         await inventory.ReserveForPickupAsync(order, ct);
         await orders.AddAsync(order, ct);
