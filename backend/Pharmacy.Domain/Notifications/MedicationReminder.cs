@@ -44,8 +44,6 @@ public class MedicationReminder : Entity
         Note = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
     }
 
-    public bool IsDue(DateTime now) => IsActive && NextRemindAt <= now;
-
     public void MarkSent(DateTime now)
     {
         LastSentAt = now;

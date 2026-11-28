@@ -29,7 +29,6 @@ public class CheckoutContext(
     public DeliveryInfo? DeliveryInfo { get; set; }
 
     public IReadOnlyList<CheckoutIssue> Issues => _issues;
-    public bool IsValid => _issues.Count == 0;
 
     public void AddIssue(string code, string message, int? productId = null) =>
         _issues.Add(new CheckoutIssue(code, message, productId));
