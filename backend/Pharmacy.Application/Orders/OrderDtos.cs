@@ -45,7 +45,6 @@ public record OrderDto(
     decimal Subtotal,
     decimal Discount,
     decimal DeliveryFee,
-    decimal BonusesRedeemed,
     decimal BonusesToAccrue,
     decimal Total,
     OrderPaymentDto? Payment,

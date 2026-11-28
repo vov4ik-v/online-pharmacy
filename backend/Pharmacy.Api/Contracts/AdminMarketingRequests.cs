@@ -51,15 +51,6 @@ public class SetCategoryRequest
     public CustomerCategory? Category { get; init; }
 }
 
-public class AdjustBonusesRequest
-{
-    [Range(-100000, 100000)]
-    public decimal Amount { get; init; }
-
-    [Required, StringLength(150, MinimumLength = 3)]
-    public string Reason { get; init; } = string.Empty;
-}
-
 public class AdminCustomerSearchRequest
 {
     [StringLength(100)]

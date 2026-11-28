@@ -18,7 +18,7 @@ public class LoyaltyRepository(PharmacyDbContext db) : ILoyaltyRepository
     }
 
     public Task<bool> HasAccrualForOrderAsync(int orderId, CancellationToken ct = default) =>
-        db.BonusTransactions.AnyAsync(t => t.OrderId == orderId && t.Type == BonusTransactionType.Accrual, ct);
+        db.BonusTransactions.AnyAsync(t => t.OrderId == orderId, ct);
 
     public Task SaveChangesAsync(CancellationToken ct = default) => db.SaveChangesAsync(ct);
 }

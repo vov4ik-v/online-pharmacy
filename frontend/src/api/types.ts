@@ -154,16 +154,12 @@ export interface LoyaltyRules {
   categoryName: string
   discountDescription: string
   bonusAccrualRate: number
-  maxRedeemShare: number
   courierFee: number
   freeDeliveryFrom: number | null
 }
 
-export type BonusTransactionType = 'Accrual' | 'Redemption'
-
 export interface BonusTransaction {
   id: number
-  type: BonusTransactionType
   amount: number
   balanceAfter: number
   description: string
@@ -202,7 +198,6 @@ export interface CheckoutPayload {
     recipientPhone: string
   }
   paymentMethod: PaymentMethod
-  bonusesToRedeem: number
   prescriptionId?: number
   newPrescription?: { number: string; doctorName: string; issuedOn: string; validUntil: string }
   comment?: string
@@ -231,9 +226,6 @@ export interface CheckoutPreview {
   subtotal: number
   promotionDiscount: number
   loyaltyDiscount: number
-  bonusBalance: number
-  maxBonusesToRedeem: number
-  bonusesRedeemed: number
   deliveryFee: number
   total: number
   bonusesToAccrue: number
@@ -293,7 +285,6 @@ export interface Order {
   subtotal: number
   discount: number
   deliveryFee: number
-  bonusesRedeemed: number
   bonusesToAccrue: number
   total: number
   payment: { method: PaymentMethod; status: PaymentStatus; amount: number; paidAt: string | null } | null

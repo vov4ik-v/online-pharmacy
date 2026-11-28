@@ -7,14 +7,13 @@ public record LinePrice(PriceLine Line, decimal PromotionDiscount = 0m, string? 
     public decimal Total => BaseTotal - Discount;
 }
 
-public record PriceBreakdown(IReadOnlyList<LinePrice> Lines, decimal BonusesRedeemed = 0m)
+public record PriceBreakdown(IReadOnlyList<LinePrice> Lines)
 {
     public decimal Subtotal => Lines.Sum(l => l.BaseTotal);
     public decimal PromotionDiscount => Lines.Sum(l => l.PromotionDiscount);
     public decimal LoyaltyDiscount => Lines.Sum(l => l.LoyaltyDiscount);
     public decimal Discount => PromotionDiscount + LoyaltyDiscount;
-    public decimal GoodsTotal => Subtotal - Discount;
-    public decimal Total => GoodsTotal - BonusesRedeemed;
+    public decimal Total => Subtotal - Discount;
 
     public LinePrice? For(int productId) => Lines.FirstOrDefault(l => l.Line.ProductId == productId);
 }

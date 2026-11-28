@@ -8,9 +8,8 @@ public class BonusTransaction : Entity
     {
     }
 
-    internal BonusTransaction(BonusTransactionType type, decimal amount, decimal balanceAfter, string description, int? orderId)
+    internal BonusTransaction(decimal amount, decimal balanceAfter, string description, int? orderId)
     {
-        Type = type;
         Amount = amount;
         BalanceAfter = balanceAfter;
         Description = description;
@@ -19,7 +18,6 @@ public class BonusTransaction : Entity
     }
 
     public int LoyaltyCardId { get; private set; }
-    public BonusTransactionType Type { get; private set; }
     public decimal Amount { get; private set; }
     public decimal BalanceAfter { get; private set; }
     public string Description { get; private set; } = string.Empty;

@@ -31,7 +31,6 @@ public class Order : Entity, IPrototype<Order>
     public decimal Subtotal { get; private set; }
     public decimal Discount { get; private set; }
     public decimal DeliveryFee { get; private set; }
-    public decimal BonusesRedeemed { get; private set; }
     public decimal BonusesToAccrue { get; private set; }
     public decimal Total { get; private set; }
 
@@ -86,17 +85,14 @@ public class Order : Entity, IPrototype<Order>
         return order;
     }
 
-    public void ApplyCharges(decimal deliveryFee, decimal bonusesRedeemed, decimal bonusesToAccrue)
+    public void ApplyCharges(decimal deliveryFee, decimal bonusesToAccrue)
     {
-        if (deliveryFee < 0 || bonusesRedeemed < 0 || bonusesToAccrue < 0)
+        if (deliveryFee < 0 || bonusesToAccrue < 0)
             throw new DomainException("Суми не можуть бути від'ємними.");
-        var goods = Subtotal - Discount;
-        if (bonusesRedeemed > goods) throw new DomainException("Бонусами не можна оплатити більше за вартість товарів.");
 
         DeliveryFee = deliveryFee;
-        BonusesRedeemed = bonusesRedeemed;
         BonusesToAccrue = bonusesToAccrue;
-        Total = goods - bonusesRedeemed + deliveryFee;
+        Total = Subtotal - Discount + deliveryFee;
         Touch();
     }
 

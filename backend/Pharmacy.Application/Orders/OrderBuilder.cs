@@ -16,7 +16,6 @@ public class OrderBuilder(IOrderNumberGenerator numbers)
     private int? _prescriptionId;
     private string? _comment;
     private decimal _deliveryFee;
-    private decimal _bonusesRedeemed;
     private decimal _bonusesToAccrue;
     private PaymentMethod? _paymentMethod;
 
@@ -73,10 +72,9 @@ public class OrderBuilder(IOrderNumberGenerator numbers)
         return this;
     }
 
-    public OrderBuilder WithCharges(decimal deliveryFee, decimal bonusesRedeemed, decimal bonusesToAccrue)
+    public OrderBuilder WithCharges(decimal deliveryFee, decimal bonusesToAccrue)
     {
         _deliveryFee = deliveryFee;
-        _bonusesRedeemed = bonusesRedeemed;
         _bonusesToAccrue = bonusesToAccrue;
         return this;
     }
@@ -96,7 +94,7 @@ public class OrderBuilder(IOrderNumberGenerator numbers)
         if (_items.Count == 0) throw new DomainException("Замовлення не може бути порожнім.");
 
         var order = Order.Create(numbers.Next(), userId, _category, _delivery, _items, _prescriptionId, _comment);
-        order.ApplyCharges(_deliveryFee, _bonusesRedeemed, _bonusesToAccrue);
+        order.ApplyCharges(_deliveryFee, _bonusesToAccrue);
         if (_paymentMethod is { } method) order.AttachPayment(method);
         return order;
     }

@@ -2,7 +2,6 @@ using Pharmacy.Application.Common;
 using Pharmacy.Application.Common.Exceptions;
 using Pharmacy.Application.Events;
 using Pharmacy.Application.Inventory;
-using Pharmacy.Application.Loyalty;
 using Pharmacy.Application.Pharmacies;
 using Pharmacy.Domain.Orders;
 using Pharmacy.Domain.Prescriptions;
@@ -19,7 +18,6 @@ public interface IOrderLifecycleService
 public class OrderLifecycleService(
     IOrderRepository orders,
     IInventoryService inventory,
-    ILoyaltyRepository loyaltyCards,
     IPharmacyRepository pharmacies,
     IUnitOfWork unitOfWork,
     IDomainEventPublisher events) : IOrderLifecycleService
@@ -69,12 +67,11 @@ public class OrderLifecycleService(
         transition();
         await inventory.ApplyTransitionAsync(order, from, ct);
 
-        if (order.Status == OrderStatus.Cancelled)
-            await CompensateAsync(order, ct);
-
-        if (order.Status is OrderStatus.Completed or OrderStatus.Delivered &&
-            order.Payment is { Status: PaymentStatus.Pending } payment)
-            payment.MarkPaid();
+        if (order.Payment is { Status: PaymentStatus.Pending } payment)
+        {
+            if (order.Status is OrderStatus.Completed or OrderStatus.Delivered) payment.MarkPaid();
+            else if (order.Status == OrderStatus.Cancelled) payment.Cancel();
+        }
 
         await unitOfWork.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
@@ -85,17 +82,5 @@ public class OrderLifecycleService(
 
         var pharmacy = order.Delivery.PharmacyId is { } id ? await pharmacies.GetByIdAsync(id, ct) : null;
         return OrderMapper.ToDto(order, pharmacy);
-    }
-
-    private async Task CompensateAsync(Order order, CancellationToken ct)
-    {
-        if (order.BonusesRedeemed > 0)
-        {
-            var card = await loyaltyCards.GetByUserIdAsync(order.UserId, ct: ct);
-            card?.Accrue(order.BonusesRedeemed, $"Повернення бонусів за скасоване замовлення {order.Number}", order.Id);
-        }
-
-        if (order.Payment is { Status: PaymentStatus.Pending } payment)
-            payment.Cancel();
     }
 }

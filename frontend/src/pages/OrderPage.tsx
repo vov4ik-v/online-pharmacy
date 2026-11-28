@@ -154,12 +154,6 @@ export function OrderPage() {
                 <dd className="summary__discount">−{formatPrice(order.discount)}</dd>
               </>
             )}
-            {order.bonusesRedeemed > 0 && (
-              <>
-                <dt>Бонусами</dt>
-                <dd className="summary__discount">−{formatPrice(order.bonusesRedeemed)}</dd>
-              </>
-            )}
             <dt>Доставка</dt>
             <dd>{order.deliveryFee > 0 ? formatPrice(order.deliveryFee) : 'безкоштовно'}</dd>
             <dt className="summary__total">Разом</dt>

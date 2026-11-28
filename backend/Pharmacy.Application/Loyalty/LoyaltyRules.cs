@@ -9,7 +9,6 @@ public record LoyaltyRule(
     decimal DiscountRate,
     bool DiscountOnSocialOnly,
     decimal AccrualRate,
-    decimal MaxRedeemShare,
     decimal CourierFee,
     decimal? FreeDeliveryFrom)
 {
@@ -23,11 +22,6 @@ public record LoyaltyRule(
     public decimal CalculateAccrual(decimal paidAmount) =>
         paidAmount <= 0 ? 0m : Math.Round(paidAmount * AccrualRate, 2, MidpointRounding.ToZero);
 
-    public decimal GetMaxRedeemable(decimal orderTotal, decimal balance) =>
-        orderTotal <= 0
-            ? 0m
-            : Math.Min(Math.Max(balance, 0m), Math.Round(orderTotal * MaxRedeemShare, 2, MidpointRounding.ToZero));
-
     public decimal CourierFeeFor(decimal goodsTotal) =>
         FreeDeliveryFrom is { } freeFrom && goodsTotal >= freeFrom ? 0m : CourierFee;
 }
@@ -36,9 +30,9 @@ public static class LoyaltyRules
 {
     public static readonly IReadOnlyList<LoyaltyRule> All =
     [
-        new(CustomerCategory.Regular, "Звичайний", 0m, false, 0.03m, 0.30m, 70m, 1000m),
-        new(CustomerCategory.Social, "Соціальний", 0.20m, true, 0.03m, 0.50m, 40m, 500m),
-        new(CustomerCategory.Premium, "Преміум", 0.05m, false, 0.07m, 0.50m, 0m, 0m)
+        new(CustomerCategory.Regular, "Звичайний", 0m, false, 0.03m, 70m, 1000m),
+        new(CustomerCategory.Social, "Соціальний", 0.20m, true, 0.03m, 40m, 500m),
+        new(CustomerCategory.Premium, "Преміум", 0.05m, false, 0.07m, 0m, 0m)
     ];
 
     public static LoyaltyRule For(CustomerCategory category) => All.First(r => r.Category == category);

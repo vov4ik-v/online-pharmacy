@@ -40,12 +40,10 @@ public class BonusTransactionConfiguration : IEntityTypeConfiguration<BonusTrans
     {
         builder.ToTable("bonus_transactions", t =>
         {
-            t.HasCheckConstraint("ck_bonus_transactions_amount_sign",
-                "(type = 'Accrual' AND amount > 0) OR (type = 'Redemption' AND amount < 0)");
+            t.HasCheckConstraint("ck_bonus_transactions_amount", "amount > 0");
             t.HasCheckConstraint("ck_bonus_transactions_balance", "balance_after >= 0");
         });
 
-        builder.Property(t => t.Type).HasConversion<string>().HasMaxLength(20);
         builder.Property(t => t.Amount).HasPrecision(10, 2);
         builder.Property(t => t.BalanceAfter).HasPrecision(10, 2);
         builder.Property(t => t.Description).HasMaxLength(200).IsRequired();

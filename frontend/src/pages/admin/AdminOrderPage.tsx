@@ -135,12 +135,6 @@ export function AdminOrderPage() {
             </table>
           </div>
           <dl className="summary order-page__summary">
-            {order.bonusesRedeemed > 0 && (
-              <>
-                <dt>Оплачено бонусами</dt>
-                <dd>{formatPrice(order.bonusesRedeemed)}</dd>
-              </>
-            )}
             <dt>Доставка</dt>
             <dd>{order.deliveryFee > 0 ? formatPrice(order.deliveryFee) : 'безкоштовно'}</dd>
             <dt className="summary__total">До сплати</dt>

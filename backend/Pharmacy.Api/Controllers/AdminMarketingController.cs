@@ -46,8 +46,4 @@ public class AdminMarketingController(IAdminPromotionService promotions, IAdminC
         await customers.SetCategoryAsync(id, request.Category!.Value, ct);
         return NoContent();
     }
-
-    [HttpPost("customers/{id:int}/bonuses")]
-    public async Task<ActionResult<decimal>> AdjustBonuses(int id, AdjustBonusesRequest request, CancellationToken ct) =>
-        Ok(await customers.AdjustBonusesAsync(id, request.Amount, request.Reason, ct));
 }

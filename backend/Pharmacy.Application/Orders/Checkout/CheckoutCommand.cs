@@ -8,7 +8,6 @@ public record NewPrescriptionData(string Number, string DoctorName, DateOnly Iss
 public record CheckoutCommand(
     DeliveryRequest Delivery,
     PaymentMethod PaymentMethod,
-    decimal BonusesToRedeem,
     int? PrescriptionId,
     NewPrescriptionData? NewPrescription,
     string? Comment);

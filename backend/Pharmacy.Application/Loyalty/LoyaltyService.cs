@@ -14,7 +14,7 @@ public class LoyaltyService(ILoyaltyRepository cards) : ILoyaltyService
         var transactions = card.Transactions
             .OrderByDescending(t => t.CreatedAt)
             .ThenByDescending(t => t.Id)
-            .Select(t => new BonusTransactionDto(t.Id, t.Type, t.Amount, t.BalanceAfter, t.Description, t.CreatedAt))
+            .Select(t => new BonusTransactionDto(t.Id, t.Amount, t.BalanceAfter, t.Description, t.CreatedAt))
             .ToList();
 
         return new LoyaltyCardDto(
@@ -33,7 +33,6 @@ public class LoyaltyService(ILoyaltyRepository cards) : ILoyaltyService
         rule.DisplayName,
         rule.DiscountDescription,
         rule.AccrualRate,
-        rule.MaxRedeemShare,
         rule.CourierFee,
         rule.FreeDeliveryFrom);
 }

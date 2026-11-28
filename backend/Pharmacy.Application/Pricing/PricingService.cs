@@ -7,9 +7,7 @@ namespace Pharmacy.Application.Pricing;
 
 public record PricingRequest(
     IReadOnlyList<PriceLine> Lines,
-    CustomerCategory Category,
-    decimal BonusesRequested = 0m,
-    decimal BonusBalance = 0m);
+    CustomerCategory Category);
 
 public interface IPricingService
 {
@@ -29,9 +27,6 @@ public class PricingService(
         IPriceCalculator calculator = new BasePriceCalculator();
         calculator = new PromotionPriceDecorator(calculator, await GetActivePromotionsAsync(ct));
         calculator = new LoyaltyDiscountDecorator(calculator, rule);
-        if (request.BonusesRequested > 0)
-            calculator = new BonusRedemptionDecorator(
-                calculator, rule, request.BonusesRequested, request.BonusBalance);
 
         return calculator.Calculate(request.Lines);
     }

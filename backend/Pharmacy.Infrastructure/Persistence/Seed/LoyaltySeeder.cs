@@ -27,7 +27,6 @@ public static class LoyaltySeeder
         premium.LoyaltyCard!.ChangeCategory(CustomerCategory.Premium);
         premium.LoyaltyCard.Accrue(100m, "Вітальні бонуси");
         premium.LoyaltyCard.Accrue(245.70m, "Бонуси за замовлення");
-        premium.LoyaltyCard.Redeem(150m, "Оплата бонусами");
 
         db.Users.AddRange(social, premium);
 
@@ -38,7 +37,6 @@ public static class LoyaltySeeder
         {
             card.Accrue(30m, "Вітальні бонуси");
             card.Accrue(42.60m, "Бонуси за замовлення");
-            card.Redeem(20m, "Оплата бонусами");
         }
 
         await db.SaveChangesAsync();

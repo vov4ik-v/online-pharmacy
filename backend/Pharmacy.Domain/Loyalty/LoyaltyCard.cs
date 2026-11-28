@@ -34,23 +34,14 @@ public class LoyaltyCard : Entity
     {
         amount = Normalize(amount);
         BonusBalance += amount;
-        return Record(BonusTransactionType.Accrual, amount, description, orderId);
+        return Record(amount, description, orderId);
     }
 
-    public BonusTransaction Redeem(decimal amount, string description, int? orderId = null)
-    {
-        amount = Normalize(amount);
-        if (amount > BonusBalance)
-            throw new DomainException($"Недостатньо бонусів: на картці {BonusBalance:0.##}, потрібно {amount:0.##}.");
-        BonusBalance -= amount;
-        return Record(BonusTransactionType.Redemption, -amount, description, orderId);
-    }
-
-    private BonusTransaction Record(BonusTransactionType type, decimal amount, string description, int? orderId)
+    private BonusTransaction Record(decimal amount, string description, int? orderId)
     {
         if (string.IsNullOrWhiteSpace(description))
             throw new ArgumentException("Опис операції не може бути порожнім.", nameof(description));
-        var transaction = new BonusTransaction(type, amount, BonusBalance, description.Trim(), orderId);
+        var transaction = new BonusTransaction(amount, BonusBalance, description.Trim(), orderId);
         _transactions.Add(transaction);
         return transaction;
     }

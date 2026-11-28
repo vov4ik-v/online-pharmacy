@@ -13,7 +13,7 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.ToTable("orders", t =>
         {
             t.HasCheckConstraint("ck_orders_amounts",
-                "subtotal >= 0 AND discount >= 0 AND delivery_fee >= 0 AND bonuses_redeemed >= 0 AND bonuses_to_accrue >= 0 AND total >= 0");
+                "subtotal >= 0 AND discount >= 0 AND delivery_fee >= 0 AND bonuses_to_accrue >= 0 AND total >= 0");
             t.HasCheckConstraint("ck_orders_delivery",
                 "(delivery_method = 'Courier' AND delivery_address IS NOT NULL) OR (delivery_method = 'Pickup' AND pickup_pharmacy_id IS NOT NULL)");
         });
@@ -41,7 +41,6 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.Property(o => o.Subtotal).HasPrecision(10, 2);
         builder.Property(o => o.Discount).HasPrecision(10, 2);
         builder.Property(o => o.DeliveryFee).HasPrecision(10, 2);
-        builder.Property(o => o.BonusesRedeemed).HasPrecision(10, 2);
         builder.Property(o => o.BonusesToAccrue).HasPrecision(10, 2);
         builder.Property(o => o.Total).HasPrecision(10, 2);
 

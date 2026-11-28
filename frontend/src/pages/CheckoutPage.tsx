@@ -39,7 +39,6 @@ export function CheckoutPage() {
   const [pharmacyId, setPharmacyId] = useState<number | null>(prefill?.pharmacyId ?? null)
   const [recipientName, setRecipientName] = useState(prefill?.recipientName ?? user?.fullName ?? '')
   const [recipientPhone, setRecipientPhone] = useState(prefill?.recipientPhone ?? user?.phone ?? '')
-  const [bonuses, setBonuses] = useState(0)
   const saved = useApi((signal) => prescriptionsApi.mine(signal), 'checkout-prescriptions')
   const usablePrescriptions = (saved.data ?? []).filter((p) => p.isValidToday && p.status !== 'Rejected')
   const [rxChoice, setRxChoice] = useState<number | 'new' | null>(null)
@@ -67,7 +66,6 @@ export function CheckoutPage() {
           ? { method, city: 'Львів', address, recipientName, recipientPhone }
           : { method, pharmacyId: selectedPharmacyId ?? undefined, recipientName, recipientPhone },
       paymentMethod,
-      bonusesToRedeem: bonuses,
       prescriptionId: needsPrescription && selectedRx !== 'new' ? selectedRx : undefined,
       newPrescription:
         needsPrescription && selectedRx === 'new' && rxNumber.trim() && rxDoctor.trim()
@@ -82,7 +80,6 @@ export function CheckoutPage() {
       recipientPhone,
       selectedPharmacyId,
       paymentMethod,
-      bonuses,
       needsPrescription,
       selectedRx,
       rxNumber,
@@ -321,38 +318,7 @@ export function CheckoutPage() {
           )}
 
           <section className="card checkout__section">
-            <h2>{needsPrescription ? '3' : '2'}. Бонуси та оплата</h2>
-            {preview && preview.bonusBalance > 0 ? (
-              <div className="bonus-input">
-                <label className="field">
-                  <span className="field__label">
-                    Списати бонусів (на картці {formatBonus(preview.bonusBalance)}, можна до{' '}
-                    {formatBonus(preview.maxBonusesToRedeem)})
-                  </span>
-                  <input
-                    className="input"
-                    type="number"
-                    min={0}
-                    max={preview.maxBonusesToRedeem}
-                    step="0.01"
-                    value={bonuses}
-                    onChange={(e) =>
-                      setBonuses(Math.min(Math.max(Number(e.target.value) || 0, 0), preview.maxBonusesToRedeem))
-                    }
-                  />
-                </label>
-                <button
-                  type="button"
-                  className="button button--small button--ghost"
-                  onClick={() => setBonuses(preview.maxBonusesToRedeem)}
-                >
-                  Максимум
-                </button>
-              </div>
-            ) : (
-              <p className="muted">На картці поки немає бонусів.</p>
-            )}
-
+            <h2>{needsPrescription ? '3' : '2'}. Оплата</h2>
             <div className="choice-list">
               {(['CashOnDelivery', 'CardOnDelivery'] as PaymentMethod[]).map((m) => (
                 <label key={m} className={paymentMethod === m ? 'choice choice--active' : 'choice'}>
@@ -409,12 +375,6 @@ export function CheckoutPage() {
                   <>
                     <dt>Знижка категорії</dt>
                     <dd className="summary__discount">−{formatPrice(preview.loyaltyDiscount)}</dd>
-                  </>
-                )}
-                {preview.bonusesRedeemed > 0 && (
-                  <>
-                    <dt>Бонусами</dt>
-                    <dd className="summary__discount">−{formatPrice(preview.bonusesRedeemed)}</dd>
                   </>
                 )}
                 <dt>Доставка</dt>

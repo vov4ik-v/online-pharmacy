@@ -52,7 +52,7 @@ public class CheckoutFacade(
             .Select(s => new DeliveryOptionDto(
                 s.Method,
                 s.DisplayName,
-                s.CalculateFee(session.Pricing.GoodsTotal, session.Loyalty),
+                s.CalculateFee(session.Pricing.Total, session.Loyalty),
                 s.Estimate(now).Description))
             .ToList();
 
@@ -61,9 +61,6 @@ public class CheckoutFacade(
             session.Pricing.Subtotal,
             session.Pricing.PromotionDiscount,
             session.Pricing.LoyaltyDiscount,
-            session.Card?.BonusBalance ?? 0m,
-            session.Loyalty.GetMaxRedeemable(session.Pricing.GoodsTotal, session.Card?.BonusBalance ?? 0m),
-            session.Pricing.BonusesRedeemed,
             session.DeliveryFee,
             session.Pricing.Total + session.DeliveryFee,
             session.BonusesToAccrue,
@@ -85,16 +82,13 @@ public class CheckoutFacade(
             .WithDelivery(session.DeliveryInfo!)
             .WithPrescription(session.Prescription?.Id)
             .WithComment(command.Comment)
-            .WithCharges(session.DeliveryFee, session.Pricing.BonusesRedeemed, session.BonusesToAccrue)
+            .WithCharges(session.DeliveryFee, session.BonusesToAccrue)
             .PayWith(command.PaymentMethod)
             .Build();
 
         await inventory.ReserveForPickupAsync(order, ct);
         await orders.AddAsync(order, ct);
         await unitOfWork.SaveChangesAsync(ct);
-
-        if (order.BonusesRedeemed > 0)
-            session.Card!.Redeem(order.BonusesRedeemed, $"Оплата замовлення {order.Number}", order.Id);
 
         session.Cart!.Clear();
         await unitOfWork.SaveChangesAsync(ct);
@@ -118,18 +112,17 @@ public class CheckoutFacade(
         var prescription = await ResolvePrescriptionAsync(userId, command, createPrescription, ct);
 
         var breakdown = await pricing.CalculateAsync(
-            new PricingRequest(CartMapper.ToPriceLines(cart), category, command.BonusesToRedeem, card?.BonusBalance ?? 0m), ct);
+            new PricingRequest(CartMapper.ToPriceLines(cart), category), ct);
 
         var context = new CheckoutContext(
             userId, cart, strategy, command.Delivery, prescription,
-            breakdown.GoodsTotal, command.BonusesToRedeem, card?.BonusBalance ?? 0m,
-            DateOnly.FromDateTime(LocalNow()));
+            breakdown.Total, DateOnly.FromDateTime(LocalNow()));
         var issues = await validator.ValidateAsync(context, ct);
 
-        var deliveryFee = strategy.CalculateFee(breakdown.GoodsTotal, loyalty);
+        var deliveryFee = strategy.CalculateFee(breakdown.Total, loyalty);
         var bonusesToAccrue = loyalty.CalculateAccrual(breakdown.Total);
 
-        return new CheckoutSession(cart, card, category, loyalty, prescription, breakdown,
+        return new CheckoutSession(cart, category, loyalty, prescription, breakdown,
             context.DeliveryInfo, deliveryFee, bonusesToAccrue, issues);
     }
 
@@ -170,7 +163,6 @@ public class CheckoutFacade(
 
     private record CheckoutSession(
         Cart? Cart,
-        LoyaltyCard? Card,
         CustomerCategory Category,
         LoyaltyRule Loyalty,
         Prescription? Prescription,

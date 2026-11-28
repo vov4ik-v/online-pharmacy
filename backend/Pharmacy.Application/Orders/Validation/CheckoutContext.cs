@@ -14,8 +14,6 @@ public class CheckoutContext(
     DeliveryRequest deliveryRequest,
     Prescription? prescription,
     decimal goodsTotal,
-    decimal bonusesRequested,
-    decimal bonusBalance,
     DateOnly today)
 {
     private readonly List<CheckoutIssue> _issues = [];
@@ -26,8 +24,6 @@ public class CheckoutContext(
     public DeliveryRequest DeliveryRequest { get; } = deliveryRequest;
     public Prescription? Prescription { get; } = prescription;
     public decimal GoodsTotal { get; } = goodsTotal;
-    public decimal BonusesRequested { get; } = bonusesRequested;
-    public decimal BonusBalance { get; } = bonusBalance;
     public DateOnly Today { get; } = today;
 
     public DeliveryInfo? DeliveryInfo { get; set; }

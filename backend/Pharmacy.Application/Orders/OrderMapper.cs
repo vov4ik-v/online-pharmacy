@@ -25,7 +25,6 @@ public static class OrderMapper
         order.Subtotal,
         order.Discount,
         order.DeliveryFee,
-        order.BonusesRedeemed,
         order.BonusesToAccrue,
         order.Total,
         order.Payment is { } p ? new OrderPaymentDto(p.Method, p.Status, p.Amount, p.PaidAt) : null,

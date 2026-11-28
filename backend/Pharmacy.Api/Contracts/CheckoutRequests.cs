@@ -53,9 +53,6 @@ public class CheckoutRequest : IValidatableObject
 
     public PaymentMethod PaymentMethod { get; init; } = PaymentMethod.CashOnDelivery;
 
-    [Range(0, 100000)]
-    public decimal BonusesToRedeem { get; init; }
-
     [Range(1, int.MaxValue)]
     public int? PrescriptionId { get; init; }
 
@@ -73,7 +70,6 @@ public class CheckoutRequest : IValidatableObject
     public CheckoutCommand ToCommand() => new(
         Delivery!.ToRequest(),
         PaymentMethod,
-        BonusesToRedeem,
         PrescriptionId,
         NewPrescription?.ToData(),
         Comment);

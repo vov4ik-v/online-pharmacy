@@ -20,12 +20,6 @@ public class OrderLimitsHandler : CheckoutValidationHandler
         if (context.Cart!.TotalQuantity > MaxItemsQuantity)
             context.AddIssue("limits.max_quantity", $"В одному замовленні не більше {MaxItemsQuantity} одиниць товару.");
 
-        if (context.BonusesRequested < 0)
-            context.AddIssue("limits.bonuses_negative", "Кількість бонусів не може бути від'ємною.");
-        else if (context.BonusesRequested > context.BonusBalance)
-            context.AddIssue("limits.bonuses_balance",
-                $"На картці лише {context.BonusBalance:0.##} бонусів.");
-
         return Task.FromResult(true);
     }
 }

@@ -39,7 +39,6 @@ export function LoyaltyCardPanel() {
         <ul>
           <li>{rules.discountDescription}</li>
           <li>Нарахування бонусів: {Math.round(rules.bonusAccrualRate * 100)}% від суми замовлення</li>
-          <li>Бонусами можна оплатити до {Math.round(rules.maxRedeemShare * 100)}% замовлення (1 бонус = 1 грн)</li>
           <li>
             Доставка кур'єром:{' '}
             {rules.courierFee === 0

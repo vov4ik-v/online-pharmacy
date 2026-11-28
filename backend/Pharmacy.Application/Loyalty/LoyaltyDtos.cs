@@ -7,13 +7,11 @@ public record LoyaltyRulesDto(
     string CategoryName,
     string DiscountDescription,
     decimal BonusAccrualRate,
-    decimal MaxRedeemShare,
     decimal CourierFee,
     decimal? FreeDeliveryFrom);
 
 public record BonusTransactionDto(
     int Id,
-    BonusTransactionType Type,
     decimal Amount,
     decimal BalanceAfter,
     string Description,

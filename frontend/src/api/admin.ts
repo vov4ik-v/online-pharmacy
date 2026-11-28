@@ -86,8 +86,6 @@ export const adminApi = {
     api.get<PagedResult<AdminCustomer>>(`/admin/customers${toQueryString({ ...params })}`, signal),
   setCustomerCategory: (id: number, category: CustomerCategory) =>
     api.put<void>(`/admin/customers/${id}/category`, { category }),
-  adjustBonuses: (id: number, amount: number, reason: string) =>
-    api.post<number>(`/admin/customers/${id}/bonuses`, { amount, reason }),
 }
 
 export function flattenCategories(categories: AdminCategory[]) {

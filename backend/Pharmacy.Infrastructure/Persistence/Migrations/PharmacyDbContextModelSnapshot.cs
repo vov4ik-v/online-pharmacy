@@ -268,12 +268,6 @@ namespace Pharmacy.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("order_id");
 
-                    b.Property<string>("Type")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasColumnName("type");
-
                     b.HasKey("Id")
                         .HasName("pk_bonus_transactions");
 
@@ -285,7 +279,7 @@ namespace Pharmacy.Infrastructure.Persistence.Migrations
 
                     b.ToTable("bonus_transactions", null, t =>
                         {
-                            t.HasCheckConstraint("ck_bonus_transactions_amount_sign", "(type = 'Accrual' AND amount > 0) OR (type = 'Redemption' AND amount < 0)");
+                            t.HasCheckConstraint("ck_bonus_transactions_amount", "amount > 0");
 
                             t.HasCheckConstraint("ck_bonus_transactions_balance", "balance_after >= 0");
                         });
@@ -518,11 +512,6 @@ namespace Pharmacy.Infrastructure.Persistence.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<decimal>("BonusesRedeemed")
-                        .HasPrecision(10, 2)
-                        .HasColumnType("numeric(10,2)")
-                        .HasColumnName("bonuses_redeemed");
-
                     b.Property<decimal>("BonusesToAccrue")
                         .HasPrecision(10, 2)
                         .HasColumnType("numeric(10,2)")
@@ -610,7 +599,7 @@ namespace Pharmacy.Infrastructure.Persistence.Migrations
 
                     b.ToTable("orders", null, t =>
                         {
-                            t.HasCheckConstraint("ck_orders_amounts", "subtotal >= 0 AND discount >= 0 AND delivery_fee >= 0 AND bonuses_redeemed >= 0 AND bonuses_to_accrue >= 0 AND total >= 0");
+                            t.HasCheckConstraint("ck_orders_amounts", "subtotal >= 0 AND discount >= 0 AND delivery_fee >= 0 AND bonuses_to_accrue >= 0 AND total >= 0");
 
                             t.HasCheckConstraint("ck_orders_delivery", "(delivery_method = 'Courier' AND delivery_address IS NOT NULL) OR (delivery_method = 'Pickup' AND pickup_pharmacy_id IS NOT NULL)");
                         });

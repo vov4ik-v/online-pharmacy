@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import { adminApi } from '../../api/admin'
 import { loyaltyApi } from '../../api/loyalty'
-import type { AdminCustomer, CustomerCategory } from '../../api/types'
+import type { CustomerCategory } from '../../api/types'
 import { useApi } from '../../api/useApi'
 import { SearchBox } from '../../components/catalog/SearchBox'
 import { Pagination } from '../../components/Pagination'
@@ -19,7 +19,6 @@ export function AdminCustomersPage() {
   const [category, setCategory] = useState<CustomerCategory | ''>('')
   const [page, setPage] = useState(1)
   const [version, setVersion] = useState(0)
-  const [adjusting, setAdjusting] = useState<AdminCustomer | null>(null)
   const rules = useApi((signal) => loyaltyApi.categories(signal), 'admin-loyalty-rules')
   const { data, loading, error } = useApi(
     (signal) => adminApi.customers({ search: search || undefined, category: category || undefined, page }, signal),
@@ -40,7 +39,6 @@ export function AdminCustomersPage() {
                 <th>Категорія</th>
                 <th>Знижка</th>
                 <th className="table__num">Бонуси</th>
-                <th className="table__num">Оплата бонусами</th>
                 <th>Доставка</th>
               </tr>
             </thead>
@@ -52,7 +50,6 @@ export function AdminCustomersPage() {
                   </td>
                   <td>{r.discountDescription}</td>
                   <td className="table__num">{Math.round(r.bonusAccrualRate * 100)}%</td>
-                  <td className="table__num">до {Math.round(r.maxRedeemShare * 100)}%</td>
                   <td>
                     {r.courierFee === 0
                       ? 'безкоштовно'
@@ -96,17 +93,6 @@ export function AdminCustomersPage() {
         </select>
       </div>
 
-      {adjusting && (
-        <BonusForm
-          customer={adjusting}
-          onDone={() => {
-            setAdjusting(null)
-            refresh()
-          }}
-          onCancel={() => setAdjusting(null)}
-        />
-      )}
-
       <StatusMessage
         loading={loading && !data}
         error={error}
@@ -123,7 +109,6 @@ export function AdminCustomersPage() {
                 <th className="table__num">Бонуси</th>
                 <th className="table__num">Замовлень</th>
                 <th className="table__num">Сума покупок</th>
-                <th />
               </tr>
             </thead>
             <tbody>
@@ -157,17 +142,6 @@ export function AdminCustomersPage() {
                   <td className="table__num">{formatBonus(c.bonusBalance)}</td>
                   <td className="table__num">{c.ordersCount}</td>
                   <td className="table__num">{formatPrice(c.ordersTotal)}</td>
-                  <td className="table__actions">
-                    {c.category && (
-                      <button
-                        type="button"
-                        className="button button--small button--ghost"
-                        onClick={() => setAdjusting(c)}
-                      >
-                        ± Бонуси
-                      </button>
-                    )}
-                  </td>
                 </tr>
               ))}
             </tbody>
@@ -176,63 +150,5 @@ export function AdminCustomersPage() {
       )}
       {data && <Pagination page={data.page} totalPages={data.totalPages} onChange={setPage} />}
     </section>
-  )
-}
-
-function BonusForm({
-  customer,
-  onDone,
-  onCancel,
-}: {
-  customer: AdminCustomer
-  onDone: () => void
-  onCancel: () => void
-}) {
-  const [amount, setAmount] = useState(0)
-  const [reason, setReason] = useState('')
-  const [error, setError] = useState<string | null>(null)
-
-  const submit = async (event: FormEvent) => {
-    event.preventDefault()
-    setError(null)
-    try {
-      await adminApi.adjustBonuses(customer.id, amount, reason.trim())
-      onDone()
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Не вдалося змінити баланс')
-    }
-  }
-
-  return (
-    <form className="card form admin-form admin-inline-form" onSubmit={submit} noValidate>
-      <h2>
-        Бонуси: {customer.fullName} (зараз {formatBonus(customer.bonusBalance)})
-      </h2>
-      <div className="form-grid">
-        <label className="field">
-          <span className="field__label">Кількість (від'ємна — списати)</span>
-          <input
-            className="input"
-            type="number"
-            step="0.01"
-            value={amount}
-            onChange={(e) => setAmount(Number(e.target.value))}
-          />
-        </label>
-        <label className="field">
-          <span className="field__label">Причина</span>
-          <input className="input" value={reason} maxLength={150} onChange={(e) => setReason(e.target.value)} />
-        </label>
-      </div>
-      {error && <p className="form__error">{error}</p>}
-      <div className="inline-form">
-        <button type="submit" className="button" disabled={amount === 0 || reason.trim().length < 3}>
-          Застосувати
-        </button>
-        <button type="button" className="button button--ghost" onClick={onCancel}>
-          Скасувати
-        </button>
-      </div>
-    </form>
   )
 }
