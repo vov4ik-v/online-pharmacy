@@ -1365,15 +1365,8 @@ h3 {
   flex: 1;
   min-width: 200px;
 }
-.prescription-card--pending,
 .prescription-card--missing {
   border-color: #f59e0b;
-}
-.prescription-card--approved {
-  border-color: var(--color-primary);
-}
-.prescription-card--rejected {
-  border-color: var(--color-danger);
 }
 .timeline {
   margin: 0;
@@ -1559,9 +1552,6 @@ h3 {
   border-left-color: var(--color-muted);
   opacity: 0.8;
 }
-.prescription-item--rejected {
-  border-left-color: var(--color-danger);
-}
 .prescription-item__status {
   margin-top: 0.3rem;
   font-size: 0.88rem;
@@ -1685,14 +1675,6 @@ h3 {
 .select--compact {
   padding: 0.3rem 0.5rem;
   font-size: 0.88rem;
-}
-
-.status-tabs__item--rx {
-  border-color: #f59e0b;
-}
-.status-tabs__item--rx.status-tabs__item--active {
-  background: #b45309;
-  border-color: #b45309;
 }
 
 .table__nowrap {

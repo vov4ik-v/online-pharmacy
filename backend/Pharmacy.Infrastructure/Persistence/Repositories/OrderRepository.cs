@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using Pharmacy.Application.Common;
 using Pharmacy.Application.Orders;
 using Pharmacy.Domain.Orders;
-using Pharmacy.Domain.Prescriptions;
 
 namespace Pharmacy.Infrastructure.Persistence.Repositories;
 
@@ -32,13 +31,6 @@ public class OrderRepository(PharmacyDbContext db) : IOrderRepository
         if (filter.Status is { } status) query = query.Where(o => o.Status == status);
         if (filter.DeliveryMethod is { } method) query = query.Where(o => o.Delivery.Method == method);
         if (filter.PharmacyId is { } pharmacyId) query = query.Where(o => o.Delivery.PharmacyId == pharmacyId);
-        if (filter.PrescriptionPending)
-            query = query.Where(o =>
-                o.Prescription != null &&
-                o.Prescription.Status == PrescriptionStatus.Pending &&
-                o.Status != OrderStatus.Cancelled &&
-                o.Status != OrderStatus.Completed &&
-                o.Status != OrderStatus.Delivered);
         if (filter.Search is { } search)
         {
             var pattern = $"%{search}%";

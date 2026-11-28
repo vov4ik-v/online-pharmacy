@@ -14,8 +14,6 @@ public class Prescription : Entity
     public string? Note { get; private set; }
     public DateOnly IssuedOn { get; private set; }
     public DateOnly ValidUntil { get; private set; }
-    public PrescriptionStatus Status { get; private set; }
-    public string? ReviewComment { get; private set; }
     public DateTime CreatedAt { get; private set; }
 
     public static Prescription Create(int userId, string number, string doctorName, DateOnly issuedOn, DateOnly validUntil, string? note)
@@ -33,23 +31,9 @@ public class Prescription : Entity
             Note = string.IsNullOrWhiteSpace(note) ? null : note.Trim(),
             IssuedOn = issuedOn,
             ValidUntil = validUntil,
-            Status = PrescriptionStatus.Pending,
             CreatedAt = DateTime.UtcNow
         };
     }
 
-    public bool IsValidOn(DateOnly date) => Status != PrescriptionStatus.Rejected && date >= IssuedOn && date <= ValidUntil;
-
-    public void Approve()
-    {
-        Status = PrescriptionStatus.Approved;
-        ReviewComment = null;
-    }
-
-    public void Reject(string reason)
-    {
-        if (string.IsNullOrWhiteSpace(reason)) throw new DomainException("Вкажіть причину відхилення рецепта.");
-        Status = PrescriptionStatus.Rejected;
-        ReviewComment = reason.Trim();
-    }
+    public bool IsValidOn(DateOnly date) => date >= IssuedOn && date <= ValidUntil;
 }

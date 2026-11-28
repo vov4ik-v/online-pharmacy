@@ -4,7 +4,6 @@ import type {
   OrderStatus,
   PaymentMethod,
   PaymentStatus,
-  PrescriptionStatus,
 } from '../api/types'
 
 export const orderStatusNames: Record<OrderStatus, string> = {
@@ -43,10 +42,4 @@ export const orderActionNames: Record<OrderAction, string> = {
   MarkReadyForPickup: 'Готове до видачі',
   Complete: 'Видати клієнту',
   Cancel: 'Скасувати',
-}
-
-export const prescriptionStatusNames: Record<PrescriptionStatus, string> = {
-  Pending: 'очікує перевірки',
-  Approved: 'підтверджено',
-  Rejected: 'відхилено',
 }

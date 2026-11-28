@@ -11,7 +11,6 @@ import {
   orderStatusNames,
   paymentMethodNames,
   paymentStatusNames,
-  prescriptionStatusNames,
 } from '../../orders/labels'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { formatPrice } from '../../utils/format'
@@ -28,8 +27,6 @@ export function AdminOrderPage() {
   const [error, setError] = useState<string | null>(null)
   const [cancelling, setCancelling] = useState(false)
   const [cancelReason, setCancelReason] = useState('')
-  const [rejecting, setRejecting] = useState(false)
-  const [rejectReason, setRejectReason] = useState('')
 
   const order = updated ?? loaded.data
   useDocumentTitle(order ? `Замовлення ${order.number}` : null)
@@ -44,7 +41,6 @@ export function AdminOrderPage() {
     try {
       setUpdated(await action())
       setCancelling(false)
-      setRejecting(false)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Не вдалося виконати дію')
     } finally {
@@ -54,7 +50,6 @@ export function AdminOrderPage() {
 
   const apply = (action: OrderAction, comment?: string) => run(() => adminApi.applyAction(order.id, action, comment))
   const rx = order.prescription
-  const needsReview = order.requiresPrescription && rx?.status !== 'Approved'
   const forwardActions = order.availableActions.filter((a) => a !== 'Cancel')
 
   return (
@@ -75,7 +70,7 @@ export function AdminOrderPage() {
                 key={a}
                 type="button"
                 className="button"
-                disabled={busy || (a === 'Confirm' && needsReview)}
+                disabled={busy}
                 onClick={() => apply(a)}
               >
                 {orderActionNames[a]}
@@ -87,9 +82,6 @@ export function AdminOrderPage() {
               </button>
             )}
           </div>
-          {forwardActions.includes('Confirm') && needsReview && (
-            <p className="form__hint">Щоб підтвердити замовлення, спершу перевірте рецепт.</p>
-          )}
           {cancelling && (
             <div className="inline-form">
               <input
@@ -187,68 +179,19 @@ export function AdminOrderPage() {
         </section>
 
         {order.requiresPrescription && (
-          <section className={`card prescription-card prescription-card--${rx?.status.toLowerCase() ?? 'missing'}`}>
+          <section className={rx ? 'card prescription-card' : 'card prescription-card prescription-card--missing'}>
             <h3>Рецепт</h3>
             {rx ? (
-              <>
-                <dl className="details">
-                  <dt>Номер</dt>
-                  <dd>{rx.number}</dd>
-                  <dt>Лікар</dt>
-                  <dd>{rx.doctorName}</dd>
-                  <dt>Виписано</dt>
-                  <dd>{date.format(new Date(rx.issuedOn))}</dd>
-                  <dt>Дійсний до</dt>
-                  <dd>{date.format(new Date(rx.validUntil))}</dd>
-                  <dt>Статус</dt>
-                  <dd>
-                    <strong>{prescriptionStatusNames[rx.status]}</strong>
-                    {rx.reviewComment && <span className="muted"> ({rx.reviewComment})</span>}
-                  </dd>
-                </dl>
-                {order.availableActions.length > 0 && (
-                  <div className="admin-order__buttons">
-                    {rx.status !== 'Approved' && (
-                      <button
-                        type="button"
-                        className="button button--small"
-                        disabled={busy}
-                        onClick={() => run(() => adminApi.reviewPrescription(order.id, true))}
-                      >
-                        Рецепт дійсний
-                      </button>
-                    )}
-                    {rx.status !== 'Rejected' && !rejecting && (
-                      <button
-                        type="button"
-                        className="button button--small button--ghost"
-                        onClick={() => setRejecting(true)}
-                      >
-                        Відхилити рецепт
-                      </button>
-                    )}
-                  </div>
-                )}
-                {rejecting && (
-                  <div className="inline-form">
-                    <input
-                      className="input"
-                      placeholder="Причина відхилення"
-                      value={rejectReason}
-                      maxLength={300}
-                      onChange={(e) => setRejectReason(e.target.value)}
-                    />
-                    <button
-                      type="button"
-                      className="button button--small button--danger"
-                      disabled={busy || rejectReason.trim().length === 0}
-                      onClick={() => run(() => adminApi.reviewPrescription(order.id, false, rejectReason.trim()))}
-                    >
-                      Відхилити
-                    </button>
-                  </div>
-                )}
-              </>
+              <dl className="details">
+                <dt>Номер</dt>
+                <dd>{rx.number}</dd>
+                <dt>Лікар</dt>
+                <dd>{rx.doctorName}</dd>
+                <dt>Виписано</dt>
+                <dd>{date.format(new Date(rx.issuedOn))}</dd>
+                <dt>Дійсний до</dt>
+                <dd>{date.format(new Date(rx.validUntil))}</dd>
+              </dl>
             ) : (
               <p className="status status--error">Рецепт не додано.</p>
             )}

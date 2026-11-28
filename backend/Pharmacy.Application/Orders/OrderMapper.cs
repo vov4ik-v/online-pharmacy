@@ -30,7 +30,7 @@ public static class OrderMapper
         order.Payment is { } p ? new OrderPaymentDto(p.Method, p.Status, p.Amount, p.PaidAt) : null,
         order.Prescription?.Number,
         order.Prescription is { } rx
-            ? new OrderPrescriptionDto(rx.Id, rx.Number, rx.DoctorName, rx.IssuedOn, rx.ValidUntil, rx.Status, rx.ReviewComment)
+            ? new OrderPrescriptionDto(rx.Id, rx.Number, rx.DoctorName, rx.IssuedOn, rx.ValidUntil)
             : null,
         order.RequiresPrescription,
         order.Comment,
@@ -55,7 +55,7 @@ public static class OrderMapper
         order.Items.Sum(i => i.Quantity),
         order.Total,
         order.Items.Any(i => i.RequiresPrescription),
-        order.Prescription?.Status,
+        order.PrescriptionId is not null,
         pharmacyName);
 
     public static OrderListItemDto ToListItem(Order order) => new(

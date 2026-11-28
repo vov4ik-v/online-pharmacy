@@ -11,8 +11,6 @@ public record PrescriptionDto(
     string? Note,
     DateOnly IssuedOn,
     DateOnly ValidUntil,
-    PrescriptionStatus Status,
-    string? ReviewComment,
     bool IsValidToday,
     bool IsUsed,
     DateTime CreatedAt);
@@ -69,6 +67,6 @@ public class PrescriptionService(IPrescriptionRepository prescriptions, TimeProv
     }
 
     private PrescriptionDto ToDto(Prescription p, bool used) => new(
-        p.Id, p.Number, p.DoctorName, p.Note, p.IssuedOn, p.ValidUntil, p.Status, p.ReviewComment,
+        p.Id, p.Number, p.DoctorName, p.Note, p.IssuedOn, p.ValidUntil,
         p.IsValidOn(DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime)), used, p.CreatedAt);
 }

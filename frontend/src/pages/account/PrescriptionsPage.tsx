@@ -5,7 +5,6 @@ import { useApi } from '../../api/useApi'
 import { FormField } from '../../components/forms/FormField'
 import { fieldErrorsOf, generalErrorOf } from '../../components/forms/fieldErrors'
 import { StatusMessage } from '../../components/StatusMessage'
-import { prescriptionStatusNames } from '../../orders/labels'
 
 const date = new Intl.DateTimeFormat('uk-UA', { dateStyle: 'medium' })
 const today = () => new Date().toISOString().slice(0, 10)
@@ -77,7 +76,7 @@ function PrescriptionItem({ prescription: p, onDeleted }: { prescription: SavedP
     }
   }
 
-  const state = p.status === 'Rejected' ? 'rejected' : p.isValidToday ? 'valid' : 'expired'
+  const state = p.isValidToday ? 'valid' : 'expired'
 
   return (
     <li className={`card prescription-item prescription-item--${state}`}>
@@ -89,8 +88,7 @@ function PrescriptionItem({ prescription: p, onDeleted }: { prescription: SavedP
         </div>
         {p.note && <div>{p.note}</div>}
         <div className="prescription-item__status">
-          {state === 'expired' ? 'Термін дії минув' : `Статус: ${prescriptionStatusNames[p.status]}`}
-          {p.reviewComment && ` (${p.reviewComment})`}
+          {state === 'expired' ? 'Термін дії минув' : 'Дійсний'}
           {p.isUsed && ' · використано в замовленні'}
         </div>
         {error && <p className="field__error">{error}</p>}

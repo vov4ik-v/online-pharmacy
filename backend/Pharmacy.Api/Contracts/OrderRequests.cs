@@ -36,8 +36,6 @@ public class AdminOrderSearchRequest
     [StringLength(100)]
     public string? Search { get; init; }
 
-    public bool PrescriptionPending { get; init; }
-
     [Range(1, 10000)]
     public int Page { get; init; } = 1;
 
@@ -45,21 +43,5 @@ public class AdminOrderSearchRequest
     public int PageSize { get; init; } = 20;
 
     public OrderSearchFilter ToFilter() =>
-        new(Status, DeliveryMethod, PharmacyId, string.IsNullOrWhiteSpace(Search) ? null : Search.Trim(), Page, PageSize,
-            PrescriptionPending);
-}
-
-public class PrescriptionReviewRequest : IValidatableObject
-{
-    [Required]
-    public bool? Approve { get; init; }
-
-    [StringLength(300)]
-    public string? Comment { get; init; }
-
-    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
-    {
-        if (Approve == false && string.IsNullOrWhiteSpace(Comment))
-            yield return new ValidationResult("Вкажіть причину відхилення рецепта.", [nameof(Comment)]);
-    }
+        new(Status, DeliveryMethod, PharmacyId, string.IsNullOrWhiteSpace(Search) ? null : Search.Trim(), Page, PageSize);
 }

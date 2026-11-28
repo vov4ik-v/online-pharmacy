@@ -40,7 +40,7 @@ export function CheckoutPage() {
   const [recipientName, setRecipientName] = useState(prefill?.recipientName ?? user?.fullName ?? '')
   const [recipientPhone, setRecipientPhone] = useState(prefill?.recipientPhone ?? user?.phone ?? '')
   const saved = useApi((signal) => prescriptionsApi.mine(signal), 'checkout-prescriptions')
-  const usablePrescriptions = (saved.data ?? []).filter((p) => p.isValidToday && p.status !== 'Rejected')
+  const usablePrescriptions = (saved.data ?? []).filter((p) => p.isValidToday)
   const [rxChoice, setRxChoice] = useState<number | 'new' | null>(null)
   const [rxNumber, setRxNumber] = useState('')
   const [rxDoctor, setRxDoctor] = useState('')

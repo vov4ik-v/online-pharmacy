@@ -5,7 +5,7 @@ import { useApi } from '../../api/useApi'
 import { Pagination } from '../../components/Pagination'
 import { SearchBox } from '../../components/catalog/SearchBox'
 import { StatusMessage } from '../../components/StatusMessage'
-import { deliveryMethodNames, orderStatusNames, prescriptionStatusNames } from '../../orders/labels'
+import { deliveryMethodNames, orderStatusNames } from '../../orders/labels'
 import { formatPrice } from '../../utils/format'
 
 const statuses = Object.keys(orderStatusNames) as OrderStatus[]
@@ -16,7 +16,6 @@ export function AdminOrdersPage() {
   const status = (params.get('status') as OrderStatus | null) ?? undefined
   const search = params.get('search') ?? ''
   const page = Number(params.get('page') ?? 1)
-  const rxOnly = params.get('rx') === '1'
   const deliveryMethod = (params.get('delivery') as DeliveryMethod | null) ?? undefined
   const pharmacyId = params.get('pharmacy') ? Number(params.get('pharmacy')) : undefined
 
@@ -27,7 +26,6 @@ export function AdminOrdersPage() {
         {
           status,
           search: search || undefined,
-          prescriptionPending: rxOnly || undefined,
           deliveryMethod,
           pharmacyId,
           page,
@@ -35,7 +33,7 @@ export function AdminOrdersPage() {
         },
         signal,
       ),
-    `admin-orders-${status}-${search}-${rxOnly}-${deliveryMethod}-${pharmacyId}-${page}`,
+    `admin-orders-${status}-${search}-${deliveryMethod}-${pharmacyId}-${page}`,
   )
 
   const update = (changes: Record<string, string | undefined>) => {
@@ -62,28 +60,17 @@ export function AdminOrdersPage() {
       <div className="status-tabs" role="tablist">
         <button
           type="button"
-          className={!status && !rxOnly ? 'status-tabs__item status-tabs__item--active' : 'status-tabs__item'}
-          onClick={() => update({ status: undefined, rx: undefined })}
+          className={!status ? 'status-tabs__item status-tabs__item--active' : 'status-tabs__item'}
+          onClick={() => update({ status: undefined })}
         >
           Усі
-        </button>
-        <button
-          type="button"
-          className={
-            rxOnly
-              ? 'status-tabs__item status-tabs__item--active status-tabs__item--rx'
-              : 'status-tabs__item status-tabs__item--rx'
-          }
-          onClick={() => update({ status: undefined, rx: '1' })}
-        >
-          Рецепт на перевірці
         </button>
         {statuses.map((s) => (
           <button
             key={s}
             type="button"
             className={status === s ? 'status-tabs__item status-tabs__item--active' : 'status-tabs__item'}
-            onClick={() => update({ status: s, rx: undefined })}
+            onClick={() => update({ status: s })}
           >
             {orderStatusNames[s]}
           </button>
@@ -144,13 +131,9 @@ export function AdminOrdersPage() {
                     {o.requiresPrescription && (
                       <span
                         className="badge badge--rx badge--inline"
-                        title={
-                          o.prescriptionStatus
-                            ? `Рецепт: ${prescriptionStatusNames[o.prescriptionStatus]}`
-                            : 'Рецепт не додано'
-                        }
+                        title={o.hasPrescription ? 'Рецепт додано' : 'Рецепт не додано'}
                       >
-                        Rx{o.prescriptionStatus === 'Pending' ? ' ⏳' : o.prescriptionStatus === 'Approved' ? ' ✓' : ''}
+                        Rx
                       </span>
                     )}
                   </td>

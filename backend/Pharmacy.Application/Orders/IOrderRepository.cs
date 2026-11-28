@@ -9,8 +9,7 @@ public record OrderSearchFilter(
     int? PharmacyId,
     string? Search,
     int Page,
-    int PageSize,
-    bool PrescriptionPending = false);
+    int PageSize);
 
 public interface IOrderRepository
 {

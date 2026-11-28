@@ -247,16 +247,12 @@ export interface OrderItem {
 export type OrderAction =
   'Confirm' | 'StartAssembling' | 'Ship' | 'MarkDelivered' | 'MarkReadyForPickup' | 'Complete' | 'Cancel'
 
-export type PrescriptionStatus = 'Pending' | 'Approved' | 'Rejected'
-
 export interface OrderPrescription {
   id: number
   number: string
   doctorName: string
   issuedOn: string
   validUntil: string
-  status: PrescriptionStatus
-  reviewComment: string | null
 }
 
 export interface OrderStatusChange {
@@ -321,7 +317,7 @@ export interface AdminOrderListItem {
   itemsCount: number
   total: number
   requiresPrescription: boolean
-  prescriptionStatus: PrescriptionStatus | null
+  hasPrescription: boolean
   pharmacyName: string | null
 }
 
@@ -385,8 +381,6 @@ export interface SavedPrescription {
   note: string | null
   issuedOn: string
   validUntil: string
-  status: PrescriptionStatus
-  reviewComment: string | null
   isValidToday: boolean
   isUsed: boolean
   createdAt: string

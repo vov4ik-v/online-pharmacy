@@ -23,7 +23,6 @@ export interface AdminOrderSearch {
   deliveryMethod?: DeliveryMethod
   search?: string
   pharmacyId?: number
-  prescriptionPending?: boolean
   page?: number
   pageSize?: number
 }
@@ -41,8 +40,6 @@ export const adminApi = {
   order: (id: number, signal?: AbortSignal) => api.get<Order>(`/admin/orders/${id}`, signal),
   applyAction: (id: number, action: OrderAction, comment?: string) =>
     api.post<Order>(`/admin/orders/${id}/actions`, { action, comment }),
-  reviewPrescription: (id: number, approve: boolean, comment?: string) =>
-    api.post<Order>(`/admin/orders/${id}/prescription`, { approve, comment }),
 
   product: (id: number, signal?: AbortSignal) => api.get<AdminProduct>(`/admin/products/${id}`, signal),
   createProduct: (payload: SaveProductPayload) => api.post<AdminProduct>('/admin/products', payload),

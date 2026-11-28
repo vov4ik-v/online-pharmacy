@@ -1,5 +1,4 @@
 using Pharmacy.Domain.Orders;
-using Pharmacy.Domain.Prescriptions;
 
 namespace Pharmacy.Application.Orders;
 
@@ -29,9 +28,7 @@ public record OrderPrescriptionDto(
     string Number,
     string DoctorName,
     DateOnly IssuedOn,
-    DateOnly ValidUntil,
-    PrescriptionStatus Status,
-    string? ReviewComment);
+    DateOnly ValidUntil);
 
 public record OrderPaymentDto(PaymentMethod Method, PaymentStatus Status, decimal Amount, DateTime? PaidAt);
 
@@ -72,5 +69,5 @@ public record AdminOrderListItemDto(
     int ItemsCount,
     decimal Total,
     bool RequiresPrescription,
-    PrescriptionStatus? PrescriptionStatus,
+    bool HasPrescription,
     string? PharmacyName);

@@ -23,8 +23,4 @@ public class AdminOrdersController(IAdminOrderService orders, IOrderLifecycleSer
     [HttpPost("{id:int}/actions")]
     public async Task<ActionResult<OrderDto>> Apply(int id, OrderActionRequest request, CancellationToken ct) =>
         Ok(await lifecycle.ApplyActionAsync(User.GetUserId(), id, request.Action!.Value, request.Comment, ct));
-
-    [HttpPost("{id:int}/prescription")]
-    public async Task<ActionResult<OrderDto>> ReviewPrescription(int id, PrescriptionReviewRequest request, CancellationToken ct) =>
-        Ok(await lifecycle.ReviewPrescriptionAsync(id, request.Approve!.Value, request.Comment, ct));
 }
