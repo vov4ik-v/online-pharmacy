@@ -8,7 +8,6 @@ using Pharmacy.Application.Catalog;
 using Pharmacy.Application.Events;
 using Pharmacy.Application.Inventory;
 using Pharmacy.Application.Loyalty;
-using Pharmacy.Application.Loyalty.Factories;
 using Pharmacy.Application.Notifications;
 using Pharmacy.Application.Notifications.Handlers;
 using Pharmacy.Application.Notifications.Senders;
@@ -34,10 +33,6 @@ public static class DependencyInjection
         services.AddScoped<IUserQueryService, UserQueryService>();
         services.AddScoped<ICartService, CartService>();
 
-        services.AddSingleton<ILoyaltyPolicyFactory, RegularLoyaltyPolicyFactory>();
-        services.AddSingleton<ILoyaltyPolicyFactory, SocialLoyaltyPolicyFactory>();
-        services.AddSingleton<ILoyaltyPolicyFactory, PremiumLoyaltyPolicyFactory>();
-        services.AddSingleton<ILoyaltyPolicyFactoryProvider, LoyaltyPolicyFactoryProvider>();
         services.AddScoped<ILoyaltyService, LoyaltyService>();
 
         services.AddSingleton(TimeProvider.System);

@@ -1,5 +1,5 @@
 using Pharmacy.Application.Common.Exceptions;
-using Pharmacy.Application.Loyalty.Policies;
+using Pharmacy.Application.Loyalty;
 using Pharmacy.Application.Pharmacies;
 using Pharmacy.Domain.Catalog;
 using Pharmacy.Domain.Common;
@@ -14,7 +14,7 @@ public class PickupDeliveryStrategy(IPharmacyRepository pharmacies) : IDeliveryS
     public DeliveryMethod Method => DeliveryMethod.Pickup;
     public string DisplayName => "Самовивіз з аптеки";
 
-    public decimal CalculateFee(decimal goodsTotal, IDeliveryFeePolicy feePolicy) => 0m;
+    public decimal CalculateFee(decimal goodsTotal, LoyaltyRule loyalty) => 0m;
 
     public DeliveryEstimate Estimate(DateTime now) =>
         new("Буде готове до видачі протягом 2 годин", now.Add(PreparationTime));

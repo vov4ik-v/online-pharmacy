@@ -1,6 +1,5 @@
 using Pharmacy.Application.Common.Exceptions;
 using Pharmacy.Application.Loyalty;
-using Pharmacy.Application.Loyalty.Factories;
 using Pharmacy.Application.Pricing;
 using Pharmacy.Domain.Carts;
 using Pharmacy.Domain.Catalog;
@@ -11,7 +10,6 @@ namespace Pharmacy.Application.Carts;
 public class CartService(
     ICartRepository carts,
     ILoyaltyRepository loyaltyCards,
-    ILoyaltyPolicyFactoryProvider loyaltyFactories,
     IPricingService pricing) : ICartService
 {
     public async Task<CartDto> GetCartAsync(int userId, CancellationToken ct = default)
@@ -77,7 +75,7 @@ public class CartService(
         var card = await loyaltyCards.GetByUserIdAsync(userId, ct: ct);
         var category = card?.Category ?? CustomerCategory.Regular;
         var breakdown = await pricing.CalculateAsync(new PricingRequest(CartMapper.ToPriceLines(cart), category), ct);
-        return CartMapper.ToDto(cart, breakdown, loyaltyFactories.GetFactory(category));
+        return CartMapper.ToDto(cart, breakdown, LoyaltyRules.For(category));
     }
 
     private async Task<Cart> GetExistingCartAsync(int userId, CancellationToken ct) =>

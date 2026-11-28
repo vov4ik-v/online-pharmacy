@@ -1,5 +1,3 @@
-using Pharmacy.Application.Loyalty.Policies;
-
 namespace Pharmacy.Application.Pricing;
 
 public record LinePrice(PriceLine Line, decimal PromotionDiscount = 0m, string? PromotionTitle = null, decimal LoyaltyDiscount = 0m)

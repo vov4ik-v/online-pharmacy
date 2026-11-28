@@ -1,4 +1,4 @@
-using Pharmacy.Application.Loyalty.Policies;
+using Pharmacy.Application.Loyalty;
 using Pharmacy.Domain.Catalog;
 using Pharmacy.Domain.Common;
 using Pharmacy.Domain.Orders;
@@ -13,8 +13,8 @@ public class CourierDeliveryStrategy : IDeliveryStrategy
     public DeliveryMethod Method => DeliveryMethod.Courier;
     public string DisplayName => "Кур'єрська доставка";
 
-    public decimal CalculateFee(decimal goodsTotal, IDeliveryFeePolicy feePolicy) =>
-        feePolicy.CalculateCourierFee(goodsTotal);
+    public decimal CalculateFee(decimal goodsTotal, LoyaltyRule loyalty) =>
+        loyalty.CourierFeeFor(goodsTotal);
 
     public DeliveryEstimate Estimate(DateTime now) =>
         now.Hour < SameDayCutoffHour

@@ -1,5 +1,4 @@
-using Pharmacy.Application.Loyalty.Factories;
-using Pharmacy.Application.Loyalty.Policies;
+using Pharmacy.Application.Loyalty;
 using Pharmacy.Application.Pricing;
 using Pharmacy.Domain.Carts;
 using Pharmacy.Domain.Catalog;
@@ -18,11 +17,8 @@ public static class CartMapper
             .Select(i => ToPriceLine(i.Product ?? throw new InvalidOperationException("Товар позиції кошика не завантажено."), i.Quantity))
             .ToList();
 
-    public static CartDto ToDto(Cart? cart, PriceBreakdown pricing, ILoyaltyPolicyFactory loyalty)
+    public static CartDto ToDto(Cart? cart, PriceBreakdown pricing, LoyaltyRule loyalty)
     {
-        var bonusPolicy = loyalty.CreateBonusPolicy();
-        var deliveryPolicy = loyalty.CreateDeliveryFeePolicy();
-
         var items = (cart?.Items ?? [])
             .OrderBy(i => i.AddedAt)
             .Select(i => ToDto(i, pricing))
@@ -31,11 +27,11 @@ public static class CartMapper
         var loyaltyDto = new CartLoyaltyDto(
             loyalty.Category,
             loyalty.DisplayName,
-            loyalty.CreateDiscountPolicy().Description,
-            bonusPolicy.AccrualRate,
-            bonusPolicy.CalculateAccrual(pricing.Total),
-            deliveryPolicy.CalculateCourierFee(pricing.Total),
-            deliveryPolicy.FreeDeliveryFrom);
+            loyalty.DiscountDescription,
+            loyalty.AccrualRate,
+            loyalty.CalculateAccrual(pricing.Total),
+            loyalty.CourierFeeFor(pricing.Total),
+            loyalty.FreeDeliveryFrom);
 
         return new CartDto(
             items,

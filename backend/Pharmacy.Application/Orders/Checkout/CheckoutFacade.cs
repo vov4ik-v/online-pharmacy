@@ -4,7 +4,6 @@ using Pharmacy.Application.Common.Exceptions;
 using Pharmacy.Application.Events;
 using Pharmacy.Application.Inventory;
 using Pharmacy.Application.Loyalty;
-using Pharmacy.Application.Loyalty.Factories;
 using Pharmacy.Application.Orders.Delivery;
 using Pharmacy.Application.Orders.Validation;
 using Pharmacy.Application.Pharmacies;
@@ -25,7 +24,6 @@ public class CheckoutFacade(
     IPharmacyRepository pharmacies,
     IOrderRepository orders,
     IPricingService pricing,
-    ILoyaltyPolicyFactoryProvider loyaltyFactories,
     IDeliveryStrategyResolver deliveryStrategies,
     ICheckoutValidator validator,
     IOrderBuilderFactory orderBuilders,
@@ -54,18 +52,17 @@ public class CheckoutFacade(
             .Select(s => new DeliveryOptionDto(
                 s.Method,
                 s.DisplayName,
-                s.CalculateFee(session.Pricing.GoodsTotal, session.Loyalty.CreateDeliveryFeePolicy()),
+                s.CalculateFee(session.Pricing.GoodsTotal, session.Loyalty),
                 s.Estimate(now).Description))
             .ToList();
 
-        var bonusPolicy = session.Loyalty.CreateBonusPolicy();
         return new CheckoutPreviewDto(
             lines,
             session.Pricing.Subtotal,
             session.Pricing.PromotionDiscount,
             session.Pricing.LoyaltyDiscount,
             session.Card?.BonusBalance ?? 0m,
-            bonusPolicy.GetMaxRedeemable(session.Pricing.GoodsTotal, session.Card?.BonusBalance ?? 0m),
+            session.Loyalty.GetMaxRedeemable(session.Pricing.GoodsTotal, session.Card?.BonusBalance ?? 0m),
             session.Pricing.BonusesRedeemed,
             session.DeliveryFee,
             session.Pricing.Total + session.DeliveryFee,
@@ -116,7 +113,7 @@ public class CheckoutFacade(
         var cart = await carts.GetByUserIdAsync(userId, ct);
         var card = await loyaltyCards.GetByUserIdAsync(userId, ct: ct);
         var category = card?.Category ?? CustomerCategory.Regular;
-        var loyalty = loyaltyFactories.GetFactory(category);
+        var loyalty = LoyaltyRules.For(category);
         var strategy = deliveryStrategies.Resolve(command.Delivery.Method);
         var prescription = await ResolvePrescriptionAsync(userId, command, createPrescription, ct);
 
@@ -129,8 +126,8 @@ public class CheckoutFacade(
             DateOnly.FromDateTime(LocalNow()));
         var issues = await validator.ValidateAsync(context, ct);
 
-        var deliveryFee = strategy.CalculateFee(breakdown.GoodsTotal, loyalty.CreateDeliveryFeePolicy());
-        var bonusesToAccrue = loyalty.CreateBonusPolicy().CalculateAccrual(breakdown.Total);
+        var deliveryFee = strategy.CalculateFee(breakdown.GoodsTotal, loyalty);
+        var bonusesToAccrue = loyalty.CalculateAccrual(breakdown.Total);
 
         return new CheckoutSession(cart, card, category, loyalty, prescription, breakdown,
             context.DeliveryInfo, deliveryFee, bonusesToAccrue, issues);
@@ -175,7 +172,7 @@ public class CheckoutFacade(
         Cart? Cart,
         LoyaltyCard? Card,
         CustomerCategory Category,
-        ILoyaltyPolicyFactory Loyalty,
+        LoyaltyRule Loyalty,
         Prescription? Prescription,
         PriceBreakdown Pricing,
         DeliveryInfo? DeliveryInfo,

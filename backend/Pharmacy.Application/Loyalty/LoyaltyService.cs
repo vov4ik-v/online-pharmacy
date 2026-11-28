@@ -1,9 +1,8 @@
 using Pharmacy.Application.Common.Exceptions;
-using Pharmacy.Application.Loyalty.Factories;
 
 namespace Pharmacy.Application.Loyalty;
 
-public class LoyaltyService(ILoyaltyRepository cards, ILoyaltyPolicyFactoryProvider factories) : ILoyaltyService
+public class LoyaltyService(ILoyaltyRepository cards) : ILoyaltyService
 {
     private const int RecentTransactions = 50;
 
@@ -22,26 +21,19 @@ public class LoyaltyService(ILoyaltyRepository cards, ILoyaltyPolicyFactoryProvi
             card.CardNumber,
             card.BonusBalance,
             card.IssuedAt,
-            ToRules(factories.GetFactory(card.Category)),
+            ToRules(LoyaltyRules.For(card.Category)),
             transactions);
     }
 
     public IReadOnlyList<LoyaltyRulesDto> GetAllRules() =>
-        factories.All.OrderBy(f => f.Category).Select(ToRules).ToList();
+        LoyaltyRules.All.Select(ToRules).ToList();
 
-    private static LoyaltyRulesDto ToRules(ILoyaltyPolicyFactory factory)
-    {
-        var discount = factory.CreateDiscountPolicy();
-        var bonus = factory.CreateBonusPolicy();
-        var delivery = factory.CreateDeliveryFeePolicy();
-
-        return new LoyaltyRulesDto(
-            factory.Category,
-            factory.DisplayName,
-            discount.Description,
-            bonus.AccrualRate,
-            bonus.MaxRedeemShare,
-            delivery.BaseFee,
-            delivery.FreeDeliveryFrom);
-    }
+    private static LoyaltyRulesDto ToRules(LoyaltyRule rule) => new(
+        rule.Category,
+        rule.DisplayName,
+        rule.DiscountDescription,
+        rule.AccrualRate,
+        rule.MaxRedeemShare,
+        rule.CourierFee,
+        rule.FreeDeliveryFrom);
 }

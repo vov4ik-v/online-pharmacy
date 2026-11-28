@@ -1,5 +1,3 @@
-using Pharmacy.Application.Loyalty.Policies;
-
 namespace Pharmacy.Application.Pricing;
 
 public class PromotionPriceDecorator(IPriceCalculator inner, IReadOnlyList<ActivePromotion> promotions)

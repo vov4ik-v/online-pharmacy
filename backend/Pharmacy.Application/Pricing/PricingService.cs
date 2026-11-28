@@ -1,6 +1,5 @@
 using Pharmacy.Application.Catalog;
-using Pharmacy.Application.Loyalty.Factories;
-using Pharmacy.Application.Loyalty.Policies;
+using Pharmacy.Application.Loyalty;
 using Pharmacy.Domain.Catalog;
 using Pharmacy.Domain.Loyalty;
 
@@ -21,19 +20,18 @@ public interface IPricingService
 public class PricingService(
     IPromotionRepository promotions,
     ICatalogRepository catalog,
-    ILoyaltyPolicyFactoryProvider loyaltyFactories,
     TimeProvider clock) : IPricingService
 {
     public async Task<PriceBreakdown> CalculateAsync(PricingRequest request, CancellationToken ct = default)
     {
-        var factory = loyaltyFactories.GetFactory(request.Category);
+        var rule = LoyaltyRules.For(request.Category);
 
         IPriceCalculator calculator = new BasePriceCalculator();
         calculator = new PromotionPriceDecorator(calculator, await GetActivePromotionsAsync(ct));
-        calculator = new LoyaltyDiscountDecorator(calculator, factory.CreateDiscountPolicy());
+        calculator = new LoyaltyDiscountDecorator(calculator, rule);
         if (request.BonusesRequested > 0)
             calculator = new BonusRedemptionDecorator(
-                calculator, factory.CreateBonusPolicy(), request.BonusesRequested, request.BonusBalance);
+                calculator, rule, request.BonusesRequested, request.BonusBalance);
 
         return calculator.Calculate(request.Lines);
     }
