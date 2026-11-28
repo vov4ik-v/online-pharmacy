@@ -17,7 +17,7 @@ using Pharmacy.Domain.Prescriptions;
 
 namespace Pharmacy.Application.Orders.Checkout;
 
-public class CheckoutFacade(
+public class CheckoutService(
     ICartRepository carts,
     ILoyaltyRepository loyaltyCards,
     IPrescriptionRepository prescriptions,
@@ -30,7 +30,7 @@ public class CheckoutFacade(
     IInventoryService inventory,
     IUnitOfWork unitOfWork,
     IDomainEventPublisher events,
-    TimeProvider clock) : ICheckoutFacade
+    TimeProvider clock) : ICheckoutService
 {
     public async Task<CheckoutPreviewDto> PreviewAsync(int userId, CheckoutCommand command, CancellationToken ct = default)
     {

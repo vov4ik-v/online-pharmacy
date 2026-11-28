@@ -11,7 +11,7 @@ namespace Pharmacy.Api.Controllers;
 [Route("api/orders")]
 [Authorize(Policy = AuthPolicies.Customer)]
 public class OrdersController(
-    ICheckoutFacade checkout,
+    ICheckoutService checkout,
     IOrderQueryService orders,
     IOrderLifecycleService lifecycle,
     IRepeatOrderService repeatOrders) : ControllerBase
