@@ -18,8 +18,4 @@ public interface IAdminCatalogRepository
     void RemoveCategory(Category category);
 
     Task<Manufacturer?> GetManufacturerAsync(int id, CancellationToken ct = default);
-    Task<bool> ManufacturerNameExistsAsync(string name, int? exceptId, CancellationToken ct = default);
-    Task<bool> ManufacturerHasProductsAsync(int id, CancellationToken ct = default);
-    Task AddManufacturerAsync(Manufacturer manufacturer, CancellationToken ct = default);
-    void RemoveManufacturer(Manufacturer manufacturer);
 }

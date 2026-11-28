@@ -53,11 +53,6 @@ export const adminApi = {
     api.put<AdminCategory>(`/admin/categories/${id}`, payload),
   deleteCategory: (id: number) => api.delete<void>(`/admin/categories/${id}`),
 
-  createManufacturer: (payload: { name: string; country: string }) => api.post<number>('/admin/manufacturers', payload),
-  updateManufacturer: (id: number, payload: { name: string; country: string }) =>
-    api.put<void>(`/admin/manufacturers/${id}`, payload),
-  deleteManufacturer: (id: number) => api.delete<void>(`/admin/manufacturers/${id}`),
-
   pharmacies: (signal?: AbortSignal) => api.get<AdminPharmacy[]>('/admin/pharmacies', signal),
   createPharmacy: (payload: SavePharmacyPayload) => api.post<number>('/admin/pharmacies', payload),
   updatePharmacy: (id: number, payload: SavePharmacyPayload) => api.put<void>(`/admin/pharmacies/${id}`, payload),

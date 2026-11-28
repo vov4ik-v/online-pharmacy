@@ -66,14 +66,3 @@ public class SaveCategoryRequest
 
     public SaveCategoryCommand ToCommand() => new(Name, Slug, ParentId);
 }
-
-public class SaveManufacturerRequest
-{
-    [Required, StringLength(150, MinimumLength = 2)]
-    public string Name { get; init; } = string.Empty;
-
-    [Required, StringLength(80)]
-    public string Country { get; init; } = string.Empty;
-
-    public SaveManufacturerCommand ToCommand() => new(Name, Country);
-}

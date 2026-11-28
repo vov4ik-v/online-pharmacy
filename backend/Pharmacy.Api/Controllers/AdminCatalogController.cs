@@ -51,22 +51,4 @@ public class AdminCatalogController(IAdminCatalogService catalog) : ControllerBa
         await catalog.DeleteCategoryAsync(id, ct);
         return NoContent();
     }
-
-    [HttpPost("manufacturers")]
-    public async Task<ActionResult<int>> CreateManufacturer(SaveManufacturerRequest request, CancellationToken ct) =>
-        Ok(await catalog.CreateManufacturerAsync(request.ToCommand(), ct));
-
-    [HttpPut("manufacturers/{id:int}")]
-    public async Task<IActionResult> UpdateManufacturer(int id, SaveManufacturerRequest request, CancellationToken ct)
-    {
-        await catalog.UpdateManufacturerAsync(id, request.ToCommand(), ct);
-        return NoContent();
-    }
-
-    [HttpDelete("manufacturers/{id:int}")]
-    public async Task<IActionResult> DeleteManufacturer(int id, CancellationToken ct)
-    {
-        await catalog.DeleteManufacturerAsync(id, ct);
-        return NoContent();
-    }
 }

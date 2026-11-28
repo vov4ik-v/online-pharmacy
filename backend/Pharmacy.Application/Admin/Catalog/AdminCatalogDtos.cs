@@ -39,6 +39,4 @@ public record SaveProductCommand(
 
 public record SaveCategoryCommand(string Name, string Slug, int? ParentId);
 
-public record SaveManufacturerCommand(string Name, string Country);
-
 public record AdminCategoryDto(int Id, string Name, string Slug, int? ParentId, int ProductCount, int ChildCount);

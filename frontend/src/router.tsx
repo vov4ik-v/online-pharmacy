@@ -5,7 +5,6 @@ import { AccountLayout } from './pages/account/AccountLayout'
 import { AdminCategoriesPage } from './pages/admin/AdminCategoriesPage'
 import { AdminCustomersPage } from './pages/admin/AdminCustomersPage'
 import { AdminLayout } from './pages/admin/AdminLayout'
-import { AdminManufacturersPage } from './pages/admin/AdminManufacturersPage'
 import { AdminOrderPage } from './pages/admin/AdminOrderPage'
 import { AdminOrdersPage } from './pages/admin/AdminOrdersPage'
 import { AdminPharmaciesPage } from './pages/admin/AdminPharmaciesPage'
@@ -139,7 +138,6 @@ export const router = createBrowserRouter([
           { path: 'products/new', handle: { title: 'Новий товар' }, element: <AdminProductFormPage /> },
           { path: 'products/:id', handle: { title: 'Редагування товару' }, element: <AdminProductFormPage /> },
           { path: 'categories', handle: { title: 'Категорії' }, element: <AdminCategoriesPage /> },
-          { path: 'manufacturers', handle: { title: 'Виробники' }, element: <AdminManufacturersPage /> },
           { path: 'pharmacies', handle: { title: 'Аптеки' }, element: <AdminPharmaciesPage /> },
           { path: 'stock', handle: { title: 'Залишки' }, element: <AdminStockPage /> },
           { path: 'promotions', handle: { title: 'Акції' }, element: <AdminPromotionsPage /> },

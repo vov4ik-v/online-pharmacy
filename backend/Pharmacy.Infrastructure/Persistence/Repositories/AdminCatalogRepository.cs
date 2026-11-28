@@ -41,15 +41,4 @@ public class AdminCatalogRepository(PharmacyDbContext db) : IAdminCatalogReposit
 
     public Task<Manufacturer?> GetManufacturerAsync(int id, CancellationToken ct = default) =>
         db.Manufacturers.FirstOrDefaultAsync(m => m.Id == id, ct);
-
-    public Task<bool> ManufacturerNameExistsAsync(string name, int? exceptId, CancellationToken ct = default) =>
-        db.Manufacturers.AnyAsync(m => m.Name.ToLower() == name.ToLower() && m.Id != exceptId, ct);
-
-    public Task<bool> ManufacturerHasProductsAsync(int id, CancellationToken ct = default) =>
-        db.Products.AnyAsync(p => p.ManufacturerId == id, ct);
-
-    public async Task AddManufacturerAsync(Manufacturer manufacturer, CancellationToken ct = default) =>
-        await db.Manufacturers.AddAsync(manufacturer, ct);
-
-    public void RemoveManufacturer(Manufacturer manufacturer) => db.Manufacturers.Remove(manufacturer);
 }

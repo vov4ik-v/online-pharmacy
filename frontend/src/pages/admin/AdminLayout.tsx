@@ -17,9 +17,6 @@ export function AdminLayout() {
         <NavLink to="/admin/categories" className={linkClass}>
           Категорії
         </NavLink>
-        <NavLink to="/admin/manufacturers" className={linkClass}>
-          Виробники
-        </NavLink>
         <NavLink to="/admin/pharmacies" className={linkClass}>
           Аптеки
         </NavLink>

@@ -16,9 +16,6 @@ public interface IAdminCatalogService
     Task<AdminCategoryDto> UpdateCategoryAsync(int id, SaveCategoryCommand command, CancellationToken ct = default);
     Task DeleteCategoryAsync(int id, CancellationToken ct = default);
 
-    Task<int> CreateManufacturerAsync(SaveManufacturerCommand command, CancellationToken ct = default);
-    Task UpdateManufacturerAsync(int id, SaveManufacturerCommand command, CancellationToken ct = default);
-    Task DeleteManufacturerAsync(int id, CancellationToken ct = default);
 }
 
 public class AdminCatalogService(
@@ -101,35 +98,6 @@ public class AdminCatalogService(
         if (await repository.CategoryHasProductsOrChildrenAsync(id, ct))
             throw new ConflictException("Спершу перенесіть товари та підкатегорії з цієї категорії.");
         repository.RemoveCategory(category);
-        await unitOfWork.SaveChangesAsync(ct);
-    }
-
-    public async Task<int> CreateManufacturerAsync(SaveManufacturerCommand command, CancellationToken ct = default)
-    {
-        if (await repository.ManufacturerNameExistsAsync(command.Name.Trim(), null, ct))
-            throw new ConflictException("Виробник з такою назвою вже існує.");
-        var manufacturer = new Manufacturer { Name = command.Name.Trim(), Country = command.Country.Trim() };
-        await repository.AddManufacturerAsync(manufacturer, ct);
-        await unitOfWork.SaveChangesAsync(ct);
-        return manufacturer.Id;
-    }
-
-    public async Task UpdateManufacturerAsync(int id, SaveManufacturerCommand command, CancellationToken ct = default)
-    {
-        var manufacturer = await repository.GetManufacturerAsync(id, ct) ?? throw new NotFoundException("Виробника не знайдено.");
-        if (await repository.ManufacturerNameExistsAsync(command.Name.Trim(), id, ct))
-            throw new ConflictException("Виробник з такою назвою вже існує.");
-        manufacturer.Name = command.Name.Trim();
-        manufacturer.Country = command.Country.Trim();
-        await unitOfWork.SaveChangesAsync(ct);
-    }
-
-    public async Task DeleteManufacturerAsync(int id, CancellationToken ct = default)
-    {
-        var manufacturer = await repository.GetManufacturerAsync(id, ct) ?? throw new NotFoundException("Виробника не знайдено.");
-        if (await repository.ManufacturerHasProductsAsync(id, ct))
-            throw new ConflictException("У виробника є товари, тому його не можна видалити.");
-        repository.RemoveManufacturer(manufacturer);
         await unitOfWork.SaveChangesAsync(ct);
     }
 
