@@ -19,7 +19,6 @@ using Pharmacy.Application.Reminders;
 using Pharmacy.Application.Subscriptions;
 using Pharmacy.Infrastructure.Auth;
 using Pharmacy.Infrastructure.Background;
-using Pharmacy.Infrastructure.Geo;
 using Pharmacy.Infrastructure.Persistence;
 using Pharmacy.Infrastructure.Persistence.Queries;
 using Pharmacy.Infrastructure.Persistence.Repositories;
@@ -39,11 +38,10 @@ public static class DependencyInjection
 
         services.AddScoped<ICatalogRepository, CatalogRepository>();
         services.AddScoped<IPharmacyRepository, PharmacyRepository>();
-        services.AddSingleton<IGeoDistanceCalculator, GeolocationDistanceAdapter>();
 
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
         services.AddScoped<IUserRepository, UserRepository>();
-        services.AddSingleton<IPasswordHasher, IdentityPasswordHasherAdapter>();
+        services.AddSingleton<IPasswordHasher, IdentityPasswordHasher>();
         services.AddSingleton<ITokenService, JwtTokenService>();
 
         services.AddScoped<ICartRepository, CartRepository>();

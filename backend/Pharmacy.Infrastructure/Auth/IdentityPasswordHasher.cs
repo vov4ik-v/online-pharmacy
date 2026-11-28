@@ -3,7 +3,7 @@ using Pharmacy.Application.Auth;
 
 namespace Pharmacy.Infrastructure.Auth;
 
-public class IdentityPasswordHasherAdapter : IPasswordHasher
+public class IdentityPasswordHasher : IPasswordHasher
 {
     private static readonly object AnyUser = new();
     private readonly PasswordHasher<object> _inner = new();

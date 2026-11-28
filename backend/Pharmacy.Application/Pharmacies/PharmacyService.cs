@@ -1,11 +1,10 @@
-using Pharmacy.Application.Common;
 using Pharmacy.Application.Common.Exceptions;
 using Pharmacy.Domain.Common;
 using Pharmacy.Domain.Pharmacies;
 
 namespace Pharmacy.Application.Pharmacies;
 
-public class PharmacyService(IPharmacyRepository repository, IGeoDistanceCalculator distanceCalculator) : IPharmacyService
+public class PharmacyService(IPharmacyRepository repository) : IPharmacyService
 {
     public async Task<PharmacyDto> GetPharmacyAsync(int id, CancellationToken ct = default)
     {
@@ -43,5 +42,5 @@ public class PharmacyService(IPharmacyRepository repository, IGeoDistanceCalcula
         p.OpeningHours,
         p.Latitude,
         p.Longitude,
-        near is { } point ? Math.Round(distanceCalculator.DistanceInKilometers(point, p.Location), 2) : null);
+        near is { } point ? Math.Round(point.DistanceToKm(p.Location), 2) : null);
 }
