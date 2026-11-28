@@ -78,9 +78,7 @@ public class AdminNetworkService(
             await events.PublishAsync(new ProductBackInStockEvent(
                 productId, stock.Product?.Name ?? string.Empty, pharmacyId, pharmacy.Name, stock.Available), ct);
 
-        return new PharmacyStockItemDto(
-            stock!.ProductId, stock.Product?.Name ?? string.Empty, stock.Product?.Manufacturer?.Name ?? string.Empty,
-            stock.Product?.RequiresPrescription ?? false, stock.Quantity, stock.Reserved, stock.Available, stock.IsLow);
+        return StockMapper.ToDto(stock!);
     }
 
     private async Task<PharmacyStore> EnsurePharmacyAsync(int id, CancellationToken ct) =>

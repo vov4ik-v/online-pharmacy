@@ -24,10 +24,13 @@ public class PharmacyStockService(IStockRepository stocks) : IPharmacyStockServi
     {
         var result = await stocks.SearchAsync(filter, ct);
         return new PagedResult<PharmacyStockItemDto>(
-            result.Items.Select(ToDto).ToList(), result.Page, result.PageSize, result.TotalCount);
+            result.Items.Select(StockMapper.ToDto).ToList(), result.Page, result.PageSize, result.TotalCount);
     }
+}
 
-    private static PharmacyStockItemDto ToDto(Stock stock) => new(
+public static class StockMapper
+{
+    public static PharmacyStockItemDto ToDto(Stock stock) => new(
         stock.ProductId,
         stock.Product?.Name ?? string.Empty,
         stock.Product?.Manufacturer?.Name ?? string.Empty,

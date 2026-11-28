@@ -13,8 +13,6 @@ const toNumber = (value: string | null) => {
 
 const toBool = (value: string | null) => (value === 'true' ? true : value === 'false' ? false : undefined)
 
-export type CatalogParamKey = keyof ProductSearchParams
-
 export function useCatalogParams() {
   const [searchParams, setSearchParams] = useSearchParams()
 
