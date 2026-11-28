@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Pharmacy.Application.Common;
-using Pharmacy.Application.Notifications.Senders;
+using Pharmacy.Application.Notifications;
 using Pharmacy.Domain.Notifications;
 
 namespace Pharmacy.Application.Reminders;
@@ -12,7 +12,7 @@ public interface IReminderProcessor
 
 public class ReminderProcessor(
     IReminderRepository reminders,
-    INotificationDispatcher dispatcher,
+    INotificationSender notifications,
     IUnitOfWork unitOfWork,
     TimeProvider clock,
     ILogger<ReminderProcessor> logger) : IReminderProcessor
@@ -29,7 +29,7 @@ public class ReminderProcessor(
             var text = $"Час поповнити запас: «{productName}».";
             if (reminder.Note is { } note) text += $" {note}";
 
-            await dispatcher.DispatchAsync(new NotificationMessage(
+            await notifications.SendAsync(new NotificationMessage(
                 reminder.UserId,
                 NotificationType.MedicationReminder,
                 "Нагадування про препарат",

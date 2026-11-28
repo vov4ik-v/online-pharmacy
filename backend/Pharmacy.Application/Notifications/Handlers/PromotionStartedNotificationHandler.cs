@@ -1,13 +1,12 @@
 using System.Globalization;
 using Pharmacy.Application.Auth;
 using Pharmacy.Application.Events;
-using Pharmacy.Application.Notifications.Senders;
 using Pharmacy.Domain.Notifications;
 using Pharmacy.Domain.Users;
 
 namespace Pharmacy.Application.Notifications.Handlers;
 
-public class PromotionStartedNotificationHandler(IUserRepository users, INotificationDispatcher dispatcher)
+public class PromotionStartedNotificationHandler(IUserRepository users, INotificationSender notifications)
     : IDomainEventHandler<PromotionStartedEvent>
 {
     private static readonly CultureInfo Ukrainian = CultureInfo.GetCultureInfo("uk-UA");
@@ -18,7 +17,7 @@ public class PromotionStartedNotificationHandler(IUserRepository users, INotific
         var text = $"{e.Description ?? $"Знижка {e.DiscountPercent:0.##}%"}. Діє до {e.EndsAt.ToString("d MMMM", Ukrainian)}.";
 
         foreach (var customer in customers)
-            await dispatcher.DispatchAsync(
+            await notifications.SendAsync(
                 new NotificationMessage(customer.Id, NotificationType.Promotion, $"Акція: {e.Title}", text, "/catalog"), ct);
     }
 }

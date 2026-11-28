@@ -1,17 +1,16 @@
 using Pharmacy.Application.Events;
-using Pharmacy.Application.Notifications.Senders;
 using Pharmacy.Domain.Notifications;
 using Pharmacy.Domain.Orders;
 
 namespace Pharmacy.Application.Notifications.Handlers;
 
-public class OrderStatusNotificationHandler(INotificationDispatcher dispatcher)
+public class OrderStatusNotificationHandler(INotificationSender notifications)
     : IDomainEventHandler<OrderStatusChangedEvent>
 {
     public async Task HandleAsync(OrderStatusChangedEvent e, CancellationToken ct = default)
     {
         var (title, message) = Describe(e);
-        await dispatcher.DispatchAsync(
+        await notifications.SendAsync(
             new NotificationMessage(e.CustomerId, NotificationType.OrderStatusChanged, title, message, $"/orders/{e.OrderId}"), ct);
     }
 
