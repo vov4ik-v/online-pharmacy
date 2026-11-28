@@ -13,7 +13,7 @@ public class BonusAccrualHandler(
 {
     public async Task HandleAsync(OrderStatusChangedEvent e, CancellationToken ct = default)
     {
-        if (e.To is not (OrderStatus.Completed or OrderStatus.Delivered)) return;
+        if (e.To != OrderStatus.Completed) return;
 
         var order = await orders.GetByIdAsync(e.OrderId, ct);
         if (order is null || order.BonusesToAccrue <= 0) return;

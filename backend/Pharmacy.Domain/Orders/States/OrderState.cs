@@ -14,11 +14,7 @@ public abstract class OrderState
 
     public virtual void Confirm(Order order) => Deny(order, "підтвердити");
 
-    public virtual void StartAssembling(Order order) => Deny(order, "почати збирати");
-
     public virtual void Ship(Order order) => Deny(order, "передати кур'єру");
-
-    public virtual void MarkDelivered(Order order) => Deny(order, "позначити доставленим");
 
     public virtual void MarkReadyForPickup(Order order) => Deny(order, "позначити готовим до видачі");
 

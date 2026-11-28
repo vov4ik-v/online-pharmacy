@@ -128,11 +128,7 @@ public class Order : Entity, IPrototype<Order>
 
     public void Confirm(int actorUserId) => Run(actorUserId, null, () => State.Confirm(this));
 
-    public void StartAssembling(int actorUserId) => Run(actorUserId, null, () => State.StartAssembling(this));
-
     public void Ship(int actorUserId) => Run(actorUserId, null, () => State.Ship(this));
-
-    public void MarkDelivered(int actorUserId) => Run(actorUserId, null, () => State.MarkDelivered(this));
 
     public void MarkReadyForPickup(int actorUserId) => Run(actorUserId, null, () => State.MarkReadyForPickup(this));
 
@@ -152,9 +148,7 @@ public class Order : Entity, IPrototype<Order>
         switch (action)
         {
             case OrderAction.Confirm: Confirm(actorUserId); break;
-            case OrderAction.StartAssembling: StartAssembling(actorUserId); break;
             case OrderAction.Ship: Ship(actorUserId); break;
-            case OrderAction.MarkDelivered: MarkDelivered(actorUserId); break;
             case OrderAction.MarkReadyForPickup: MarkReadyForPickup(actorUserId); break;
             case OrderAction.Complete: Complete(actorUserId); break;
             case OrderAction.Cancel: Cancel(actorUserId, comment ?? string.Empty, byCustomer: false); break;

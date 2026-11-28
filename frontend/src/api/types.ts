@@ -180,10 +180,7 @@ export type PaymentStatus = 'Pending' | 'Paid' | 'Cancelled'
 export type OrderStatus =
   | 'New'
   | 'Confirmed'
-  | 'Assembling'
   | 'Shipped'
-  | 'Delivered'
-  | 'Reserved'
   | 'ReadyForPickup'
   | 'Completed'
   | 'Cancelled'
@@ -244,8 +241,7 @@ export interface OrderItem {
   requiresPrescription: boolean
 }
 
-export type OrderAction =
-  'Confirm' | 'StartAssembling' | 'Ship' | 'MarkDelivered' | 'MarkReadyForPickup' | 'Complete' | 'Cancel'
+export type OrderAction = 'Confirm' | 'Ship' | 'MarkReadyForPickup' | 'Complete' | 'Cancel'
 
 export interface OrderPrescription {
   id: number

@@ -12,7 +12,7 @@ public interface IInventoryService
 
 public class InventoryService(IStockRepository stocks) : IInventoryService
 {
-    private static readonly OrderStatus[] HoldingStatuses = [OrderStatus.New, OrderStatus.Reserved, OrderStatus.ReadyForPickup];
+    private static readonly OrderStatus[] HoldingStatuses = [OrderStatus.New, OrderStatus.Confirmed, OrderStatus.ReadyForPickup];
 
     public async Task ReserveForPickupAsync(Order order, CancellationToken ct = default)
     {

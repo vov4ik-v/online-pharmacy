@@ -7,7 +7,7 @@ namespace Pharmacy.Infrastructure.Persistence.Repositories;
 
 public class AdminNetworkRepository(PharmacyDbContext db) : IAdminNetworkRepository
 {
-    private static readonly OrderStatus[] Closed = [OrderStatus.Completed, OrderStatus.Delivered, OrderStatus.Cancelled];
+    private static readonly OrderStatus[] Closed = [OrderStatus.Completed, OrderStatus.Cancelled];
 
     public async Task<IReadOnlyList<AdminPharmacyDto>> GetPharmaciesAsync(CancellationToken ct = default) =>
         await db.Pharmacies

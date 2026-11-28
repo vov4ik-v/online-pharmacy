@@ -46,7 +46,7 @@ public class OrderLifecycleService(
 
         if (order.Payment is { Status: PaymentStatus.Pending } payment)
         {
-            if (order.Status is OrderStatus.Completed or OrderStatus.Delivered) payment.MarkPaid();
+            if (order.Status == OrderStatus.Completed) payment.MarkPaid();
             else if (order.Status == OrderStatus.Cancelled) payment.Cancel();
         }
 

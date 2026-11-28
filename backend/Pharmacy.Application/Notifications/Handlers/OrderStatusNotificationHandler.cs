@@ -17,13 +17,10 @@ public class OrderStatusNotificationHandler(INotificationSender notifications)
     private static (string Title, string Message) Describe(OrderStatusChangedEvent e) => e.To switch
     {
         OrderStatus.New => ($"Замовлення {e.OrderNumber} прийнято", "Ми отримали ваше замовлення і скоро його опрацюємо."),
-        OrderStatus.Confirmed => ($"Замовлення {e.OrderNumber} підтверджено", "Замовлення підтверджено, незабаром почнемо його збирати."),
-        OrderStatus.Assembling => ($"Замовлення {e.OrderNumber} збирається", "Фармацевт збирає ваше замовлення."),
+        OrderStatus.Confirmed => ($"Замовлення {e.OrderNumber} підтверджено", "Замовлення підтверджено, вже збираємо його."),
         OrderStatus.Shipped => ($"Замовлення {e.OrderNumber} в дорозі", "Замовлення передано кур'єру. Він зателефонує перед доставкою."),
-        OrderStatus.Delivered => ($"Замовлення {e.OrderNumber} доставлено", "Дякуємо за покупку! Бажаємо здоров'я."),
-        OrderStatus.Reserved => ($"Замовлення {e.OrderNumber} заброньовано", "Товари відкладено в аптеці, готуємо замовлення до видачі."),
         OrderStatus.ReadyForPickup => ($"Замовлення {e.OrderNumber} готове до видачі", "Можна забирати в обраній аптеці. Не забудьте рецепт, якщо він потрібен."),
-        OrderStatus.Completed => ($"Замовлення {e.OrderNumber} видано", "Дякуємо за покупку! Бажаємо здоров'я."),
+        OrderStatus.Completed => ($"Замовлення {e.OrderNumber} виконано", "Дякуємо за покупку! Бажаємо здоров'я."),
         OrderStatus.Cancelled => ($"Замовлення {e.OrderNumber} скасовано",
             string.IsNullOrWhiteSpace(e.Comment) ? "Замовлення скасовано." : $"Причина: {e.Comment}"),
         _ => ($"Замовлення {e.OrderNumber}", "Статус замовлення змінено.")

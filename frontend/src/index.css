@@ -1299,8 +1299,7 @@ h3 {
   background: #dbeafe;
   color: #1e3a8a;
 }
-.order-status--completed,
-.order-status--delivered {
+.order-status--completed {
   background: var(--color-primary-light);
   color: var(--color-primary-dark);
 }

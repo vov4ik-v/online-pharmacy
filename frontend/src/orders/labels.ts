@@ -9,10 +9,7 @@ import type {
 export const orderStatusNames: Record<OrderStatus, string> = {
   New: 'Нове',
   Confirmed: 'Підтверджене',
-  Assembling: 'Збирається',
   Shipped: 'Передане кур’єру',
-  Delivered: 'Доставлене',
-  Reserved: 'Заброньоване',
   ReadyForPickup: 'Готове до видачі',
   Completed: 'Виконане',
   Cancelled: 'Скасоване',
@@ -36,10 +33,8 @@ export const paymentStatusNames: Record<PaymentStatus, string> = {
 
 export const orderActionNames: Record<OrderAction, string> = {
   Confirm: 'Підтвердити',
-  StartAssembling: 'Почати збирати',
   Ship: 'Передати кур’єру',
-  MarkDelivered: 'Доставлено',
   MarkReadyForPickup: 'Готове до видачі',
-  Complete: 'Видати клієнту',
+  Complete: 'Виконано',
   Cancel: 'Скасувати',
 }

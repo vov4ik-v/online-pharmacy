@@ -6,10 +6,7 @@ public static class OrderStates
     {
         new NewState(),
         new ConfirmedState(),
-        new AssemblingState(),
         new ShippedState(),
-        new DeliveredState(),
-        new ReservedState(),
         new ReadyForPickupState(),
         new CompletedState(),
         new CancelledState()
@@ -21,10 +18,7 @@ public static class OrderStates
     {
         OrderStatus.New => "Нове",
         OrderStatus.Confirmed => "Підтверджене",
-        OrderStatus.Assembling => "Збирається",
         OrderStatus.Shipped => "Передане кур'єру",
-        OrderStatus.Delivered => "Доставлене",
-        OrderStatus.Reserved => "Заброньоване",
         OrderStatus.ReadyForPickup => "Готове до видачі",
         OrderStatus.Completed => "Виконане",
         OrderStatus.Cancelled => "Скасоване",
