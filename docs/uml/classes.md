@@ -11,7 +11,7 @@ The overall diagram shows the main domain classes, the classes of the GoF patter
 | green `#c3e6c3` | Observer |
 | yellow `#fff1b8` | Prototype |
 
-Domain classes without a pattern have no fill; services and repository interfaces are white with a grey border.
+Classes without a pattern (domain entities, services, repository interfaces) are light grey.
 
 ## Overall diagram
 
@@ -155,6 +155,22 @@ classDiagram
   style OrderLifecycleService fill:#ffffff,stroke:#868e96,stroke-width:1.5px,color:#1b1b1b
   style IOrderRepository fill:#ffffff,stroke:#868e96,stroke-width:1.5px,color:#1b1b1b
   style IUnitOfWork fill:#ffffff,stroke:#868e96,stroke-width:1.5px,color:#1b1b1b
+  style BonusTransaction fill:#f8f9fa,stroke:#495057,stroke-width:1.2px,color:#1b1b1b
+  style Cart fill:#f8f9fa,stroke:#495057,stroke-width:1.2px,color:#1b1b1b
+  style CartItem fill:#f8f9fa,stroke:#495057,stroke-width:1.2px,color:#1b1b1b
+  style LoyaltyCard fill:#f8f9fa,stroke:#495057,stroke-width:1.2px,color:#1b1b1b
+  style Manufacturer fill:#f8f9fa,stroke:#495057,stroke-width:1.2px,color:#1b1b1b
+  style MedicalDevice fill:#f8f9fa,stroke:#495057,stroke-width:1.2px,color:#1b1b1b
+  style Medicine fill:#f8f9fa,stroke:#495057,stroke-width:1.2px,color:#1b1b1b
+  style Notification fill:#f8f9fa,stroke:#495057,stroke-width:1.2px,color:#1b1b1b
+  style OrderStatusChange fill:#f8f9fa,stroke:#495057,stroke-width:1.2px,color:#1b1b1b
+  style Payment fill:#f8f9fa,stroke:#495057,stroke-width:1.2px,color:#1b1b1b
+  style PharmacyStore fill:#f8f9fa,stroke:#495057,stroke-width:1.2px,color:#1b1b1b
+  style Prescription fill:#f8f9fa,stroke:#495057,stroke-width:1.2px,color:#1b1b1b
+  style Promotion fill:#f8f9fa,stroke:#495057,stroke-width:1.2px,color:#1b1b1b
+  style Stock fill:#f8f9fa,stroke:#495057,stroke-width:1.2px,color:#1b1b1b
+  style User fill:#f8f9fa,stroke:#495057,stroke-width:1.2px,color:#1b1b1b
+  style Vitamin fill:#f8f9fa,stroke:#495057,stroke-width:1.2px,color:#1b1b1b
 ```
 
 The patterns meet in placing and processing an order: Decorator prices the cart (a category promotion covers subcategories thanks to Composite), Strategy adds the delivery, State controls the status transitions, Observer sends notifications and accrues bonuses after each transition, Prototype creates a new order from a past one.
@@ -203,6 +219,9 @@ classDiagram
   style ICatalogComponent fill:#c5f0ec,stroke:#0b7285,stroke-width:1.5px,color:#1b1b1b
   style Category fill:#c5f0ec,stroke:#0b7285,stroke-width:1.5px,color:#1b1b1b
   style Product fill:#c5f0ec,stroke:#0b7285,stroke-width:1.5px,color:#1b1b1b
+  style MedicalDevice fill:#f8f9fa,stroke:#495057,stroke-width:1.2px,color:#1b1b1b
+  style Medicine fill:#f8f9fa,stroke:#495057,stroke-width:1.2px,color:#1b1b1b
+  style Vitamin fill:#f8f9fa,stroke:#495057,stroke-width:1.2px,color:#1b1b1b
 ```
 
 ### Decorator
@@ -248,6 +267,7 @@ classDiagram
   style PromotionPriceDecorator fill:#e0d4f7,stroke:#5f3dc4,stroke-width:1.5px,color:#1b1b1b
   style LoyaltyDiscountDecorator fill:#e0d4f7,stroke:#5f3dc4,stroke-width:1.5px,color:#1b1b1b
   style PricingService fill:#e0d4f7,stroke:#5f3dc4,stroke-width:1.5px,color:#1b1b1b
+
 ```
 
 ### Strategy
@@ -284,6 +304,7 @@ classDiagram
   style DeliveryStrategyResolver fill:#e6edcf,stroke:#5c7a1f,stroke-width:1.5px,color:#1b1b1b
   style DeliveryInfo fill:#fff1b8,stroke:#b08900,stroke-width:1.5px,color:#1b1b1b
   style CheckoutService fill:#ffffff,stroke:#868e96,stroke-width:1.5px,color:#1b1b1b
+  style CheckoutValidator fill:#f8f9fa,stroke:#495057,stroke-width:1.2px,color:#1b1b1b
 ```
 
 ### State
@@ -339,6 +360,7 @@ classDiagram
   style CancelledState fill:#cde8f0,stroke:#0c6e8a,stroke-width:1.5px,color:#1b1b1b
   style OrderStates fill:#cde8f0,stroke:#0c6e8a,stroke-width:1.5px,color:#1b1b1b
   style Order fill:#fff1b8,stroke:#b08900,stroke-width:1.5px,color:#1b1b1b
+
 ```
 
 ### Observer
@@ -383,6 +405,7 @@ classDiagram
   style OrderStatusChangedEvent fill:#c3e6c3,stroke:#2b8a3e,stroke-width:1.5px,color:#1b1b1b
   style CheckoutService fill:#ffffff,stroke:#868e96,stroke-width:1.5px,color:#1b1b1b
   style OrderLifecycleService fill:#ffffff,stroke:#868e96,stroke-width:1.5px,color:#1b1b1b
+
 ```
 
 ### Prototype
@@ -419,6 +442,7 @@ classDiagram
   style OrderItem fill:#fff1b8,stroke:#b08900,stroke-width:1.5px,color:#1b1b1b
   style DeliveryInfo fill:#fff1b8,stroke:#b08900,stroke-width:1.5px,color:#1b1b1b
   style RepeatOrderService fill:#fff1b8,stroke:#b08900,stroke-width:1.5px,color:#1b1b1b
+
 ```
 
 ## Pattern table

@@ -192,4 +192,4 @@ dotnet ef migrations add <Name> --project backend/Pharmacy.Infrastructure --star
 - [docs/uml/order-states.md](docs/uml/order-states.md) — order state machine.
 - [docs/uml/database.md](docs/uml/database.md) — ER diagram of the database.
 
-Diagrams are written in Mermaid: GitHub renders them on the page, in VS Code or Rider use a Mermaid preview extension.
+Diagrams are written in Mermaid: GitHub renders them on the page, in VS Code or Rider use a Mermaid preview extension. PNG exports of every diagram are in [docs/uml/images](docs/uml/images).
