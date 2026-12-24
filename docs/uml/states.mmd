@@ -1,0 +1,19 @@
+stateDiagram-v2
+  direction LR
+  New: Нове
+  Confirmed: Підтверджене
+  Shipped: Передане кур'єру
+  ReadyForPickup: Готове до видачі
+  Completed: Виконане
+  Cancelled: Скасоване
+  [*] --> New : оформлено
+  New --> Confirmed : Confirm
+  New --> Cancelled : Cancel
+  Confirmed --> Shipped : Ship [кур'єр]
+  Confirmed --> ReadyForPickup : MarkReadyForPickup [самовивіз]
+  Confirmed --> Cancelled : Cancel
+  Shipped --> Completed : Complete
+  ReadyForPickup --> Completed : Complete
+  ReadyForPickup --> Cancelled : Cancel
+  Completed --> [*]
+  Cancelled --> [*]

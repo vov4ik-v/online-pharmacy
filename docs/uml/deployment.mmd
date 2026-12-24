@@ -1,0 +1,11 @@
+flowchart LR
+  browser[Браузер клієнта / адміністратора]
+  subgraph docker[Docker Compose]
+    web[web: nginx<br/>зібраний React<br/>порт 8080]
+    api[api: ASP.NET Core<br/>порт 5066 → 8080]
+    db[(db: PostgreSQL 17<br/>порт 5432<br/>том pgdata)]
+  end
+  browser -- "HTTP: сторінки" --> web
+  web -- "проксі /api/*" --> api
+  browser -. "документація /scalar" .-> api
+  api -- "Npgsql / EF Core" --> db

@@ -1,0 +1,179 @@
+erDiagram
+  users ||--o| carts : "має"
+  users ||--o| loyalty_cards : "має"
+  users ||--o| customer_profiles : "має"
+  users ||--o{ orders : "оформлює"
+  users ||--o{ prescriptions : "зберігає"
+  users ||--o{ notifications : "отримує"
+  users ||--o{ availability_subscriptions : "підписується"
+  users ||--o{ medication_reminders : "налаштовує"
+  loyalty_cards ||--o{ bonus_transactions : "записує"
+  orders |o--o{ bonus_transactions : "нараховано за"
+  carts ||--o{ cart_items : "містить"
+  products ||--o{ cart_items : "у кошику"
+  categories |o--o{ categories : "батьківська"
+  categories ||--o{ products : "групує"
+  manufacturers ||--o{ products : "виробляє"
+  pharmacies ||--o{ stocks : "має"
+  products ||--o{ stocks : "залишок"
+  products |o--o{ promotions : "акція"
+  categories |o--o{ promotions : "акція"
+  orders ||--|{ order_items : "містить"
+  products ||--o{ order_items : "продано як"
+  orders ||--o{ order_status_changes : "історія"
+  users |o--o{ order_status_changes : "змінив"
+  orders ||--o| payments : "оплата"
+  pharmacies |o--o{ orders : "самовивіз з"
+  prescriptions |o--o{ orders : "потрібен для"
+  products ||--o{ availability_subscriptions : "відстежується"
+  pharmacies |o--o{ availability_subscriptions : "відстежується в"
+  products ||--o{ medication_reminders : "нагадує про"
+
+  users {
+    int id PK
+    string email UK
+    string password_hash
+    string full_name
+    string phone
+    string role
+  }
+  loyalty_cards {
+    int id PK
+    int user_id FK
+    string card_number UK
+    string category
+    decimal bonus_balance
+  }
+  bonus_transactions {
+    int id PK
+    int loyalty_card_id FK
+    int order_id FK
+    decimal amount
+    decimal balance_after
+  }
+  categories {
+    int id PK
+    int parent_id FK
+    string name
+    string slug UK
+  }
+  products {
+    int id PK
+    int category_id FK
+    int manufacturer_id FK
+    string product_type "TPH discriminator"
+    string name
+    decimal price
+    bool requires_prescription
+    bool is_social
+  }
+  manufacturers {
+    int id PK
+    string name UK
+    string country
+  }
+  pharmacies {
+    int id PK
+    string name
+    string address
+    float latitude
+    float longitude
+  }
+  stocks {
+    int pharmacy_id PK,FK
+    int product_id PK,FK
+    int quantity
+    int reserved
+  }
+  promotions {
+    int id PK
+    int product_id FK
+    int category_id FK
+    decimal discount_percent
+    datetime starts_at
+    datetime ends_at
+  }
+  carts {
+    int id PK
+    int user_id FK,UK
+  }
+  cart_items {
+    int id PK
+    int cart_id FK
+    int product_id FK
+    int quantity
+  }
+  orders {
+    int id PK
+    string number UK
+    int user_id FK
+    string status
+    string customer_category
+    string delivery_method
+    string delivery_address
+    int pickup_pharmacy_id FK
+    int prescription_id FK
+    decimal subtotal
+    decimal discount
+    decimal delivery_fee
+    decimal total
+    decimal bonuses_to_accrue
+  }
+  order_items {
+    int id PK
+    int order_id FK
+    int product_id FK
+    string product_name
+    decimal unit_price
+    int quantity
+    decimal discount
+  }
+  order_status_changes {
+    int id PK
+    int order_id FK
+    string from_status
+    string to_status
+    int changed_by_user_id FK
+    datetime changed_at
+  }
+  payments {
+    int id PK
+    int order_id FK,UK
+    string method
+    string status
+    decimal amount
+  }
+  prescriptions {
+    int id PK
+    int user_id FK
+    string number
+    string doctor_name
+    date issued_on
+    date valid_until
+  }
+  notifications {
+    int id PK
+    int user_id FK
+    string type
+    string title
+    bool is_read
+  }
+  availability_subscriptions {
+    int id PK
+    int user_id FK
+    int product_id FK
+    int pharmacy_id FK
+    datetime notified_at
+  }
+  medication_reminders {
+    int id PK
+    int user_id FK
+    int product_id FK
+    int interval_days
+    datetime next_remind_at
+  }
+  customer_profiles {
+    int user_id PK,FK
+    string delivery_city
+    string delivery_address
+  }

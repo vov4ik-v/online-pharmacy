@@ -187,5 +187,9 @@ dotnet ef migrations add <Name> --project backend/Pharmacy.Infrastructure --star
 - [docs/uml/use-cases.md](docs/uml/use-cases.md) — use case diagram, actors, the list of use cases and the main scenarios.
 - [docs/uml/architecture.md](docs/uml/architecture.md) — modules of the system and their dependencies.
 - [docs/uml/classes.md](docs/uml/classes.md) — the overall class diagram with patterns and a diagram for every pattern.
+- [docs/uml/sequence.md](docs/uml/sequence.md) — sequence diagram of placing an order.
+- [docs/uml/states.md](docs/uml/states.md) — order state machine and the side effects of transitions.
+- [docs/uml/deployment.md](docs/uml/deployment.md) — deployment with Docker Compose.
+- [docs/uml/database.md](docs/uml/database.md) — ER diagram of the database, design decisions and constraints.
 
 Diagrams are written in Mermaid: GitHub renders them on the page, the sources are in the `.mmd` files next to them. In VS Code or Rider use a Mermaid preview extension.

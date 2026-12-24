@@ -1,0 +1,31 @@
+sequenceDiagram
+  autonumber
+  actor C as Клієнт
+  participant API as OrdersController
+  participant S as CheckoutService
+  participant D as DeliveryStrategyResolver
+  participant P as PricingService
+  participant V as CheckoutValidator
+  participant R as Repositories / UnitOfWork
+  participant E as IDomainEventPublisher
+  C->>API: POST /api/orders
+  API->>S: PlaceOrderAsync(userId, command)
+  S->>R: BeginTransaction, кошик, картка
+  S->>D: Resolve(method)
+  D-->>S: стратегія доставки
+  S->>P: CalculateAsync(lines, category)
+  Note over P: Base → Promotion → Loyalty
+  P-->>S: PriceBreakdown
+  S->>V: ValidateAsync(context)
+  V-->>S: проблеми
+  alt є проблеми
+    S-->>API: CheckoutValidationException
+    API-->>C: 422 Problem Details
+  else перевірку пройдено
+    S->>S: Order.Create, ApplyCharges, AttachPayment
+    S->>R: резерв залишків, Add(order), очистити кошик, Commit
+    S->>E: OrderStatusChangedEvent (New)
+    E-->>C: сповіщення
+    S-->>API: OrderDto
+    API-->>C: 201 Created
+  end
