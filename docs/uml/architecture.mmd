@@ -1,0 +1,41 @@
+flowchart LR
+  ui[Веб-інтерфейс: сайт і адмін-панель, React] --> api[REST API / ASP.NET Core controllers]
+  api --> auth[AuthService: JWT і ролі]
+  api --> checkout[CheckoutService: оформлення]
+  api --> lifecycle[OrderLifecycleService: статуси]
+  api --> repeat[RepeatOrderService: повтор замовлення]
+  api --> catalog[CatalogService: каталог і фільтри]
+  api --> admin[Адмін-сервіси: товари, аптеки, акції, клієнти]
+
+  checkout --> validator[CheckoutValidator: залишки, ліміти, рецепти]
+  checkout --> pricing[Ціна товарів — Decorator]
+  checkout --> delivery[Спосіб доставки — Strategy]
+  checkout --> order[Order]
+  lifecycle --> order
+  order --> states[Життєвий цикл — State]
+  repeat --> clone[Order.Clone — Prototype]
+  catalog --> tree[Category / Product — Composite]
+  pricing --> tree
+  checkout --> events[DomainEventPublisher — Observer]
+  lifecycle --> events
+  admin --> events
+
+  events --> notifications[Сповіщення: статус, бонуси, акції]
+  events --> loyalty[BonusAccrualHandler: бонуси]
+  events --> backinstock[BackInStockNotificationHandler: поява товару]
+  checkout --> inventory[InventoryService: резерв і списання залишків]
+  lifecycle --> inventory
+
+  worker[ReminderWorker: нагадування] --> notifications
+
+  auth --> repos[Repositories / UnitOfWork]
+  checkout --> repos
+  lifecycle --> repos
+  repeat --> repos
+  catalog --> repos
+  admin --> repos
+  notifications --> repos
+  loyalty --> repos
+  backinstock --> repos
+  inventory --> repos
+  repos --> db[(PostgreSQL)]

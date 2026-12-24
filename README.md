@@ -183,13 +183,9 @@ dotnet ef migrations add <Name> --project backend/Pharmacy.Infrastructure --star
 
 ## Documentation
 
-- [docs/requirements.md](docs/requirements.md) — the coursework task, variant 5 requirements and how each one is implemented.
-- [docs/diagrams.md](docs/diagrams.md) — the list of diagrams the coursework needs.
-- [docs/uml/use-cases.md](docs/uml/use-cases.md) — use case diagrams and the list of use cases.
-- [docs/uml/architecture.md](docs/uml/architecture.md) — components and their dependencies, deployment.
+- [docs/specifications/requirements.md](docs/specifications/requirements.md) — technical requirements and domain analysis (variant 5).
+- [docs/uml/use-cases.md](docs/uml/use-cases.md) — use case diagram, actors, the list of use cases and the main scenarios.
+- [docs/uml/architecture.md](docs/uml/architecture.md) — modules of the system and their dependencies.
 - [docs/uml/classes.md](docs/uml/classes.md) — the overall class diagram with patterns and a diagram for every pattern.
-- [docs/uml/checkout-sequence.md](docs/uml/checkout-sequence.md) — sequence diagram of placing an order.
-- [docs/uml/order-states.md](docs/uml/order-states.md) — order state machine.
-- [docs/uml/database.md](docs/uml/database.md) — ER diagram of the database.
 
-Diagrams are written in Mermaid: GitHub renders them on the page, in VS Code or Rider use a Mermaid preview extension. PNG exports of every diagram are in [docs/uml/images](docs/uml/images).
+Diagrams are written in Mermaid: GitHub renders them on the page, the sources are in the `.mmd` files next to them. In VS Code or Rider use a Mermaid preview extension.

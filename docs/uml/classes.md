@@ -1,19 +1,19 @@
-# Class diagrams
+# Діаграма класів
 
-The overall diagram shows the main domain classes, the classes of the GoF patterns and the services that use them. Pattern colours (the same as in the report):
+Загальна діаграма показує доменні класи, класи патернів GoF і сервіси, які їх використовують, та зв'язки між ними. Для Observer використано колір з Додатку В методички; для Composite, Decorator, Strategy, State і Prototype методичка кольорів не задає, тому вибрано власні (ті самі, що у звіті). Класи без патерну (доменні сутності, сервіси, інтерфейси репозиторіїв) — світло-сірі.
 
-| Colour | Pattern |
+Джерело — [`classes.mmd`](classes.mmd).
+
+| Колір | Патерн |
 |---|---|
-| turquoise `#c5f0ec` | Composite |
-| violet `#e0d4f7` | Decorator |
-| olive `#e6edcf` | Strategy |
-| blue-green `#cde8f0` | State |
-| green `#c3e6c3` | Observer |
-| yellow `#fff1b8` | Prototype |
+| бірюзовий `#c5f0ec` | Composite |
+| фіолетовий `#e0d4f7` | Decorator |
+| оливковий `#e6edcf` | Strategy |
+| блакитний `#cde8f0` | State |
+| зелений (Додаток В) `#c3e6c3` | Observer |
+| жовтий `#fff1b8` | Prototype |
 
-Classes without a pattern (domain entities, services, repository interfaces) are light grey.
-
-## Overall diagram
+## Загальна діаграма
 
 ```mermaid
 classDiagram
@@ -173,13 +173,13 @@ classDiagram
   style Vitamin fill:#f8f9fa,stroke:#495057,stroke-width:1.2px,color:#1b1b1b
 ```
 
-The patterns meet in placing and processing an order: Decorator prices the cart (a category promotion covers subcategories thanks to Composite), Strategy adds the delivery, State controls the status transitions, Observer sends notifications and accrues bonuses after each transition, Prototype creates a new order from a past one.
+Патерни зустрічаються під час оформлення та обробки замовлення: Decorator рахує ціну кошика (акція на категорію діє й на підкатегорії завдяки Composite), Strategy додає доставку, State керує переходами статусів, Observer після кожного переходу надсилає сповіщення й нараховує бонуси, Prototype створює нове замовлення з минулого.
 
-## Patterns in detail
+## Патерни детально
 
 ### Composite
 
-`backend/Pharmacy.Domain/Catalog/`. Categories form a tree. `Category` is the container and `Product` is the leaf; both implement `ICatalogComponent`. `GetSubtreeIds()` gives the category and all its descendants: the catalog filter and the promotions use it, so a parent category shows and discounts the products of all subcategories. The safe variant is used: `AddChild` exists only in `Category`.
+Файл: `backend/Pharmacy.Domain/Catalog/`. Категорії утворюють дерево: `Category` — контейнер, `Product` — лист, обидва реалізують `ICatalogComponent`. `GetSubtreeIds()` повертає категорію і всіх її нащадків; цим користуються фільтр каталогу та акції, тож батьківська категорія показує й знижує товари всіх підкатегорій. Використано безпечний варіант: `AddChild` є лише в `Category`.
 
 ```mermaid
 classDiagram
@@ -226,7 +226,7 @@ classDiagram
 
 ### Decorator
 
-`backend/Pharmacy.Application/Pricing/`. The price of the cart lines is calculated by a chain: `BasePriceCalculator` (price × quantity) → `PromotionPriceDecorator` (the largest active promotion on the product or its category) → `LoyaltyDiscountDecorator` (the customer category discount from `LoyaltyRules`). `PricingService.CalculateAsync` builds the chain. Example: Nurofen 98.00 → 88.20 after a 10% promotion → 83.79 for a premium customer.
+Файл: `backend/Pharmacy.Application/Pricing/`. Ціна рядків кошика рахується ланцюжком: `BasePriceCalculator` (ціна × кількість) → `PromotionPriceDecorator` (найбільша активна акція на товар або його категорію) → `LoyaltyDiscountDecorator` (знижка категорії клієнта з `LoyaltyRules`). Ланцюжок будує `PricingService.CalculateAsync`. Приклад: Нурофен 98,00 → 88,20 після акції −10% → 83,79 для клієнта категорії «Преміум».
 
 ```mermaid
 classDiagram
@@ -272,7 +272,7 @@ classDiagram
 
 ### Strategy
 
-`backend/Pharmacy.Application/Orders/Delivery/`. The delivery method decides the fee, the expected time, the available quantity (courier: the whole network, pickup: the chosen pharmacy) and the delivery data stored in the order. Both strategies are registered in the DI container, `DeliveryStrategyResolver` receives them as a list and returns the one for the `DeliveryMethod`. A new method (for example, post) is a new class and one registration line.
+Файл: `backend/Pharmacy.Application/Orders/Delivery/`. Спосіб доставки визначає вартість, очікуваний час, доступну кількість (кур'єр — уся мережа, самовивіз — обрана аптека) і дані доставки, що зберігаються в замовленні. Обидві стратегії зареєстровані в DI-контейнері, `DeliveryStrategyResolver` отримує їх списком і повертає потрібну за `DeliveryMethod`. Новий спосіб (наприклад, пошта) — новий клас і один рядок реєстрації.
 
 ```mermaid
 classDiagram
@@ -309,7 +309,7 @@ classDiagram
 
 ### State
 
-`backend/Pharmacy.Domain/Orders/States/`. `OrderState` declares every action and by default rejects it with `DomainException`. Each concrete state overrides only the allowed actions and moves the order on through the internal `Order.MoveTo`, which writes the status history. `AvailableActions` gives the admin panel the list of buttons. The order changes status only through its methods, so a forbidden transition is impossible.
+Файл: `backend/Pharmacy.Domain/Orders/States/`. `OrderState` оголошує всі дії й за замовчуванням відхиляє їх винятком `DomainException`. Кожен конкретний стан перевизначає лише дозволені дії й переводить замовлення далі через внутрішній `Order.MoveTo`, який записує історію статусів. `AvailableActions` дає адмін-панелі перелік кнопок. Замовлення змінює статус лише через свої методи, тож недопустимий перехід неможливий (API повертає 422).
 
 ```mermaid
 classDiagram
@@ -365,7 +365,7 @@ classDiagram
 
 ### Observer
 
-`backend/Pharmacy.Application/Events/`. Domain events record facts: `OrderStatusChangedEvent`, `BonusAccruedEvent`, `ProductBackInStockEvent`, `PromotionStartedEvent`. `InProcessDomainEventPublisher` asks the DI container for all handlers of an event and calls them one by one; a failing handler is logged and does not stop the others. A handler subscribes by being registered in the container. When an order becomes Completed, `BonusAccrualHandler` accrues bonuses and publishes `BonusAccruedEvent`, which `BonusAccruedNotificationHandler` turns into a notification.
+Файл: `backend/Pharmacy.Application/Events/`. Доменні події фіксують факти: `OrderStatusChangedEvent`, `BonusAccruedEvent`, `ProductBackInStockEvent`, `PromotionStartedEvent`. `InProcessDomainEventPublisher` бере з DI-контейнера всі обробники події й викликає їх по черзі; помилка одного обробника записується в журнал і не зупиняє інших. Обробник підписується реєстрацією в контейнері. Коли замовлення стає «Виконаним», `BonusAccrualHandler` нараховує бонуси й публікує `BonusAccruedEvent`, а `BonusAccruedNotificationHandler` перетворює її на сповіщення.
 
 ```mermaid
 classDiagram
@@ -410,7 +410,7 @@ classDiagram
 
 ### Prototype
 
-`backend/Pharmacy.Domain/Orders/`. `Order.Clone()` makes a deep copy: it clones the delivery data and every item and deliberately does not copy the id, number, status history or payment; the status becomes New again. `RepeatOrderService` takes the copy and puts its items into the cart, checking the current stock and limits and noting price changes. A typed `IPrototype<T>` is used instead of `ICloneable`, which returns `object` and does not say how deep the copy is.
+Файл: `backend/Pharmacy.Domain/Orders/`. `Order.Clone()` робить глибоку копію: клонує дані доставки й кожен рядок і навмисно не копіює ідентифікатор, номер, історію статусів та оплату; статус знову стає «Нове». `RepeatOrderService` бере копію й кладе її товари в кошик, перевіряючи поточні залишки й ліміти та відзначаючи зміни цін. Замість `ICloneable`, який повертає `object` і не каже, наскільки глибока копія, використано типізований `IPrototype<T>`.
 
 ```mermaid
 classDiagram
@@ -445,13 +445,13 @@ classDiagram
 
 ```
 
-## Pattern table
+## Таблиця патернів
 
-| Pattern | Type | Classes | Task |
-|---|---|---|---|
-| Composite | structural | `ICatalogComponent`, `Category`, `Product` | category tree, filters and promotions cover subcategories |
-| Decorator | structural | `IPriceCalculator`, `BasePriceCalculator`, `PriceCalculatorDecorator`, `PromotionPriceDecorator`, `LoyaltyDiscountDecorator` | price with independent discounts |
-| Strategy | behavioural | `IDeliveryStrategy`, `CourierDeliveryStrategy`, `PickupDeliveryStrategy`, `DeliveryStrategyResolver` | courier vs pickup rules |
-| State | behavioural | `OrderState` and 6 states, `OrderStates` | order life cycle |
-| Observer | behavioural | `IDomainEventPublisher`, `InProcessDomainEventPublisher`, `IDomainEventHandler<T>`, 5 handlers | notifications and bonuses on events |
-| Prototype | creational | `IPrototype<T>`, `Order`, `OrderItem`, `DeliveryInfo` | repeat order |
+| Патерн | Тип | Класи | Файл | Навіщо |
+|---|---|---|---|---|
+| Composite | структурний | ICatalogComponent, Category, Product | `Domain/Catalog/` | Дерево категорій: фільтри й акції на категорію охоплюють підкатегорії. |
+| Decorator | структурний | IPriceCalculator, BasePriceCalculator, PriceCalculatorDecorator, PromotionPriceDecorator, LoyaltyDiscountDecorator | `Application/Pricing/` | Ціна з незалежними знижками, які додаються й комбінуються без змін в інших класах. |
+| Strategy | поведінковий | IDeliveryStrategy, CourierDeliveryStrategy, PickupDeliveryStrategy, DeliveryStrategyResolver | `Application/Orders/Delivery/` | Різні правила для кур'єра й самовивозу: вартість, терміни, звідки брати залишки. |
+| State | поведінковий | OrderState, NewState, ConfirmedState, ShippedState, ReadyForPickupState, CompletedState, CancelledState, OrderStates | `Domain/Orders/States/` | Що можна робити із замовленням, залежить від статусу; адмінка показує лише дозволені дії. |
+| Observer | поведінковий | IDomainEventPublisher, InProcessDomainEventPublisher, IDomainEventHandler&lt;T&gt;, 5 обробників | `Application/Events/` | Після зміни замовлення, залишку чи акції обробники незалежно надсилають сповіщення й нараховують бонуси. |
+| Prototype | породжувальний | IPrototype&lt;T&gt;, Order, OrderItem, DeliveryInfo | `Domain/Orders/` | Повторення минулого замовлення без ручного копіювання полів. |

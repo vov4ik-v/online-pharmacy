@@ -1,0 +1,155 @@
+classDiagram
+  direction LR
+  class User
+  class Cart
+  class CartItem
+  class LoyaltyCard
+  class BonusTransaction
+  class PharmacyStore
+  class Stock
+  class Manufacturer
+  class Promotion
+  class Prescription
+  class Payment
+  class OrderStatusChange
+  class Notification
+  class Medicine
+  class Vitamin
+  class MedicalDevice
+
+  User "1" --> "1" Cart
+  User "1" --> "1" LoyaltyCard
+  LoyaltyCard "1" *-- "*" BonusTransaction
+  Cart "1" *-- "*" CartItem
+  CartItem --> Product
+  User "1" --> "*" Prescription
+  User "1" --> "*" Notification
+  PharmacyStore "1" *-- "*" Stock
+  Stock --> Product
+  Product --> Manufacturer
+  Promotion ..> Product : on product
+  Promotion ..> Category : or category
+
+  class ICatalogComponent { <<interface>> }
+  ICatalogComponent <|.. Category
+  ICatalogComponent <|.. Product
+  Category "1" o-- "*" Category : children
+  Category "1" o-- "*" Product
+  Product <|-- Medicine
+  Product <|-- Vitamin
+  Product <|-- MedicalDevice
+
+  class IPrototype~T~ { <<interface>> }
+  IPrototype <|.. Order
+  IPrototype <|.. OrderItem
+  IPrototype <|.. DeliveryInfo
+  Order --> User : customer
+  Order "1" *-- "1..*" OrderItem
+  Order "1" *-- "1" DeliveryInfo
+  Order "1" *-- "0..1" Payment
+  Order "1" *-- "*" OrderStatusChange : history
+  Order --> Prescription
+  OrderItem --> Product
+  RepeatOrderService ..> Order : Clone()
+
+  class OrderState { <<abstract>> }
+  Order ..> OrderState : State
+  OrderStates o-- OrderState
+  OrderState <|-- NewState
+  OrderState <|-- ConfirmedState
+  OrderState <|-- ShippedState
+  OrderState <|-- ReadyForPickupState
+  OrderState <|-- CompletedState
+  OrderState <|-- CancelledState
+
+  class IPriceCalculator { <<interface>> }
+  class PriceCalculatorDecorator { <<abstract>> }
+  IPriceCalculator <|.. BasePriceCalculator
+  IPriceCalculator <|.. PriceCalculatorDecorator
+  PriceCalculatorDecorator o-- IPriceCalculator : inner
+  PriceCalculatorDecorator <|-- PromotionPriceDecorator
+  PriceCalculatorDecorator <|-- LoyaltyDiscountDecorator
+  PricingService ..> IPriceCalculator : builds chain
+  PricingService ..> Category : GetSubtreeIds()
+
+  class IDeliveryStrategy { <<interface>> }
+  IDeliveryStrategy <|.. CourierDeliveryStrategy
+  IDeliveryStrategy <|.. PickupDeliveryStrategy
+  DeliveryStrategyResolver o-- IDeliveryStrategy
+
+  class IDomainEventPublisher { <<interface>> }
+  class IDomainEventHandler~T~ { <<interface>> }
+  IDomainEventPublisher <|.. InProcessDomainEventPublisher
+  InProcessDomainEventPublisher ..> IDomainEventHandler : notifies
+  IDomainEventHandler <|.. OrderStatusNotificationHandler
+  IDomainEventHandler <|.. BonusAccrualHandler
+  IDomainEventHandler <|.. BonusAccruedNotificationHandler
+  IDomainEventHandler <|.. BackInStockNotificationHandler
+  IDomainEventHandler <|.. PromotionStartedNotificationHandler
+  BonusAccrualHandler ..> LoyaltyCard : Accrue()
+
+  class IOrderRepository { <<interface>> }
+  class IUnitOfWork { <<interface>> }
+  CheckoutService --> PricingService
+  CheckoutService --> DeliveryStrategyResolver
+  CheckoutService --> IDomainEventPublisher
+  CheckoutService --> IOrderRepository
+  CheckoutService --> IUnitOfWork
+  CheckoutService ..> Order : Create()
+  OrderLifecycleService --> IOrderRepository
+  OrderLifecycleService --> IDomainEventPublisher
+  OrderLifecycleService ..> Order : Apply(action)
+  style ICatalogComponent fill:#c5f0ec,stroke:#0b7285,stroke-width:1.5px,color:#1b1b1b
+  style Category fill:#c5f0ec,stroke:#0b7285,stroke-width:1.5px,color:#1b1b1b
+  style Product fill:#c5f0ec,stroke:#0b7285,stroke-width:1.5px,color:#1b1b1b
+  style IPriceCalculator fill:#e0d4f7,stroke:#5f3dc4,stroke-width:1.5px,color:#1b1b1b
+  style BasePriceCalculator fill:#e0d4f7,stroke:#5f3dc4,stroke-width:1.5px,color:#1b1b1b
+  style PriceCalculatorDecorator fill:#e0d4f7,stroke:#5f3dc4,stroke-width:1.5px,color:#1b1b1b
+  style PromotionPriceDecorator fill:#e0d4f7,stroke:#5f3dc4,stroke-width:1.5px,color:#1b1b1b
+  style LoyaltyDiscountDecorator fill:#e0d4f7,stroke:#5f3dc4,stroke-width:1.5px,color:#1b1b1b
+  style PricingService fill:#e0d4f7,stroke:#5f3dc4,stroke-width:1.5px,color:#1b1b1b
+  style IDeliveryStrategy fill:#e6edcf,stroke:#5c7a1f,stroke-width:1.5px,color:#1b1b1b
+  style CourierDeliveryStrategy fill:#e6edcf,stroke:#5c7a1f,stroke-width:1.5px,color:#1b1b1b
+  style PickupDeliveryStrategy fill:#e6edcf,stroke:#5c7a1f,stroke-width:1.5px,color:#1b1b1b
+  style DeliveryStrategyResolver fill:#e6edcf,stroke:#5c7a1f,stroke-width:1.5px,color:#1b1b1b
+  style OrderState fill:#cde8f0,stroke:#0c6e8a,stroke-width:1.5px,color:#1b1b1b
+  style NewState fill:#cde8f0,stroke:#0c6e8a,stroke-width:1.5px,color:#1b1b1b
+  style ConfirmedState fill:#cde8f0,stroke:#0c6e8a,stroke-width:1.5px,color:#1b1b1b
+  style ShippedState fill:#cde8f0,stroke:#0c6e8a,stroke-width:1.5px,color:#1b1b1b
+  style ReadyForPickupState fill:#cde8f0,stroke:#0c6e8a,stroke-width:1.5px,color:#1b1b1b
+  style CompletedState fill:#cde8f0,stroke:#0c6e8a,stroke-width:1.5px,color:#1b1b1b
+  style CancelledState fill:#cde8f0,stroke:#0c6e8a,stroke-width:1.5px,color:#1b1b1b
+  style OrderStates fill:#cde8f0,stroke:#0c6e8a,stroke-width:1.5px,color:#1b1b1b
+  style IDomainEventPublisher fill:#c3e6c3,stroke:#2b8a3e,stroke-width:1.5px,color:#1b1b1b
+  style InProcessDomainEventPublisher fill:#c3e6c3,stroke:#2b8a3e,stroke-width:1.5px,color:#1b1b1b
+  style IDomainEventHandler fill:#c3e6c3,stroke:#2b8a3e,stroke-width:1.5px,color:#1b1b1b
+  style OrderStatusNotificationHandler fill:#c3e6c3,stroke:#2b8a3e,stroke-width:1.5px,color:#1b1b1b
+  style BonusAccrualHandler fill:#c3e6c3,stroke:#2b8a3e,stroke-width:1.5px,color:#1b1b1b
+  style BonusAccruedNotificationHandler fill:#c3e6c3,stroke:#2b8a3e,stroke-width:1.5px,color:#1b1b1b
+  style BackInStockNotificationHandler fill:#c3e6c3,stroke:#2b8a3e,stroke-width:1.5px,color:#1b1b1b
+  style PromotionStartedNotificationHandler fill:#c3e6c3,stroke:#2b8a3e,stroke-width:1.5px,color:#1b1b1b
+  style IPrototype fill:#fff1b8,stroke:#b08900,stroke-width:1.5px,color:#1b1b1b
+  style Order fill:#fff1b8,stroke:#b08900,stroke-width:1.5px,color:#1b1b1b
+  style OrderItem fill:#fff1b8,stroke:#b08900,stroke-width:1.5px,color:#1b1b1b
+  style DeliveryInfo fill:#fff1b8,stroke:#b08900,stroke-width:1.5px,color:#1b1b1b
+  style RepeatOrderService fill:#fff1b8,stroke:#b08900,stroke-width:1.5px,color:#1b1b1b
+  style CheckoutService fill:#ffffff,stroke:#868e96,stroke-width:1.5px,color:#1b1b1b
+  style OrderLifecycleService fill:#ffffff,stroke:#868e96,stroke-width:1.5px,color:#1b1b1b
+  style IOrderRepository fill:#ffffff,stroke:#868e96,stroke-width:1.5px,color:#1b1b1b
+  style IUnitOfWork fill:#ffffff,stroke:#868e96,stroke-width:1.5px,color:#1b1b1b
+  style BonusTransaction fill:#f8f9fa,stroke:#495057,stroke-width:1.2px,color:#1b1b1b
+  style Cart fill:#f8f9fa,stroke:#495057,stroke-width:1.2px,color:#1b1b1b
+  style CartItem fill:#f8f9fa,stroke:#495057,stroke-width:1.2px,color:#1b1b1b
+  style LoyaltyCard fill:#f8f9fa,stroke:#495057,stroke-width:1.2px,color:#1b1b1b
+  style Manufacturer fill:#f8f9fa,stroke:#495057,stroke-width:1.2px,color:#1b1b1b
+  style MedicalDevice fill:#f8f9fa,stroke:#495057,stroke-width:1.2px,color:#1b1b1b
+  style Medicine fill:#f8f9fa,stroke:#495057,stroke-width:1.2px,color:#1b1b1b
+  style Notification fill:#f8f9fa,stroke:#495057,stroke-width:1.2px,color:#1b1b1b
+  style OrderStatusChange fill:#f8f9fa,stroke:#495057,stroke-width:1.2px,color:#1b1b1b
+  style Payment fill:#f8f9fa,stroke:#495057,stroke-width:1.2px,color:#1b1b1b
+  style PharmacyStore fill:#f8f9fa,stroke:#495057,stroke-width:1.2px,color:#1b1b1b
+  style Prescription fill:#f8f9fa,stroke:#495057,stroke-width:1.2px,color:#1b1b1b
+  style Promotion fill:#f8f9fa,stroke:#495057,stroke-width:1.2px,color:#1b1b1b
+  style Stock fill:#f8f9fa,stroke:#495057,stroke-width:1.2px,color:#1b1b1b
+  style User fill:#f8f9fa,stroke:#495057,stroke-width:1.2px,color:#1b1b1b
+  style Vitamin fill:#f8f9fa,stroke:#495057,stroke-width:1.2px,color:#1b1b1b
